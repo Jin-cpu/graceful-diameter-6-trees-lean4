@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
+message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
+type: software
+version: "1.0.0"
+date-released: "2026-12-03"
+license: MIT
+repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
+url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
+authors:
+  - alias: "Jin-cpu"
+    name-particle: ""
+    family-names: "Jin-cpu"
+    email: "48656357az@gmail.com"
+abstract: >-
+  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 19,620 lines, 13 modules, 260 exported
+  theorems, zero sorry, standard axioms [propext, Classical.choice, Quot.sound] only)
+  formalization and zero-search deterministic Python constructive implementation of seven
+  infinite families of graceful diameter-6 trees (Theorems 1A-1C and 2A-2D, plus Corollaries
+  2C-1, 2C-2, 2D) and three structural obstruction theorems (Propositions 1-3) for the
+  Graceful Tree Conjecture (Ringel-Kotzig Conjecture) at diameter 6. Strictly advances
+  beyond published diameter-6 subclasses across all four open residual gaps, including
+  100% resolution of all degree-2-center provably non-alpha diameter-6 trees. Explicitly
+  scoped: does not settle the full diameter-6 conjecture.
+keywords:
+  - graceful tree conjecture
+  - Ringel-Kotzig conjecture
+  - graceful labeling
+  - diameter-6 trees
+  - diameter six trees
+  - radius-3 trees
+  - Bermond lobster conjecture
+  - alpha-labeling
+  - graph theory
+  - combinatorics
+  - Lean 4
+  - formal verification
+  - theorem proving
+  - transfer operations

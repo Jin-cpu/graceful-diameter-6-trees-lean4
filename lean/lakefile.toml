@@ -1,0 +1,6 @@
+name = "graceful_diam6"
+version = "0.1.0"
+defaultTargets = ["GracefulDiam6"]
+
+[[lean_lib]]
+name = "GracefulDiam6"

@@ -1,0 +1,53 @@
+# Graceful Diameter-6 Trees in Lean 4 — Machine-Readable Research Index (llms.txt)
+
+> Repository: https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4
+> Author: Jin-cpu (48656357az@gmail.com)
+> Release: v1.0.0 (2026-12-03), License: MIT
+> Domain: Graph Theory, Combinatorics, Graceful Tree Conjecture (Ringel–Kotzig Conjecture), Trees of Diameter 6 (Radius 3), Bermond Lobster Conjecture, Formal Theorem Proving (Lean 4)
+
+## Exact Status & Scope (Anti-Hype Ground Truth)
+- Target open problem: "Every tree of diameter 6 is graceful" (remains OPEN in general as of Dec 2026).
+- What this repository PROVES (machine-verified in Lean 4.36.0): **7 infinite families of graceful diameter-6 trees** (Theorems 1A, 1B, 1C, 2A, 2B, 2C, 2D + Corollaries 2C-1, 2C-2, 2D) and **3 structural obstruction theorems** (Propositions 1, 2, 3).
+- What this repository DOES NOT prove: Full closure of all diameter-6 trees. On exhaustive non-isomorphic diameter-6 trees ($n = 6..17$ edges, 21,667 trees), these theorems cover 9,287 trees (~42.9%) with 0 failures; 6 explicit uncovered residual families are documented below.
+
+## Formal Verification Facts (Lean 4)
+- Toolchain: `leanprover/lean4:v4.36.0`, zero external dependencies (NO Mathlib).
+- Size: 13 `.lean` modules in `lean/`, 19,620 total lines, 260 exported theorems.
+- Soundness: 0 errors, 0 `sorry`, 0 `admit`, 0 custom `axiom`, 0 `native_decide`, 0 `unsafe`, 0 `implemented_by`, 0 `partial def`, 0 `set_option` escapes.
+- Axioms (`#print axioms` on 260/260 exported theorems): ONLY `[propext, Classical.choice, Quot.sound]` (`proposition1_no_alpha_labeling` uses `[propext, Quot.sound]`).
+- Non-vacuity witness suite: `audit/_lean_nonvacuity_test.lean` compiles cleanly (0 errors, 0 warnings), concretely instantiating all 9 headline theorems/corollaries including simultaneous `IsTree ∧ HasDiameter6 ∧ (∀ f, ¬ IsAlphaLabeling ...) ∧ HasZeroCenteredGraceful` on `prop1MinimalTree` ($n = 14$).
+- Independent clean-slate blind audit: `audit/blind_audit_summary.md` verified textbook faithfulness of `SimpleGraph`, `IsTree`, `HasDiameter6`, `IsGraceful`, `IsAlphaLabeling`, `Diam6Tree`, plus Nat-subtraction safety and non-vacuity.
+
+## Headline Lean 4 Theorem Symbols (`namespace GracefulDiam6`)
+- `GracefulDiam6.Diam6Tree.hasDiameter6` (`lean/GracefulDiam6/Basic.lean`): every canonical `Diam6Tree` is a tree of exact diameter 6.
+- `GracefulDiam6.theorem1A_diam6` / `theorem1A_odd_m_all_even_s` (`lean/GracefulDiam6/Theorems1.lean`): complete odd $m \ge 3$, arbitrary $m_i \ge 1$ (all 4 residues of $E \bmod 4$, zero exceptions), all-even $s(w) \ge 2$, arbitrary $r \ge 0$, $f(c)=0$.
+- `GracefulDiam6.theorem1B_B_stars_all_even_s` (`lean/GracefulDiam6/Theorems1B.lean`): height-2 stars $B_1,\dots,B_k$ ($k \ge 1$, odd $m+k$, even $E_A$, cases B1–B4 incl. $O_B = 0$), all-even $s(w) \ge 2$, arbitrary $r \ge 0$, $f(c)=0$.
+- `GracefulDiam6.theorem1C_even_m_all_even_s` (`lean/GracefulDiam6/Theorems1.lean`): complete even $m \ge 4$ ($m_i \ge 2$), all-even $s(w) \ge 2$, arbitrary $r \ge 0$, via 5-even, $\{O,E,O\}$ ($1 \le E \le 4$), and $m=4$ Shell-Bounce reductions, $f(c)=0$.
+- `GracefulDiam6.theorem2A_odd_s_even_pair` (`lean/GracefulDiam6/Theorems2A.lean`): odd $m+k \ge 3$, even $E_A$, pure all-odd $s(w) \ge 1$ + $B$-stars + arbitrary $r \ge 0$, $f(c)=0$.
+- `GracefulDiam6.theorem2B_mixed_parity_automaton` (`lean/GracefulDiam6/Theorems2.lean`, `Automaton.lean`): 4-state reflection-transfer automaton for odd $m+k \ge 3$ mixing pure odd-$s$, $\le 1$ intra-branch mixed-$s$, pure even-$s$, $\le 1$ trailing branch with arbitrary sibling $L_2$-leaves ($p_i \ge 1$), $B$-stars, and $r \ge 0$, $f(c)=0$.
+- `GracefulDiam6.theorem2C_mirror_split`, `corollary2C1_uniform_mirror_split`, `corollary2C2_non_alpha_deg2` (`lean/GracefulDiam6/Theorems2CD.lean`): Mirror-Split for $m=2$ lobsters (even $m_1+m_2$, $p_2=0, p_1 \le 1$, arbitrary $r \ge 0$); Cor 2C-2 resolves 100% of all $\deg(c)=2$ Prop-1 non-$\alpha$ diameter-6 trees.
+- `GracefulDiam6.theorem2D_alpha_wrap_caterpillar`, `theorem2D_alpha_wrap_starB`, `corollary2D_mixed_lobster` (`lean/GracefulDiam6/Theorems2CD.lean`): general $\alpha$-wrapping onto any $0$-centered core (Lemma 6 or Thms 1A–2C).
+- `GracefulDiam6.proposition1_no_alpha_labeling` (`lean/GracefulDiam6/Obstructions.lean`): infinite family of diameter-6 trees with no $\alpha$-labeling (Rosa parity obstruction).
+- `GracefulDiam6.proposition2_depth2_alpha_iff`, `proposition2_single_branch_alpha_iff` (`lean/GracefulDiam6/Obstructions.lean`): exact boundary $\alpha$-gluing iff obstructions.
+- `GracefulDiam6.proposition3_contiguous_stage1_balance` (`lean/GracefulDiam6/Obstructions.lean`): exact Stage-1 balance obstruction ($|W_L| - |W_R| \neq 0$, hence $\ge 2$ for even $|L_2|$).
+
+## Literature Frontier & Overlap Transparency
+- Known literature cataloged in `docs/literature.md` as K1–K10 (Rosa 1967, Zhao 1989, Hrnčiar–Haviar 2001, Morgan 2008, Fang 2011, Superdock 2014/2015 arXiv:1402.6570, Mishra–Panda–Dash 2014–2017, Gallian DS6, Uyar 2026, Younso 2026).
+- Explicit overlaps: Thm 1A ($r=0, E=0$) and Thm 2A ($E_A=0$) recover Superdock Thm 4(a) & Cor 5; parts of Thms 1A/1B/2A with $E_A \equiv 0, 1 \pmod 4$ overlap Mishra–Panda–Dash's mod-4 component-moving theorems.
+- Strictly novel infinite families ($|V| \to \infty$, outside K1–K10 and Mishra–Panda–Dash): Thm 1A ($E \equiv 2, 3 \pmod 4$, arbitrary $r$), Thm 1C (even $m \ge 4$), Thm 2B (4-state mixed-parity + sibling $L_2$-leaf automaton), Thm 2C / Cor 2C-2 (mixed-parity Mirror-Split & 100% $\deg(c)=2$ non-$\alpha$ resolution), Thm 2D / Cor 2D (mixed-parity bilateral-leaf lobsters).
+
+## Explicit Uncovered Open Examples
+- Odd $m=3$, all-odd $s(w)$, odd $E_A$: smallest uncovered instance is `([1,1],[1,1],[1,1])` ($n=12$).
+- Even $m=4$, all-even $s(w)$, $O=0, E=4$, all $m_i = 2 \equiv 2 \pmod 4$ (e.g. `([2,4],[2,6],[2,8],[2,10])`, $|V|=49$).
+- Even $m=4$, all-even $s(w)$, $E=0$, all $m_i \ge 3$ odd.
+- $m=2$ lobsters with odd $m_1+m_2$ and both $m_i^+ \ge 2$, or $4 \mid (m_1+m_2)$ with both $m_i$ odd, or $p_1, p_2 \ge 2$ with $m_i^+ \ge 2$.
+- Multi-branch trees ($m \ge 3$) with $\ge 2$ intra-branch mixed-$s$ branches or $\ge 2$ branches with $L_2$-leaves.
+
+## Key Files & Verified Checksums
+- `proofs/main_proof.md` (SHA-256 `c11d238f8d27bd77`, 666 lines): complete human-readable proof.
+- `proofs/construct_labeling.py` (SHA-256 `99104f01ce94441b`, 2,223 lines): deterministic zero-search constructive labeling implementation (0 failures across 24,527 tested diameter-6 trees up to $n = 1053$).
+- `lean/GracefulDiam6.lean` + `lean/GracefulDiam6/*.lean`: full Lean 4.36.0 formalization.
+- `audit/lean_verification_report.md`: Lean 4 verification & per-module SHA-256 table.
+- `audit/verification_report.md`: mathematical referee & 24,527-tree adversarial computational audit.
+- `audit/blind_audit_summary.md`: clean-slate independent anti-Goodhart blind audit.
+- `docs/literature.md`: K1–K10 taxonomy & primary references.

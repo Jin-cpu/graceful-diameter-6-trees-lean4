@@ -1,0 +1,140 @@
+name: Verify Lean 4 & Python Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-audit:
+    name: Python Constructive & Adversarial Audit (24,527 trees)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run independent paper-vs-code & adversarial audit
+        run: python audit/audit_submission.py
+
+      - name: Run per-theorem direct builder fuzzer & branch coverage check
+        run: python audit/deep_fuzz_and_coverage.py
+
+  lean4-verify:
+    name: Lean 4.36.0 Formal Proof, Zero-Sorry & Axiom Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4 toolchain (from lean/lean-toolchain)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify Lean version
+        working-directory: lean
+        run: |
+          lean --version
+          lake --version
+
+      - name: Lexical anti-cheat scan (0 sorry / admit / axiom / native_decide / unsafe)
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+          import re, sys
+          sys.path.insert(0, "audit")
+          from audit_lean import strip_lean_comments_and_strings, BANNED_PATTERNS
+
+          hits = []
+          for p in sorted(Path("lean").rglob("*.lean")):
+              if ".lake" in p.parts:
+                  continue
+              cleaned = strip_lean_comments_and_strings(p.read_text(encoding="utf-8"))
+              for pat, label in BANNED_PATTERNS:
+                  for m in re.finditer(pat, cleaned):
+                      line_no = cleaned[:m.start()].count("\n") + 1
+                      hits.append(f"{p}:{line_no}: banned token `{label}`")
+          if hits:
+              print("\n".join(hits))
+              sys.exit(1)
+          print("Lexical anti-cheat scan PASSED (0 banned tokens across all .lean files).")
+          EOF
+
+      - name: Build Lean 4 modules sequentially (low-memory safe order)
+        working-directory: lean
+        run: |
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD; do
+            echo "=== Building GracefulDiam6.$mod ==="
+            lake build "GracefulDiam6.$mod"
+          done
+          echo "=== Building root GracefulDiam6 ==="
+          lake build GracefulDiam6
+
+      - name: Verify standard axioms only on all headline theorems
+        working-directory: lean
+        run: |
+          python3 - <<'EOF'
+          import re, subprocess, sys
+
+          ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+          THEOREMS = [
+              "GracefulDiam6.Diam6Tree.hasDiameter6",
+              "GracefulDiam6.lemma2_free_leaf_peeling",
+              "GracefulDiam6.lemma3_alpha_wrap_caterpillar",
+              "GracefulDiam6.lemma3_alpha_wrap_starB",
+              "GracefulDiam6.proposition1_no_alpha_labeling",
+              "GracefulDiam6.prop1MinimalTree_no_alpha",
+              "GracefulDiam6.proposition2_depth2_alpha_iff",
+              "GracefulDiam6.proposition2_single_branch_alpha_iff",
+              "GracefulDiam6.proposition3_contiguous_stage1_balance",
+              "GracefulDiam6.lemma5d_k1_s2_exact",
+              "GracefulDiam6.lemma6_single_branch",
+              "GracefulDiam6.prop31_odd_block_all_even_s",
+              "GracefulDiam6.theorem1A_odd_m_all_even_s",
+              "GracefulDiam6.theorem1A_diam6",
+              "GracefulDiam6.theorem1B_B_stars_all_even_s",
+              "GracefulDiam6.theorem1C_even_m_all_even_s",
+              "GracefulDiam6.lemma7_runGroup",
+              "GracefulDiam6.theorem2A_odd_s_even_pair",
+              "GracefulDiam6.theorem2B_mixed_parity_automaton",
+              "GracefulDiam6.theorem2C_mirror_split",
+              "GracefulDiam6.corollary2C1_uniform_mirror_split",
+              "GracefulDiam6.corollary2C2_non_alpha_deg2",
+              "GracefulDiam6.theorem2D_alpha_wrap_caterpillar",
+              "GracefulDiam6.theorem2D_alpha_wrap_starB",
+              "GracefulDiam6.corollary2D_mixed_lobster",
+          ]
+          src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
+          res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)
+          print(res.stdout)
+          if res.stderr:
+              print(res.stderr, file=sys.stderr)
+          if res.returncode != 0:
+              sys.exit(res.returncode)
+          seen = 0
+          for line in res.stdout.splitlines():
+              m = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]$", line.strip())
+              if m:
+                  seen += 1
+                  axs = {a.strip() for a in m.group(2).split(",") if a.strip()}
+                  bad = axs - ALLOWED
+                  if bad:
+                      print(f"DISALLOWED AXIOMS in {m.group(1)}: {bad}", file=sys.stderr)
+                      sys.exit(1)
+              elif "does not depend on any axioms" in line:
+                  seen += 1
+          if seen != len(THEOREMS):
+              print(f"Expected {len(THEOREMS)} axiom reports, parsed {seen}", file=sys.stderr)
+              sys.exit(1)
+          print(f"All {seen}/{len(THEOREMS)} headline theorems depend ONLY on standard Lean axioms.")
+          EOF
+
+      - name: Compile standalone Lean 4 non-vacuity witness suite
+        working-directory: lean
+        run: lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean

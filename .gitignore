@@ -1,0 +1,26 @@
+# Lean 4 build artifacts & caches (300+ MB .olean binaries)
+lean/.lake/
+.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.log
+
+# Internal scratch / temporary audit files
+audit/_lean_axiom_audit.lean
+proofs/progress_checkpoint.md
