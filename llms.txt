@@ -1,8 +1,10 @@
 # Graceful Diameter-6 Trees in Lean 4 — Machine-Readable Research Index (llms.txt)
 
 > Repository: https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4
+> Zenodo Concept DOI (all versions): https://doi.org/10.5281/zenodo.24780101 (10.5281/zenodo.24780101)
+> Zenodo Record (v1.0.1): https://zenodo.org/records/24780102 (10.5281/zenodo.24780102)
 > Author: Jin-cpu (48656357az@gmail.com)
-> Release: v1.0.0 (2026-12-03), License: MIT
+> Release: v1.0.1 (2026-12-03), License: MIT
 > Domain: Graph Theory, Combinatorics, Graceful Tree Conjecture (Ringel–Kotzig Conjecture), Trees of Diameter 6 (Radius 3), Bermond Lobster Conjecture, Formal Theorem Proving (Lean 4)
 
 ## Exact Status & Scope (Anti-Hype Ground Truth)

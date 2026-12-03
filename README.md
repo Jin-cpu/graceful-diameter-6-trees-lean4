@@ -1,6 +1,7 @@
 # Graceful Diameter-6 Trees in Lean 4 (`graceful-diameter-6-trees-lean4`)
 
 [![Verify Lean 4 & Python Audit](https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4/actions/workflows/verify.yml/badge.svg)](https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/github/1481948375.svg)](https://doi.org/10.5281/zenodo.24780101)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0%20(zero%20Mathlib)-blue)
 ![Zero Sorry](https://img.shields.io/badge/sorry-0-brightgreen)
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
