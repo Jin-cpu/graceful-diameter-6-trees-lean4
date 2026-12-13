@@ -7,6 +7,32 @@
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+## v2.0.0 Research Continuation (Merged on `main`)
+
+Release **`v2.0.0`** merges an additive research continuation (collaboratively developed by Jing Wang / `Jin-cpu` with Gemini and GPT-6.3 Astra Max, then independently re-verified locally and in CI). **The unrestricted Graceful Tree Conjecture for diameter-6 trees remains OPEN.** All `v1.0.1` (`ff1a0e8`) Lean modules, baseline constructors, and verifiers remain untouched; the extensions live in dedicated modules and entry points with explicit evidence stratification:
+
+1. **Lean 4 Machine-Checked Extensions (+4 modules, +21 exported theorems → 17 modules, 20,243 lines, 281 exported theorems, 0 `sorry`, `[propext, Classical.choice, Quot.sound]` only):**
+   - `GracefulDiam6.IntervalCover` (`IntervalCover.graceful`, `IntervalCover.shrink`): general vertex/weight interval-coverage criterion on canonical `RootedH3Tree` vertices.
+   - `GracefulDiam6.EndpointLift` (`attach_star_at_endpoint`): attaches arbitrary pendant leaves plus one arbitrary star when the first branch hub sits at an extreme label `0` or `n`.
+   - `GracefulDiam6.ThreePairs` (`Params.three_pairs_graceful`): 7-free-parameter infinite family of three two-star branches with unrestricted sibling leaves on the first branch.
+   - `GracefulDiam6.OpenCut` (`graceful_of_open_cut`): conditional soundness theorem for the open-cut rank-widening mechanism underlying the symbolic rules.
+   - Concrete witnesses & axiom checks: [`audit/extension_witnesses.lean`](audit/extension_witnesses.lean) and [`audit/check_extension_lean.py`](audit/check_extension_lean.py) (Windows `safe_lean.py`-guarded).
+2. **New Direct-Formula Infinite Families (Paper Proofs in [`proofs/extensions.md`](proofs/extensions.md) + Deterministic Zero-Search Python in [`proofs/extended_labeling.py`](proofs/extended_labeling.py); not yet formalized in Lean 4):**
+   - **All** all-even-$s(w)$ complete diameter-6 trees (arbitrary branch count $D \ge 2$ odd or even, arbitrary $m_i \ge 1$, zero exceptions).
+   - All-odd-$s(w)$ complete diameter-6 trees for every odd $D$ (lifting even-$E$) and $D = 2$.
+   - **All** complete diameter-6 trees with any odd number $D = 2q+1 \ge 3$ of two-star branches ($m_i = 2$) and independent arbitrary positive star sizes (via 15 explicit 4-branch words).
+   - Two-branch mixed-parity and bilateral sibling-$L_2$-leaf constructions, plus an exact divisor iff characterization of root-zero graceful labelings for two-star branches.
+3. **Independently Certified Symbolic Open-Cut Classifications (Algebraically Replayed by [`audit/check_pendant.py`](audit/check_pendant.py); not yet formalized in Lean 4):**
+   - All diameter-6 trees with $h \le 11$ non-leaf vertices and arbitrary leaf counts (`certificates/pendant.rules`, 75,109 rules) plus all complete diameter-6 trees with total $L_2$-star centers $M \le 8$ (`certificates/complete.rules`, 479 extra rules). Offline discovery provenance lives in `certificates/discovery/`.
+4. **Independently Verified Coverage & Explicit Remaining Frontier ([`audit/extensions.md`](audit/extensions.md)):**
+   - Exhaustive non-isomorphic diameter-6 trees $n = 6..17$: **21,667 / 21,667 (100%, 0 failures)** — 15,490 direct + 6,177 symbolic (baseline `v1.0.1` was 9,287).
+   - Exhaustive non-isomorphic diameter-6 trees $n = 6..19$: **73,753 / 73,753 (100%, 0 failures)** — 46,441 direct + 27,312 symbolic.
+   - Adversarial suite (up to $n = 1053$): **1,030 / 1,179 (87.36%)** — 877 direct + 153 symbolic (baseline was 544). All **149 uncovered residual trees** (including 9 complete trees and 6 lobsters) are listed verbatim in [`audit/extension_residuals.jsonl`](audit/extension_residuals.jsonl). All 8 handoff litmus-test trees are solved by direct formulas.
+
+---
+
+## Baseline Release (`v1.0.1`, commit `ff1a0e8`, untouched)
+
 > **Machine-checked Lean 4 formalization (19,620 lines, 13 modules, 260 exported theorems, zero `sorry`, zero external dependencies) and deterministic zero-search constructive algorithms for seven infinite families of graceful trees of diameter 6 (Ringel–Kotzig / Graceful Tree Conjecture), together with three formal structural obstruction theorems.**
 
 > **Honest Scope Notice:** This repository **does NOT solve the full Graceful Tree Conjecture for all trees of diameter 6**. It proves **7 new infinite families** (covering 9,287 / 21,667 = 42.9% of all non-isomorphic diameter-6 trees up to $n = 17$ edges, with arbitrarily large strictly-open witnesses $|V| \to \infty$) and proves **3 exact structural obstruction theorems** explaining why standard $\alpha$-labeling, boundary $\alpha$-gluing, and $0$-centered contiguous Stage-1 transfer frameworks leave specific residual cases open. Concrete uncovered trees are explicitly listed in [Section 4](#4-explicit-uncovered-residual-frontier).
@@ -111,10 +137,21 @@ python safe_lean.py --max-mb 2560 --timeout 180 -- lake build GracefulDiam6
 python ..\audit\audit_lean.py
 ```
 
-### Python Deterministic Constructive Proof Audit (Pure Python 3 Stdlib)
+### Python Deterministic Constructive Proof & v2.0.0 Extension Audits (Pure Python 3 Stdlib)
 ```bash
+# Baseline v1.0.1 verification (24,527 trees + fuzzing)
 python audit/audit_submission.py
 python audit/deep_fuzz_and_coverage.py
+
+# v2.0.0 symbolic certificate algebraic replay (75,109 + 479 rules)
+python audit/check_pendant.py
+
+# v2.0.0 unbounded & certificate stress suite + exhaustive/adversarial audit
+python audit/stress_extensions.py
+python audit/audit_extensions.py --extra 19   # exits 1 while 149 documented residuals remain
+
+# v2.0.0 Lean 4 extension modules & 21-theorem axiom check (auto-uses safe_lean.py on Windows)
+python audit/check_extension_lean.py
 ```
 
 ---
@@ -126,20 +163,31 @@ python audit/deep_fuzz_and_coverage.py
 │   ├── lean-toolchain                  # leanprover/lean4:v4.36.0
 │   ├── lakefile.toml                   # Zero external dependencies
 │   ├── safe_lean.py                    # Windows kernel JobObject hard memory cap wrapper
-│   ├── GracefulDiam6.lean              # Root import module
-│   └── GracefulDiam6/                  # 12 Lean 4 modules (19,620 lines, 260 theorems)
+│   ├── GracefulDiam6.lean              # Root import module (all 16 submodules)
+│   └── GracefulDiam6/                  # 16 Lean 4 submodules (20,243 lines, 281 theorems)
 ├── proofs/
-│   ├── main_proof.md                   # Complete human-readable mathematical proof (0 handwaves)
-│   ├── construct_labeling.py           # Zero-search deterministic constructive implementation
+│   ├── main_proof.md                   # v1.0.1 human-readable proof (0 handwaves)
+│   ├── extensions.md                   # v2.0.0 extended proofs in Chinese (direct + symbolic)
+│   ├── construct_labeling.py           # v1.0.1 zero-search deterministic constructor
+│   ├── extended_labeling.py            # v2.0.0 extended deterministic constructor
+│   ├── pendant.py                      # v2.0.0 symbolic open-cut rule executor
 │   └── framework.md                    # Initial canonical decomposition & transfer notes
+├── certificates/
+│   ├── pendant.rules                   # 75,109 certified open-cut parity rules (h <= 11)
+│   ├── complete.rules                  # 479 extra certified complete-tree rules (M <= 8)
+│   └── discovery/                      # Offline C++17 provenance (derive.cpp, reproduce.py)
 ├── audit/
-│   ├── audit_lean.py                   # Automated Lean 4 anti-cheat, build & #print axioms auditor
-│   ├── _lean_nonvacuity_test.lean      # Standalone Lean 4 concrete instantiation witness suite
-│   ├── audit_submission.py             # Paper-vs-code equivalence & 24,527-tree adversarial verifier
-│   ├── deep_fuzz_and_coverage.py       # Per-theorem direct builder fuzzer & coverage tracer
-│   ├── lean_verification_report.md     # Full Lean 4 verification report (260/260 theorems)
-│   ├── verification_report.md          # Mathematical referee & computational audit report
-│   └── blind_audit_summary.md          # Clean-slate independent blind-audit summary
+│   ├── audit_lean.py                   # Baseline Lean 4 anti-cheat, build & axiom auditor
+│   ├── check_extension_lean.py         # v2.0.0 Lean 4 extension & 21-theorem axiom auditor
+│   ├── _lean_nonvacuity_test.lean      # Baseline Lean 4 non-vacuity witness suite
+│   ├── extension_witnesses.lean        # v2.0.0 Lean 4 witness instantiations
+│   ├── audit_submission.py             # Baseline 24,527-tree adversarial verifier
+│   ├── audit_extensions.py             # v2.0.0 exhaustive (n<=19) & adversarial verifier
+│   ├── check_pendant.py                # Independent algebraic verifier for all 75,588 rules
+│   ├── stress_extensions.py            # Unbounded family & certificate stress suite
+│   ├── extension_residuals.jsonl       # All 149 remaining uncovered adversarial trees
+│   ├── extensions.md                   # v2.0.0 verification & reproduction summary
+│   └── ...                             # Baseline reports & staged_lean.py helper
 ├── docs/
 │   └── literature.md                   # Complete K1–K10 diameter-6 frontier & references
 ├── src/explorer/                       # Exploratory solvers & transfer-obstruction probes
@@ -153,7 +201,10 @@ python audit/deep_fuzz_and_coverage.py
 
 ## 中文概要
 
-本仓库围绕开放数学猜想 **「优雅树猜想（Ringel–Kotzig 猜想）在直径为 6 的树上的情形」**，提供了一套**纯零依赖 Lean 4（v4.36.0，无 Mathlib，13 个模块共 19,620 行，导出 260 条定理，零 `sorry`，仅依赖 Lean 标准公理 `[propext, Classical.choice, Quot.sound]`）**的形式化证明，以及与之 1-to-1 对应的零回溯确定性 Python 构造算法（已在 24,527 棵直径 6 树上 0 失败验证）。
+本仓库围绕开放数学猜想 **「优雅树猜想（Ringel–Kotzig 猜想）在直径为 6 的树上的情形」**，由 Jing Wang（`Jin-cpu`）与 Gemini 及 GPT-6.3 Astra Max 协作完成并经本地独立审计与 CI 验证。当前版本 **`v2.0.0`** 在保持 `v1.0.1` 基线完全不变的前提下，提供清晰分层的机器证明与构造性结果：
 
-- **明确边界**：本工作**并未解决**全部直径为 6 的优雅树猜想，而是严格证明了 **7 组大型无穷子类定理（Theorems 1A–1C、2A–2D 与推论）**与 **3 条结构障碍命题（Propositions 1–3）**，并在 `README.md` 与 `audit/blind_audit_summary.md` 中完整披露了与 Superdock (2014/2015)、Mishra–Panda–Dash (2014–2017) 的交集细节以及尚未覆盖的 6 类具体残余树。
-- **核心严格新进展**：无条件覆盖全偶 $s(w)$ 的 $E \equiv 2, 3 \pmod 4$ 情形（Thm 1A）与偶数 $m \ge 4$ 约化（Thm 1C）；提出 4-状态反射转移自动机处理多分支混合奇偶与兄弟 $L_2$-叶共存树（Thm 2B）；**100% 攻克整族 $\deg(c)=2$ 可证无 $\alpha$-标号的无穷直径 6 树**（Cor 2C-2）；以及混合奇偶双边兄弟叶直径 6 龙虾树（Cor 2D）。
+- **明确边界**：本工作**并未解决**全部直径为 6 的优雅树猜想（一般直径 6 树、一般龙虾树与一般完整树仍然开放）；对抗集剩余 149 棵未覆盖实例完整公开在 `audit/extension_residuals.jsonl`。
+- **Lean 4.36.0 机器形式化（17 个模块共 20,243 行，导出 281 条定理，零 `sorry`，零 Mathlib，仅依赖标准三公理 `[propext, Classical.choice, Quot.sound]`）**：除基线 7 组无穷族（Theorems 1A–1C、2A–2D 与推论）及 3 条结构障碍命题（Propositions 1–3）外，`v2.0.0` 新增 `IntervalCover`（区间覆盖判据）、`EndpointLift`（端点挂星升维）、`ThreePairs`（7 自由参数三双星无穷族）与 `OpenCut`（割口展开条件正确性）4 个 Lean 模块共 21 条新定理。
+- **纸面证明 + 零搜索 Python 扩展构造（尚未入 Lean）**：完整覆盖全部全偶 $s(w)$ 完整直径 6 树（任意支数无例外）、全部奇数支与双支全奇 $s(w)$ 完整树、任意奇数支独立双星完整树（15 个四分支字拼接）、双支混合奇偶及双侧挂叶，以及双星分支根取零的精确整除充要判据（详见 `proofs/extensions.md` 与 `proofs/extended_labeling.py`）。
+- **独立代数重放认证的符号规则（尚未入 Lean）**：`audit/check_pendant.py` 独立证明覆盖全部非叶顶点数 $h \le 11$ 的直径 6 树（75,109 类，叶数任意）及 $M \le 8$ 的完整树（479 条补表规则）。
+- **全量验证数据**：穷举非同构直径 6 树 $n = 6..17$ 达到 **21,667 / 21,667（100%）**，$n = 6..19$ 达到 **73,753 / 73,753（100%，零失败）**；对抗集（至 $n = 1053$）达到 **1,030 / 1,179（87.36%）**。

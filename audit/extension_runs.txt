@@ -1,0 +1,176 @@
+$ python audit/audit_extensions.py --extra 19 --residuals audit/extension_residuals.jsonl
+construct_labeling AST clean
+extended_labeling AST clean
+pendant AST clean
+pendant.py reads the separately certified parity rules. This table was derived offline.
+IntervalCover Lean token check clean
+ThreePairs Lean token check clean
+EndpointLift Lean token check clean
+OpenCut Lean token check clean
+direct includes the baseline. symbolic is additional coverage from pendant.rules and complete.rules.
+cohort         total  baseline  direct  symbolic  verified unsupported
+exhaustive     21667      9287   15490      6177     21667           0
+adversarial     1179       544     877       153      1030         149
+extra n=18     18677      6373   11494      7183     18677           0
+extra n=19     33409     10237   19457     13952     33409           0
+Each covered input passed the map and labeled-edge modes, before and after ID permutation.
+Verified counts by dispatch
+Thm1A                                     19   20
+Thm1B                                     64   11
+Thm1C                                      0    1
+Thm2A                                     79   64
+Thm2A_B                                  193   68
+Thm2B                                   1132   33
+Thm2C                                    715   89
+Thm2D_wrap_A_onto_Lemma6                4175   51
+Thm2D_wrap_A_onto_Thm1A                   10    6
+Thm2D_wrap_A_onto_Thm1B                  202   11
+Thm2D_wrap_A_onto_Thm2A                   52   28
+Thm2D_wrap_A_onto_Thm2A_B                381   66
+Thm2D_wrap_A_onto_Thm2B                  730   13
+Thm2D_wrap_A_onto_Thm2C                  675    8
+Thm2D_wrap_B_onto_Thm1A                    6    8
+Thm2D_wrap_B_onto_Thm1B                   22    2
+Thm2D_wrap_B_onto_Thm2A                   32   12
+Thm2D_wrap_B_onto_Thm2A_B                 75   14
+Thm2D_wrap_B_onto_Thm2B                  203   16
+Thm2D_wrap_B_onto_Thm2C                  522   23
+center_bilateral                          20    0
+center_blocks                             58    0
+center_columns                             1    1
+center_excursion                          43    0
+center_four_hubs                          19    0
+center_layout                            661   12
+center_mirror                              8    0
+center_repeat                             41  173
+double_blocks                              7   10
+internal_complete                          0    4
+internal_h10                             159   19
+internal_h11                               7   12
+internal_h6                             1398    6
+internal_h7                             2016   20
+internal_h8                             1872   21
+internal_h9                              725   53
+internal_wrap                              0   18
+lift_bilateral                            10    0
+lift_layout                             1668   29
+lift_mirror                              213    2
+lift_repeat                               75    2
+lift_reserved                            182    1
+pairs_odd                                  4    4
+spine_offset                              48    0
+spine_offsetLift                         119    0
+wrap_bilateral                             5    0
+wrap_blocks                              100    6
+wrap_excursion                             5    0
+wrap_four_hubs                             5    0
+wrap_layout                              574   22
+wrap_mirror                               81    0
+wrap_repeat                             2181   71
+wrap_reserved                             75    0
+Additional handoff examples, zero denotes a sibling leaf
+n=15  center_repeat         [(1, 1), (1, 1), (1, 1)]
+n=45  pairs_odd             [(1, 3), (5, 7), (9, 11)]
+n=48  center_gap            [(2, 4), (2, 6), (2, 8), (2, 10)]
+n=76  lift_three            [(2, 4, 6), (2, 4, 8), (2, 6, 8), (4, 6, 8)]
+n=72  center_six            [(2, 2, 2), (2, 2, 2), (2, 2, 2, 2), (2, 2, 2, 2), (2, 2, 2, 2), (2, 2, 2, 2)]
+n=52  center_shift          [(2, 4, 6), (2, 4, 6, 8, 10)]
+n=23  spine_offsetLift      [(1, 3), (2, 4, 6)]
+n=20  center_bilateral      [(1, 3, 0, 0), (2, 4, 0, 0)]
+Unsupported by family {'all_odd_l2_stars': 23, 'all_odd_branches': 2, 'all_even_branches': 11, 'non_lobster_complex': 3, 'high_degree': 2, 'large_scale': 2, 'random_seeded': 68, 'prop1_non_alpha': 5, 'open_frontier_gaps': 33}
+GLOBAL GATE INCOMPLETE, unsupported inputs 149
+Exit status 1. Unsupported inputs remain.
+
+$ python audit/check_pendant.py
+sha256 87a91caef3af2aee3d3a2a19c8b25dd3659d7073ce21835ee500b2e7d4364b1f
+h=5  shapes=1  cases=63  longest=10
+h=6  shapes=2  cases=288  longest=12
+h=7  shapes=5  cases=1032  longest=14
+h=8  shapes=8  cases=2937  longest=16
+h=9  shapes=14  cases=7750  longest=19
+h=10  shapes=21  cases=18863  longest=20
+h=11  shapes=32  cases=44176  longest=22
+74893 certificates give center zero directly
+PASS   75109 symbolic cases, all classes checked
+complete.rules sha256 483f15d72088cb1766a1a7c9a743a92f042f8360b885b9a2e358d5ebbbd1fa16
+PASS   479 extra rules on 18 complete shapes, 477 give center zero
+
+$ python certificates/discovery/reproduce.py
+pendant.rules 75109 rules, sha256 87a91caef3af2aee3d3a2a19c8b25dd3659d7073ce21835ee500b2e7d4364b1f
+complete.rules 479 rules, sha256 483f15d72088cb1766a1a7c9a743a92f042f8360b885b9a2e358d5ebbbd1fa16
+Reproduced exactly
+
+$ python audit/stress_extensions.py
+Paired-branch block identities checked 15
+Local two-star criterion, exhaustive through 16 edges 49
+Odd number of two-star branches, through 35 branches 8772
+Complete trees with M<=8, distinct classes and total instantiations 1119 2238
+Symbolic rules instantiated and checked 150218
+Unbounded families instantiated and checked {'even': 6120, 'odd with odd branch count': 500, 'odd with two branches': 5050, 'direct reserved mirror': 1925, 'direct mixed columns': 1560, 'double wrap': 72, 'divisor': 1563, 'direct four hubs': 99, 'direct quartet': 320}
+
+$ python audit/check_extension_lean.py
+Build completed successfully (11 jobs).
+'GracefulDiam6.IntervalCover.graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.shrink' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.three_pairs_graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.graceful_of_open_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.exactRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.at_hits' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.IntervalCover.shrink' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.IntervalCover.splitChildren' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.edges' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.embed_parent' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.on_old' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.bottom' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.top' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.old_weights' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.size' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.chain' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.three_pairs_graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.weight_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.cross_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.old_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.new_weight' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.OpenCut.graceful_of_open_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 21 exported theorems in 4 modules
+
+Original layout. Full build excerpt from (cd lean && lake build).
+✖ [8/28] Building GracefulDiam6.Stage2 (138s)
+error: Lean exited with code 137
+error: build failed
+
+Separate staged copy. Integration build and original and new witnesses.
+⚠ [34/62] Replayed GracefulDiam6.Theorems1B2
+warning: GracefulDiam6/Theorems1B2.lean:457:32: Variable name `hRB2_le` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hRB2_le
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [56/62] Built GracefulDiam6.EndpointLift (929ms)
+✔ [58/62] Built GracefulDiam6.OpenCut (934ms)
+✔ [60/62] Built GracefulDiam6 (396ms)
+Build completed successfully (62 jobs).
+'witness_1A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_1B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_1C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_2A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_2B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_prop1_and_2C2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_2C_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_2D_lobster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'witness_2D_wrapB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.shrink' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.three_pairs_graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.graceful_of_open_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ python audit/check_extension_lean.py --staged staged-lean
+Original-layout sources scanned 17 banned tokens 0
+Staged integration (three split legacy modules) verified 281 exported theorems
+Observed axioms ['Classical.choice', 'Quot.sound', 'propext']

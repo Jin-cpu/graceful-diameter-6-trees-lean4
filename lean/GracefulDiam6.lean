@@ -10,3 +10,7 @@ import GracefulDiam6.Theorems2BHelpers
 import GracefulDiam6.Theorems2BFinish
 import GracefulDiam6.Theorems2
 import GracefulDiam6.Theorems2CD
+import GracefulDiam6.IntervalCover
+import GracefulDiam6.ThreePairs
+import GracefulDiam6.EndpointLift
+import GracefulDiam6.OpenCut

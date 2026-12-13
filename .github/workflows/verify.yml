@@ -9,9 +9,9 @@ on:
 
 jobs:
   python-audit:
-    name: Python Constructive & Adversarial Audit (24,527 trees)
+    name: Python Constructive, Certificate & Adversarial Audit
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -19,11 +19,30 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run independent paper-vs-code & adversarial audit
+      - name: Run baseline paper-vs-code & adversarial audit (24,527 trees)
         run: python audit/audit_submission.py
 
-      - name: Run per-theorem direct builder fuzzer & branch coverage check
+      - name: Run baseline per-theorem direct builder fuzzer & branch coverage check
         run: python audit/deep_fuzz_and_coverage.py
+
+      - name: Independently replay all 75,109 + 479 symbolic parity certificates
+        run: python audit/check_pendant.py
+
+      - name: Run v2.0.0 extended family stress suite (178,000+ instantiations)
+        run: python audit/stress_extensions.py
+
+      - name: Run v2.0.0 extended coverage audit & verify exact residual frontier
+        run: |
+          set +e
+          python audit/audit_extensions.py --residuals /tmp/repro_residuals.jsonl
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "Expected exit code 1 (149 documented uncovered residuals), got $code"
+            exit 1
+          fi
+          diff -u audit/extension_residuals.jsonl /tmp/repro_residuals.jsonl
+          echo "Extended coverage & 149-tree residual frontier reproduced byte-for-byte."
 
   lean4-verify:
     name: Lean 4.36.0 Formal Proof, Zero-Sorry & Axiom Audit
@@ -52,9 +71,9 @@ jobs:
           from audit_lean import strip_lean_comments_and_strings, BANNED_PATTERNS
 
           hits = []
-          for p in sorted(Path("lean").rglob("*.lean")):
-              if ".lake" in p.parts:
-                  continue
+          scan_files = [p for p in sorted(Path("lean").rglob("*.lean")) if ".lake" not in p.parts]
+          scan_files.extend([Path("audit/_lean_nonvacuity_test.lean"), Path("audit/extension_witnesses.lean")])
+          for p in scan_files:
               cleaned = strip_lean_comments_and_strings(p.read_text(encoding="utf-8"))
               for pat, label in BANNED_PATTERNS:
                   for m in re.finditer(pat, cleaned):
@@ -69,7 +88,7 @@ jobs:
       - name: Build Lean 4 modules sequentially (low-memory safe order)
         working-directory: lean
         run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD; do
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut; do
             echo "=== Building GracefulDiam6.$mod ==="
             lake build "GracefulDiam6.$mod"
           done
@@ -135,6 +154,7 @@ jobs:
           print(f"All {seen}/{len(THEOREMS)} headline theorems depend ONLY on standard Lean axioms.")
           EOF
 
-      - name: Compile standalone Lean 4 non-vacuity witness suite
-        working-directory: lean
-        run: lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean
+      - name: Compile standalone Lean 4 non-vacuity witness suites & audit 21 extension theorems
+        run: |
+          (cd lean && lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean)
+          python3 audit/check_extension_lean.py
