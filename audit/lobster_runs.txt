@@ -1,0 +1,180 @@
+Verification of Theorem G and coverage of the extended constructor
+Python 3.12, Lean 4.36.0. Run from repository root. Leave assertions on.
+Staged build directory name normalized. Only the last five lines are shown for that build.
+The final command is the unrestricted gate. Its exit code is 1 for unsupported inputs.
+
+$ python audit/check_pendant.py
+sha256 87a91caef3af2aee3d3a2a19c8b25dd3659d7073ce21835ee500b2e7d4364b1f
+h=5  shapes=1  cases=63  longest=10
+h=6  shapes=2  cases=288  longest=12
+h=7  shapes=5  cases=1032  longest=14
+h=8  shapes=8  cases=2937  longest=16
+h=9  shapes=14  cases=7750  longest=19
+h=10  shapes=21  cases=18863  longest=20
+h=11  shapes=32  cases=44176  longest=22
+74893 certificates give center zero directly
+PASS   75109 symbolic cases, all classes checked
+complete.rules sha256 483f15d72088cb1766a1a7c9a743a92f042f8360b885b9a2e358d5ebbbd1fa16
+PASS   479 extra rules on 18 complete shapes, 477 give center zero
+
+$ python audit/check_lobster.py
+lobster.index.z a153ce211e73a061259df09bd1ad1184591df42f0deffe98adcfa591248378be
+lobster.rules 9819a35982809a56ee0afcf9a3aa65383350967a19a8beaa6a74c918d18a77b7
+lobster.extra e6b4812f8656258e6a20732b630d891944bcb3427d11772882d20c64aebc28d6
+Main rules 12847 refined rules 3711
+Also verifying redundant rows 60
+PASS 1441584 primary classes {'small': 18431, 'main': 1421891, 'extra9': 946, 'extra11': 2138, 'extra13': 496, 'extra14S': 13, 'extra16S': 27, 'extra18S': 15, 'border': 5, 'extra14': 13, 'mirror': 8, 'extra13R': 3}
+
+$ python audit/stress_lobster.py
+Main transfer rules exercised 12847
+Refined rules exercised 3711
+Explicit boundary cases and dispatch 192
+Additional random labeled graphs verified 1000 largest edge count 800
+
+$ python audit/all_lobster_profiles.py --jobs 4
+204800
+409600
+614400
+819200
+1024000
+1228800
+1433600
+PASS 1441584 profiles instantiated, including increases beyond the cutoffs
+
+$ python audit/audit_lobster.py
+Constructor AST checks passed
+input trees 21667 two-arm trees verified 16914
+input trees 1179 two-arm trees verified 359
+PASS 17273 two-arm trees, both verification modes and both vertex orders
+
+$ python audit/check_extension_lean.py
+✔ [12/13] Built GracefulDiam6.BatchWalk (2.9s)
+Build completed successfully (13 jobs).
+'GracefulDiam6.IntervalCover.graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.shrink' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.three_pairs_graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.graceful_of_open_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.exactRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.IntervalCover.at_hits' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.IntervalCover.shrink' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.IntervalCover.splitChildren' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.edges' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.embed_parent' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.on_old' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.bottom' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.top' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.old_weights' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.EndpointLift.attach_star_at_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.size' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.chain' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.ThreePairs.Params.three_pairs_graceful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.weight_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.cross_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.old_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.OpenCut.new_weight' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.OpenCut.graceful_of_open_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.BatchWalk.total' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.BatchWalk.legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.BatchWalk.commonShift' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.BatchWalk.revisit' depends on axioms: [propext, Quot.sound]
+'GracefulDiam6.BatchWalk.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GracefulDiam6.BatchWalk.graceful_of_deposits' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS 27 exported theorems in 5 modules
+
+$ python audit/staged_lean.py staged-lean
+$ (cd staged-lean && lake build GracefulDiam6)
+$ python audit/check_extension_lean.py --staged staged-lean
+✔ [62/64] Built GracefulDiam6 (510ms)
+Build completed successfully (64 jobs).
+Original-layout sources scanned 18 banned tokens 0
+Staged integration (three split legacy modules) verified 287 exported theorems
+Observed axioms ['Classical.choice', 'Quot.sound', 'propext']
+
+$ python audit/audit_extensions.py --extra 19 --residuals audit/batch_residuals.jsonl
+construct_labeling AST clean
+extended_labeling AST clean
+pendant AST clean
+lobster AST clean
+pendant.py reads the separately certified parity rules. This table was derived offline.
+IntervalCover Lean token check clean
+ThreePairs Lean token check clean
+EndpointLift Lean token check clean
+OpenCut Lean token check clean
+BatchWalk Lean token check clean
+direct includes the baseline. symbolic is additional coverage from the pendant, complete and lobster certificates.
+cohort         total  baseline  direct  symbolic  verified unsupported
+exhaustive     21667      9287   15490      6177     21667           0
+adversarial     1179       544     877       159      1036         143
+extra n=18     18677      6373   11494      7183     18677           0
+extra n=19     33409     10237   19457     13952     33409           0
+Each covered input passed the map and labeled-edge modes, before and after ID permutation.
+Verified counts by dispatch
+Thm1A                                     19   20
+Thm1B                                     64   11
+Thm1C                                      0    1
+Thm2A                                     79   64
+Thm2A_B                                  193   68
+Thm2B                                   1132   33
+Thm2C                                    715   89
+Thm2D_wrap_A_onto_Lemma6                4175   51
+Thm2D_wrap_A_onto_Thm1A                   10    6
+Thm2D_wrap_A_onto_Thm1B                  202   11
+Thm2D_wrap_A_onto_Thm2A                   52   28
+Thm2D_wrap_A_onto_Thm2A_B                381   66
+Thm2D_wrap_A_onto_Thm2B                  730   13
+Thm2D_wrap_A_onto_Thm2C                  675    8
+Thm2D_wrap_B_onto_Thm1A                    6    8
+Thm2D_wrap_B_onto_Thm1B                   22    2
+Thm2D_wrap_B_onto_Thm2A                   32   12
+Thm2D_wrap_B_onto_Thm2A_B                 75   14
+Thm2D_wrap_B_onto_Thm2B                  203   16
+Thm2D_wrap_B_onto_Thm2C                  522   23
+center_bilateral                          20    0
+center_blocks                             58    0
+center_columns                             1    1
+center_excursion                          43    0
+center_four_hubs                          19    0
+center_layout                            661   12
+center_mirror                              8    0
+center_repeat                             41  173
+double_blocks                              7   10
+internal_complete                          0    4
+internal_h10                             159   19
+internal_h11                               7   12
+internal_h6                             1398    6
+internal_h7                             2016   20
+internal_h8                             1872   21
+internal_h9                              725   53
+internal_wrap                              0   13
+lift_bilateral                            10    0
+lift_layout                             1668   29
+lift_mirror                              213    2
+lift_repeat                               75    2
+lift_reserved                            182    1
+lobster_batches                            0   11
+pairs_odd                                  4    4
+spine_offset                              48    0
+spine_offsetLift                         119    0
+wrap_bilateral                             5    0
+wrap_blocks                              100    6
+wrap_excursion                             5    0
+wrap_four_hubs                             5    0
+wrap_layout                              574   22
+wrap_mirror                               81    0
+wrap_repeat                             2181   71
+wrap_reserved                             75    0
+Additional handoff examples, zero denotes a sibling leaf
+n=15  center_repeat         [(1, 1), (1, 1), (1, 1)]
+n=45  pairs_odd             [(1, 3), (5, 7), (9, 11)]
+n=48  center_gap            [(2, 4), (2, 6), (2, 8), (2, 10)]
+n=76  lift_three            [(2, 4, 6), (2, 4, 8), (2, 6, 8), (4, 6, 8)]
+n=72  center_six            [(2, 2, 2), (2, 2, 2), (2, 2, 2, 2), (2, 2, 2, 2), (2, 2, 2, 2), (2, 2, 2, 2)]
+n=52  center_shift          [(2, 4, 6), (2, 4, 6, 8, 10)]
+n=23  spine_offsetLift      [(1, 3), (2, 4, 6)]
+n=20  center_bilateral      [(1, 3, 0, 0), (2, 4, 0, 0)]
+Unsupported by family {'all_odd_l2_stars': 23, 'all_odd_branches': 2, 'all_even_branches': 11, 'non_lobster_complex': 3, 'high_degree': 2, 'large_scale': 2, 'random_seeded': 67, 'prop1_non_alpha': 5, 'open_frontier_gaps': 28}
+GLOBAL GATE INCOMPLETE, unsupported inputs 143
+Exit status 1

@@ -14,7 +14,7 @@
 | 定理 F | **奇数个双星分支的完整树**，各星大小独立任取正整数 | 第 4.5 节短字证明及确定性程序 |
 | 等宽分支 | 镜像成对的等阶有根分支，可带额外浅星 | 下文证明及确定性程序 |
 
-这些结果给出充分条件。一般的 `all_diameter6_trees_graceful` 仍待证明。完整树的混合奇偶情形以及一般龙虾树均有缺口。数值审计与正式证明的范围见[复核记录](../audit/extensions.md)。新增 Python 入口为 [extended_labeling.py](extended_labeling.py)。
+后续的[定理 G](lobster.md)已通过计算机辅助证明覆盖全部直径为 6 的龙虾树，允许任意浅星和直接叶。[定理 H](odd_span.md)覆盖任意分支数、每颗星带奇数片且至少三片叶子的全部完整树。一般的 `all_diameter6_trees_graceful` 仍待证明，尚有部分至少三个长分支的完整树及非完整树未覆盖。数值审计与 Lean 证明的范围见[本阶段记录](../audit/extensions.md)、[定理 G 的记录](../audit/lobster_runs.txt)和[最新记录](../audit/span_runs.txt)。统一入口为 [extended_labeling.py](extended_labeling.py)。
 
 ## 1. 保持差值的两种操作
 
@@ -354,4 +354,4 @@ $$[L,L+m-1],\qquad [d_0+1,d_0+m].$$
 
 ## 7. 未闭合的步骤
 
-定理 D 的消元变量是每个已知位置的叶子数。增加一个新的第二层星心，改变了秩排列、跨切口边数及可用的父点集合。因此本证明没有从 $h$ 到 $h+1$ 的归纳步。第 1 节的端点扩张可在一部分树上完成这一步，前提是缩小后的树可以把指定的分支根标到端点。只知道缩小后的树优雅，无法直接使用这个带指定顶点的引理。判定分支和未覆盖输入的具体位置见 [extension_residuals.jsonl](../audit/extension_residuals.jsonl)。
+定理 D 的消元变量是每个已知位置的叶子数。增加一个新的第二层星心，改变了秩排列、跨切口边数及可用的父点集合。因此本证明没有从 $h$ 到 $h+1$ 的归纳步。第 1 节的端点扩张可在一部分树上完成这一步，前提是缩小后的树可以把指定的分支根标到端点。只知道缩小后的树优雅，无法直接使用这个带指定顶点的引理。本阶段的未覆盖输入见 [extension_residuals.jsonl](../audit/extension_residuals.jsonl)。[定理 G](lobster.md)给出固定两个长分支时新增任意多个星心的方法。进一步的跨层转移公式见[定理 H](odd_span.md)。最新未覆盖输入见 [span_residuals.jsonl](../audit/span_residuals.jsonl)。

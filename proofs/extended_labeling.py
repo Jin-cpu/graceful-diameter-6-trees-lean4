@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from typing import Hashable, Iterable
 
 if __package__:
-    from . import construct_labeling as base, pendant
+    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs
 else:
     import construct_labeling as base
-    import pendant
+    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs
 
 Branch = tuple[int, ...]   # child leaf counts, including internal zeros
 Graph = dict[int, set[int]]
@@ -203,6 +203,242 @@ def _tail_path(a: list[int]) -> list[int] | None:
             out.extend(range(j-2,i-1,-1))
             return out
     return out
+
+
+def _odd_span(bs: list[Branch], first: Branch | None = None) -> Plan | None:
+    """Odd demands on an even number of stars. The handover may leave holes."""
+    d = len(bs)
+    if d<3 or any(not all(b) for b in bs):
+        return None
+    odd = [b for b in bs if len(b)%2]
+    even = [b for b in bs if len(b)%2==0]
+    k,parity = divmod(sum(map(len,bs)),2)
+    if parity or k<4 or not even:
+        return None
+    mixed = [b for b in bs if any(not s%2 for s in b)]
+    arms = sorted(even, key=lambda b:(sum(s>=3 and s%2 for s in b),len(b),b), reverse=True)
+    if first is not None and (d!=4 or odd or first not in even):
+        return None
+    if d%2:
+        left_entry = len(even)%4==3
+    elif odd:
+        if d!=4 or len(odd)!=2 or min(map(len,odd))<3:
+            return None
+        left_entry = False
+    else:
+        left_entry = d%4==0
+    paired = False
+    if left_entry:
+        if len(mixed)>1 or (mixed and mixed[0] not in even):
+            return None
+        candidates = [b for b in (mixed or arms)
+                      if (k-len(b)//2)%2==0 and k-len(b)//2>=4
+                      and any(s>=3 and s%2 for s in b)]
+        if not candidates:
+            if mixed:
+                return None
+            paired = True
+            candidates = [b for b in arms if (k-len(b)//2)%2 and k-len(b)//2>=3]
+            if not candidates:
+                return None
+        # Endpoint lifting prescribes the root at n. Reserve that copy
+        # before breaking ties for the last arm at n-q.
+        if first is not None and first in candidates:
+            candidates.remove(first)
+            if not candidates:
+                return None
+        last = min(candidates, key=lambda b:(len(b),sum(s>=3 for s in b),b))
+        arms.remove(last)
+        if d%2==0:
+            arms[:3] = [arms[1],arms[2],arms[0]]
+            if first is not None:
+                if first not in arms:
+                    return None
+                i = arms.index(first)
+                arms[i],arms[2] = arms[2],arms[i]
+        arms.append(last)
+    elif mixed:
+        return None
+    elif k%2 and not odd and d%2==0:
+        big,x,u,*rest = arms
+        arms = [x] + rest[:-1] + [u,big,rest[-1]]
+
+    q=d//2
+    n = sum(1+len(b)+sum(b) for b in bs)
+    steps = []
+    owner, slots = {}, {}
+    left,right,cur = 1,n,0
+
+    def step(y, num):
+        nonlocal left,right,cur
+        delta = cur+y-left-right
+        assert num>=abs(delta) and (num-delta)%2==0
+        ll,rr = left+(num+delta)//2,right-(num-delta)//2
+        assert ll<=rr and not ll<=y<=rr
+        if cur in slots:
+            for w in range(left,ll):
+                owner[w]=cur
+            for w in range(rr+1,right+1):
+                owner[w]=cur
+        steps.append((y,num))
+        left,right,cur = ll,rr,y
+
+    if d%2:
+        step(n,d)
+        for i in range(0,len(odd),2):
+            x,y=n-i//2,1+i//2
+            slots[x],slots[y]=odd[i:i+2]
+            step(y,len(slots[x]))
+            step(x-1,len(slots[y]))
+        l,r=1+len(odd)//2,n-len(odd)//2
+        for i in range(0,len(arms)-1,2):
+            x,y,z=(l,r,r-1) if cur==l else (r,l,l+1)
+            slots[x],slots[y]=arms[i:i+2]
+            step(y,1)
+            step(x,len(slots[y]))
+            step(z,len(slots[x])-1)
+            l,r=l+1,r-1
+    elif odd:
+        slots.update({n-1:odd[0],1:odd[1],n:arms[0]})
+        step(n-1,4)
+        step(1,len(odd[0]))
+        step(n,1)
+        step(1,len(arms[0]))
+        step(n-2,len(odd[1])-1)
+    else:
+        slots.update({n-1:arms[0],1:arms[1],n:arms[2]})
+        step(n-1,d)
+        step(1,1)
+        step(n,1)
+        step(1,len(arms[2]))
+        step(n-1,len(arms[1])-1)
+        step(2,len(arms[0])-1)
+        for i in range(2,q-1,2):
+            u,v,w,z = i,n-i,n-i-1,i+1
+            slots.update(zip((u,v,w,z),arms[2*i-1:2*i+3]))
+            step(v,1)
+            step(u,len(slots[v]))
+            step(w,len(slots[u])-1)
+            step(z,1)
+            step(w,len(slots[z]))
+            step(i+2,len(slots[w])-1)
+        if not left_entry:
+            x,y,z=q-1,n-q+1,n-q
+            slots.update(zip((x,y),arms[-3:-1]))
+            step(y,1)
+            step(x,len(slots[y]))
+            step(z,len(slots[x])-1)
+
+    def low(i):
+        return (d+1)//2+i
+
+    def high(i):
+        return n-q-1-i
+
+    slots[n-q]=arms[-1]
+    tail = []
+    holes = set()
+    early = Counter()
+    if left_entry:
+        a = k-len(arms[-1])//2-1
+        assert a>=2 and cur==low(0) and right==high(a)
+        step(n-q,1)
+        early[low(0)]=1
+        if paired:
+            # Two extra leaves straddle the last two deposits from n-q.
+            step(low(1),len(arms[-1])-1)
+            step(n-q,2)
+            early[low(1)]=2
+            step(low(0),1)
+            path = [low(0)]
+            if k%2 and a==k-3:
+                j=k-5
+                for i in range(0,j,2):
+                    path.extend((high(i+1),low(i+1),high(i),low(i+2)))
+                suffix = (3,2,1,6,3,10,1,8,7,6,11,4)
+                path.extend(high(j+w//2) if w%2 else low(j+w//2) for w in suffix)
+            else:
+                if k%2:
+                    odds = list(range(1,k+1,2))
+                    evens = [j for j in range(0,k-1,2) if j!=a]+[k-3,k-3]
+                else:
+                    odds = list(range(1,k-1,2))+[k-3,k-3]
+                    evens = [j for j in range(0,k+1,2) if j!=a]
+                for i in range(k+1):
+                    if i:
+                        path.append(low(i))
+                    path.append(high((odds if i%2==0 else evens)[i//2]))
+        else:
+            step(low(0),len(arms[-1]))
+            # The label high(a) is already a leaf of low(0).
+            word = [1,0,1,2,1]
+            for i in range(4,a,2):
+                word.extend((i,i-1))
+            path = [low(0)]
+            for j,i in enumerate(word,1):
+                path.extend((high(i),low(j)))
+            tail = [high(a+1)]
+            for i in range(a+2,k):
+                tail.extend((low(i+1),high(i)))
+    else:
+        z=n-q
+        assert cur==z
+        if k%2:
+            step(low(0),len(slots[z])-1)
+            step(z,2)
+            early[low(0)]=2
+            step(low(1),1)
+            if k==5:
+                j=0
+                suffix = (3,2,1,4,5,6,7,8,9,6,13,8,13,4)
+            else:
+                holes.add(high(k-1))
+                j=k-7
+                suffix = (3,2,5,4,7,6,5,6,3,6,1,8,7,12,9,14,9,12,9,10,11,12,13,10,17,12)
+        else:
+            step(low(1),len(slots[z]))
+            j=k-4
+            suffix = (3,2,1,4,5,6,7,4,9)
+        path=[]
+        for i in range(0,j,2):
+            path.extend((low(i+1),high(i),low(i),high(i+1)))
+        path.extend(low(j+w//2) if w%2 else high(j+w//2-1) for w in suffix)
+
+    # Assign each parent's largest odd demands to the largest minimum costs.
+    prev = left+right-cur
+    need = early.copy()
+    for x,y in zip(path,path[1:]+tail[:1]):
+        need[x] += abs(prev-y)
+        prev=x
+    if not tail:
+        need[path[-1]] += 1
+    for h in holes:
+        assert need.pop(h)==0
+    assert set(need).union(tail)==set(owner) and set(need).isdisjoint(tail)
+    assert set(need.values())<={1,3}
+    children = {p:[] for p in slots}
+    for x in need:
+        children[owner[x]].append(x)
+    quota = {}
+    for p,items in children.items():
+        items.sort(key=need.get, reverse=True)
+        stars = sorted(slots[p], key=lambda s:(s%2,s), reverse=True)
+        for x,s in zip(items,stars):
+            if s<need[x] or s%2==0:
+                return None
+            quota[x]=s
+        if len(items)<len(stars):
+            assert p==n-q and len(stars)-len(items)==len(tail)
+            quota.update(zip(tail,stars[len(items):]))
+    for x in holes:
+        quota[x]=0
+    for x,paid in early.items():
+        quota[x]-=paid
+    if tail:
+        route=_tail_path([quota[x] for x in tail])
+        assert route
+        path.extend(tail[i] for i in route)
+    return Plan(n,steps,owner,slots,list(quota),list(quota.values()),path)
 
 
 def _layout(bs: list[Branch], first: Branch | None = None) -> Plan | None:
@@ -897,6 +1133,13 @@ def _zero_route(bs: list[Branch], first: Branch | None = None):
             mode = base._check_1C_even_m_even_s(bs)
             if mode is not None:
                 return "oneC",(bs,mode)
+    if first is None and d>=3 and d%2 and all(len(b)%2 and all(b) for b in bs):
+        return "oddarms",bs
+    if first is None and sum(map(len,bs))%2 and mixed_arms.classify(bs):
+        return "mixed",bs
+    p = _odd_span(bs, first)
+    if p is not None:
+        return "odd_span",p
     p = _layout(bs, first)
     if p is not None:
         return "layout",p
@@ -914,8 +1157,12 @@ def _zero_route(bs: list[Branch], first: Branch | None = None):
 
 def _realize(z):
     name, args = z
-    if name in ("layout","excursion"):
+    if name in ("layout","excursion","odd_span"):
         return _materialize(args)
+    if name=="oddarms":
+        return odd_arms.build(args)[0]
+    if name=="mixed":
+        return mixed_arms.build(args)[0]
     if name=="gap":
         return _all_even_quartets(args)
     if name=="six":
@@ -1082,7 +1329,14 @@ def _select(bs, r):
                     return "double",("blocks",z),len(b),0
     if r==0 and len(bs)%2 and all(len(b)==2 and all(b) for b in bs):
         return "pairs",("odd",bs),0,0
+    if r==0 and len(bs)>=4 and all(len(b)%2 and all(b) for b in bs):
+        return "oddarms",("full",bs),0,0
+    if r==0 and len(bs)==3 and all(b and all(b) for b in bs):
+        return "triple",("complete",bs),0,0
     if r==0:
+        rule=mixed_arms.classify(bs)
+        if rule:
+            return "mixed",(rule,bs),0,0
         for i,b in enumerate(bs):
             p = b.count(0)
             positive = tuple(x for x in b if x)
@@ -1104,12 +1358,25 @@ def _select(bs, r):
                     z = _zero_route([first]+bs[:i]+bs[i+1:],first)
                     if z is not None:
                         return "lift",z,p-keep,x
+    loop = pendant_loops.select(bs,r)
+    if loop:
+        return "loop",("layer",loop),0,0
+    if four_hubs.matches(bs):
+        return "fourhub",("mixed",bs),0,0
+    graft = alpha_rows.select(bs)
+    if graft:
+        return "graft",graft,0,0
     z = _spine_route(bs,r)
     if z is not None:
         return z
     h = 1+len(bs)+sum(sum(s>0 for s in b) for b in bs)
     if h<=pendant.LIMIT:
         return "internal",("h"+str(h),bs),0,0
+    if len(active)==2:
+        return "lobster",("batches",bs),0,0
+    compact=pendant.compact_rule(bs,r)
+    if compact:
+        return "internal",("compact",compact),0,0
     if pendant.has_extra(bs,r):
         return "internal",("complete",bs),0,0
     if h<=16:
@@ -1157,13 +1424,29 @@ def construct_graceful_labeling(edges: Iterable[Edge]) -> dict[Hashable,int]:
     if route is None:
         raise ValueError(f"Outside the proved profiles: {bs!r}, r={r}")
     kind, z, p, s = route
+    if kind=="oddarms":
+        return base._map_labeled_adj_to_original(*orig,*odd_arms.build(bs))
+    if kind=="triple":
+        return base._map_labeled_adj_to_original(*orig,*three_arms.build(bs))
+    if kind=="mixed":
+        return base._map_labeled_adj_to_original(*orig,*mixed_arms.build(bs))
+    if kind=="loop":
+        return base._map_labeled_adj_to_original(*orig,*pendant_loops.build(z[1]))
+    if kind=="fourhub":
+        return base._map_labeled_adj_to_original(*orig,*four_hubs.build(bs,r))
+    if kind=="graft":
+        return base._map_labeled_adj_to_original(*orig,*alpha_rows.build(z,r))
+    if kind=="lobster":
+        return base._map_labeled_adj_to_original(*orig,*lobster.build(bs,r))
     if kind=="pairs":
         return base._map_labeled_adj_to_original(*orig,*_odd_pairs(bs))
     if kind=="double":
         g,c = _two_shallow(z[1],p,r)
         return base._map_labeled_adj_to_original(*orig,g,c)
     if kind=="internal":
-        if z[0]=="wrap":
+        if z[0]=="compact":
+            g,c = pendant._realize(*z[1])
+        elif z[0]=="wrap":
             core,c = pendant.build(z[1],0)
             assert c==0
             g,c = base._apply_general_alpha_wrapping(core,p,s,r)

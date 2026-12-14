@@ -1,1 +1,4 @@
 *.rules text eol=lf
+*.extra text eol=lf
+*.jsonl text eol=lf
+*.z binary

@@ -155,3 +155,30 @@ def center_zero(branches):
         word = extra_rule(branches)
         return word is not None and _center_zero(word)
     return _center_zero(_calculus()[_code(shape,counts)])
+
+
+# Theorem L. These are the only coordinates where a positive odd count
+# requires two different proofs for one and for odd values at least three.
+COMPACT_LIMIT=22
+_COMPACT_SPLIT={'1133.1000011111111':0,'116.000211111111':4,'233.100011111111':0}
+
+
+@lru_cache(maxsize=1)
+def _compact_data():
+    path=Path(__file__).resolve().parents[1]/'certificates'/'compact.rules'
+    return dict(line.split() for line in path.read_text(encoding='ascii').splitlines())
+
+
+def compact_rule(bs,r):
+    shape,counts,parents=_profile(bs,r)
+    if not 12<=len(counts)<=15 or sum(t>0 for t in shape)<3:
+        return None
+    small=tuple(map(kind,counts))
+    if len(counts)-1+sum(small)>COMPACT_LIMIT:
+        return None
+    key=''.join(map(str,shape))+'.'+''.join(map(str,small))
+    i=_COMPACT_SPLIT.get(key)
+    if i is not None and counts[i]>1:
+        off=len(shape)+1+i
+        key=key[:off]+'3'+key[off+1:]
+    return counts,parents,_compact_data()[key]

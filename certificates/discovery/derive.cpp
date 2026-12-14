@@ -14,7 +14,7 @@ int D,H,T,P[N],nums[N];
 int parentBack[N];
 string shape;
 char digit(int k) {return "0123456789abcdef"[k];}
-bool boundary_case = false, centered = false;
+bool boundary_case = false, centered = false, reduced = false, loose_end = false;
 struct Frame {
   array<int8_t,N> pos;
   int left, small;
@@ -132,6 +132,10 @@ void fill(int extra) {
       for(int j=1;j<i;j++)if(family[j]==family[i] && j!=extra)parentBack[i]=j;
     }
   }
+  // For the high-order compact cases a sufficient subset of frames
+  // has the long branch roots in order within each group of equal arity.
+  if(reduced && H>=14) for(int i=2;i<=D;i++)
+    if((!loose_end || i<D) && nums[i] && nums[i]==nums[i-1])parentBack[i]=i-1;
   bank.clear();generate(0,(1<<T)-1,0);
 }
 int main(int argc, char** argv){
@@ -139,15 +143,19 @@ int main(int argc, char** argv){
   boundary_case = argc==2 && string(argv[1])=="fixed";
 
   centered = argc==2 && string(argv[1])=="center";
+  bool compact = argc==2 && string(argv[1]).rfind("compact",0)==0;
+  reduced = compact;
+  loose_end = compact && string(argv[1])=="compactloose";
+  if(compact) boundary_case = string(argv[1]).find("fixed")!=string::npos;
   cin>>shape;D=shape.size(); H=1+D;
-  if(D<2 || D>8) return 2;
+  if(D<2 || D>(compact?9:8)) return 2;
   for(char c : shape) if(c<'0' || c>'8') return 2;
   int bound=H;
   for(char c : shape) bound+=c-'0';
-  if(bound<5 || bound>14) return 2;
+  if(bound<5 || bound>(compact?15:14)) return 2;
   // The additional finite proof uses longer skeletons only on these shapes.
-  if(bound==14 && shape!="111112") return 2;
-  if(bound>=12 && (shape.find('0')!=string::npos || bound-D-1>8)) return 2;
+  if(!compact && bound==14 && shape!="111112") return 2;
+  if(!compact && bound>=12 && (shape.find('0')!=string::npos || bound-D-1>8)) return 2;
   family[0]=0;
   for(int j=1;j<=D;j++){
     nums[j]=shape[j-1]-'0';

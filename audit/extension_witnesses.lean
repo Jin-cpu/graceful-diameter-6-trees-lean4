@@ -1,3 +1,4 @@
+import GracefulDiam6.PairedFamily
 import GracefulDiam6.OpenCut
 import GracefulDiam6.EndpointLift
 import GracefulDiam6.ThreePairs
@@ -26,3 +27,13 @@ example : HasDiameter6 mixedPairs.T.toGraph ∧
 #print axioms GracefulDiam6.ThreePairs.Params.three_pairs_graceful
 #print axioms GracefulDiam6.EndpointLift.attach_star_at_endpoint
 #print axioms GracefulDiam6.OpenCut.graceful_of_open_cut
+
+private def mixedRows : PairedFamily.Params :=
+  ⟨5,1,3,0,by decide,by decide,by decide⟩
+
+example : mixedRows.T.numEdges = 46 := by decide
+example : HasDiameter6 mixedRows.T.toGraph ∧
+    HasGracefulLabeling 46 mixedRows.T.toGraph :=
+  mixedRows.diameter_and_graceful
+
+#print axioms GracefulDiam6.PairedFamily.Params.diameter_and_graceful

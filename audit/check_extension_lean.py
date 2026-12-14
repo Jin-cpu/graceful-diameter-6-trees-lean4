@@ -11,7 +11,10 @@ from audit_lean import ALLOWED_AXIOMS, extract_exported_theorems, scan_banned_to
 
 ROOT = Path(__file__).resolve().parents[1]
 SAFE_LEAN = ROOT/'lean'/'safe_lean.py'
-MODULES = ['IntervalCover', 'EndpointLift', 'ThreePairs', 'OpenCut']
+MODULES = [
+    'IntervalCover', 'EndpointLift', 'ThreePairs', 'OpenCut',
+    'BatchWalk', 'ParityWalk', 'AlphaRows', 'PairedFamily',
+]
 
 
 def _lean_env():

@@ -2,6 +2,8 @@
 
 **总命题待证。** 基线为 [ff1a0e8](https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4/tree/ff1a0e8ffcf65d441c9aae307274577e113f1bbf)。本次保留了原生成器、验证器、七家族构造器和所有原 Lean 模块。工作分支新增独立的构造器、证书、审计入口与四个证明模块。数学论证见 [extensions.md](../proofs/extensions.md)。
 
+> 本文记录提交 `c8b6707` 的历史结果。后续[定理 G](../proofs/lobster.md)覆盖了当时剩下的全部 6 个双长分支输入。此后[定理 H](../proofs/odd_span.md)及其逐点判据又覆盖 6 个输入。最新[运行记录](span_runs.txt)和[未覆盖输入](span_residuals.jsonl)对应统一构造器。
+
 ## 1. 严格审计
 
 本次运行使用 Python 3.12.16。`baseline` 统计原仓库覆盖数。`direct` 已包含这部分，另计新增直接公式。`symbolic` 是使用离线推导的符号证书额外完成的树数，二者之和为通过数。每个已覆盖输入均执行四次独立检查，分别对原图及重编号、打乱边顺序和方向的图，检查顶点标号映射与输出标号边集。后者额外要求显式树同构。两种模式均指定直径为 6。所有已返回的标号均有效，未覆盖输入单列。

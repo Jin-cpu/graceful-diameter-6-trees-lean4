@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "2.0.0"
+version: "3.0.0"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
@@ -11,7 +11,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24780102"
     description: "Zenodo Version DOI (v1.0.1 baseline)"
-date-released: "2026-12-13"
+date-released: "2026-12-14"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
@@ -22,22 +22,24 @@ authors:
     given-names: "Jing"
     email: "48656357az@gmail.com"
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 20,243 lines, 17 modules, 281 exported
+  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 20,849 lines, 21 files, 302 exported
   theorems, zero sorry, standard axioms [propext, Classical.choice, Quot.sound] only)
-  formalization and zero-search deterministic Python constructive algorithms for infinite
-  families of graceful diameter-6 trees (Ringel-Kotzig Conjecture), together with three
-  formal structural obstruction theorems and algebraically certified symbolic transfer
-  rules. Release v2.0.0 preserves the v1.0.1 baseline untouched and adds 4 Lean 4 modules
-  (IntervalCover, EndpointLift, ThreePairs, OpenCut; +21 theorems), new direct-formula
-  infinite families (all even-s complete trees, odd-D and D=2 all-odd-s complete trees,
-  all odd-D two-star complete trees with independent star sizes, mixed-parity bilateral
-  trees, and an exact root-zero divisor criterion for two-star branches), and independently
-  replayed algebraic certificates covering all diameter-6 trees with h <= 11 internal
-  vertices (75,109 rules) and M <= 8 complete shapes (479 rules). Reaches 100% coverage of
-  all 73,753 non-isomorphic diameter-6 trees up to n = 19 edges (21,667/21,667 for n <= 17)
-  and 1,030/1,179 (87.36%) on the adversarial suite up to n = 1053. Explicitly scoped:
-  the unrestricted diameter-6 graceful tree conjecture remains open (149 uncovered
-  adversarial witnesses are published verbatim in audit/extension_residuals.jsonl).
+  formalization, deterministic zero-search constructive algorithms, and independently
+  verified computer-assisted classifications for graceful labelings of diameter-6 trees
+  (Ringel-Kotzig Conjecture). Release v3.0.0 preserves the v1.0.1 baseline untouched and
+  incorporates Theorems A-O across 8 extension Lean 4 modules (+42 theorems: IntervalCover,
+  EndpointLift, ThreePairs, OpenCut, AlphaRows, PairedFamily, ParityWalk, BatchWalk),
+  new direct infinite families (all even-s complete trees, all odd-s >= 3 complete trees
+  without branch/star parity restrictions, closed-excursion pendant loops), and seven
+  independently verified algebraic certificate suites — including a computer-assisted proof
+  of gracefulness for ALL diameter-6 lobsters (Theorem G, 1,441,584 primary classes), all
+  odd-star-count complete trees (Theorem I), all odd-arm mixed-star complete trees (Theorem J),
+  all parity-reduced <= 22-edge cores (Theorem L, 413,676/413,676 trees for n <= 22), all
+  3-arm complete trees (Theorem M, 18,424 classes), and all 3-mixed-arm trees with arbitrary
+  pendants/shallow stars/center leaves (Theorem O, 374,400 classes). Reaches 1,082/1,179
+  (91.77%) on the adversarial suite up to n = 1053. Explicitly scoped: the unrestricted
+  diameter-6 graceful tree conjecture remains open (97 uncovered adversarial witnesses are
+  published verbatim in audit/four_hub_residuals.jsonl).
 keywords:
   - graceful tree conjecture
   - Ringel-Kotzig conjecture

@@ -4,23 +4,23 @@
 > Zenodo Concept DOI (all versions): https://doi.org/10.5281/zenodo.24780101 (10.5281/zenodo.24780101)
 > Zenodo Baseline Record (v1.0.1): https://zenodo.org/records/24780102 (10.5281/zenodo.24780102)
 > Author: Jing Wang / Jin-cpu (48656357az@gmail.com) — collaborative AI research with Gemini and GPT-6.3 Astra Max
-> Release: v2.0.0 (2026-12-13), License: MIT
+> Release: v3.0.0 (2026-12-14), License: MIT
 > Domain: Graph Theory, Combinatorics, Graceful Tree Conjecture (Ringel–Kotzig Conjecture), Trees of Diameter 6 (Radius 3), Bermond Lobster Conjecture, Formal Theorem Proving (Lean 4)
 
 ## Exact Status & Scope (Anti-Hype Ground Truth)
-- Target open problem: "Every tree of diameter 6 is graceful" (remains OPEN in general as of Dec 2026).
-- What this repository PROVES in **Lean 4.36.0** (machine-verified, zero Mathlib): **7 baseline infinite families** (Theorems 1A–1C, 2A–2D + Corollaries 2C-1, 2C-2, 2D), **3 structural obstruction theorems** (Propositions 1–3), plus **4 v2.0.0 Lean modules** (`IntervalCover`, `EndpointLift`, `ThreePairs` 7-parameter infinite family, `OpenCut` conditional soundness — 281 exported theorems total).
-- What v2.0.0 PROVES via **paper proofs + deterministic zero-search Python** (not yet formalized in Lean): all even-$s(w)$ complete diameter-6 trees (arbitrary $D \ge 2$, zero exceptions), all odd-$D$ and $D=2$ all-odd-$s(w)$ complete trees, all odd-$D$ two-star complete trees with arbitrary independent positive star sizes (15 four-branch words), two-branch mixed-parity & bilateral sibling-leaf constructions, and an exact divisor iff characterization for root-zero two-star branches (`proofs/extensions.md`, `proofs/extended_labeling.py`).
-- What v2.0.0 PROVES via **independently replayed algebraic open-cut certificates** (`audit/check_pendant.py`, not yet formalized in Lean): all diameter-6 trees with $h \le 11$ non-leaf vertices and arbitrary leaf counts (`certificates/pendant.rules`, 75,109 rules) plus all complete diameter-6 trees with $M \le 8$ second-layer star centers (`certificates/complete.rules`, 479 extra rules).
-- What this repository DOES NOT prove: Full closure of all diameter-6 trees, general lobsters, or general complete trees. Exhaustive coverage reaches **21,667 / 21,667 (100%)** for $n = 6..17$ and **73,753 / 73,753 (100%)** for $n = 6..19$; adversarial coverage (up to $n = 1053$) reaches **1,030 / 1,179 (87.36%)**, with all **149 uncovered witnesses** listed verbatim in `audit/extension_residuals.jsonl`.
+- Target open problem: "Every tree of diameter 6 is graceful" (remains OPEN in general as of Dec 2026; results have not yet undergone external peer review).
+- What this repository PROVES in **Lean 4.36.0** (machine-verified, zero Mathlib): **7 baseline infinite families** (Theorems 1A–1C, 2A–2D + Corollaries 2C-1, 2C-2, 2D), **3 baseline structural obstruction theorems** (Propositions 1–3), plus **8 extension Lean modules** (`IntervalCover`, `EndpointLift`, `ThreePairs`, `OpenCut`, `AlphaRows`, `PairedFamily` Theorem K₁, `ParityWalk` parity obstruction, `BatchWalk` deposit-walk soundness — **302 exported theorems total**).
+- What v3.0.0 PROVES via **paper proofs + deterministic zero-search Python** (not yet formalized in Lean): all even-$s(w)$ complete trees (Theorem A), all odd-$s(w) \ge 3$ complete trees without branch/star parity restrictions (Theorem H), all odd-$D$ two-star complete trees (Theorem F), closed-excursion pendant/shallow-star loops (Theorem N), and exact root-zero divisor criterion.
+- What v3.0.0 PROVES via **7 independently verified algebraic arithmetic certificate suites** (full classifications not yet formalized in Lean): **ALL diameter-6 lobsters** (Theorem G, 1,441,584 primary classes, `audit/check_lobster.py`), all $h \le 11$ cores & $M \le 8$ complete shapes (Theorems D/E, `audit/check_pendant.py`), all odd-star-count complete trees (Theorem I, `audit/check_odd_arms.py`), all odd-arm mixed-star complete trees (Theorem J, `audit/check_mixed_arms.py`), parity-reduced $\le 22$-edge cores covering all 413,676 trees for $n = 6..22$ (Theorem L, `audit/check_compact.py`), **all 3-arm complete trees** (Theorem M, 18,424 classes, `audit/check_three_arms.py`), and all 3-mixed-arm trees with unrestricted pendants, shallow stars, and center leaves (Theorem O, 374,400 classes, `audit/check_four_hubs.py`).
+- What this repository DOES NOT prove: Full closure of all diameter-6 trees. Exhaustive coverage reaches **21,667 / 21,667 (100%)** for $n = 6..17$ (and logged **413,676 / 413,676** for $n = 6..22$ via `audit/audit_orders.py`); adversarial coverage (up to $n = 1053$) reaches **1,082 / 1,179 (91.77%)**, with all **97 uncovered witnesses** (0 lobsters) listed verbatim in `audit/four_hub_residuals.jsonl`.
 
 ## Formal Verification Facts (Lean 4)
 - Toolchain: `leanprover/lean4:v4.36.0`, zero external dependencies (NO Mathlib).
-- Size: 17 `.lean` files in `lean/` (root `GracefulDiam6.lean` + 16 submodules), 20,243 total lines, 281 exported theorems (260 baseline + 21 v2.0.0).
+- Size: 21 `.lean` files in `lean/` (root `GracefulDiam6.lean` + 20 submodules), 20,849 total lines, 302 exported theorems (260 baseline + 42 extensions).
 - Soundness: 0 errors, 0 `sorry`, 0 `admit`, 0 custom `axiom`, 0 `native_decide`, 0 `unsafe`, 0 `implemented_by`, 0 `partial def`, 0 `set_option` escapes.
-- Axioms (`#print axioms` on all 281/281 exported theorems): ONLY `[propext, Classical.choice, Quot.sound]` (`proposition1_no_alpha_labeling` and several helper/interval lemmas use `[propext, Quot.sound]`).
-- Non-vacuity witness suites: `audit/_lean_nonvacuity_test.lean` (9 baseline instantiations incl. `prop1MinimalTree`) and `audit/extension_witnesses.lean` (3 `ThreePairs` concrete instantiations + axiom prints) both compile cleanly.
-- Independent clean-slate blind audit: `audit/blind_audit_summary.md` (baseline) and `audit/extensions.md` (v2.0.0).
+- Axioms (`#print axioms` on all 302/302 exported theorems): ONLY `[propext, Classical.choice, Quot.sound]`.
+- Non-vacuity witness suites: `audit/_lean_nonvacuity_test.lean` and `audit/extension_witnesses.lean` both compile cleanly.
+- Chinese research monographs archived in `docs/papers/`: `diameter6-GH-zh.md`, `diameter6-IL-zh.md`, `diameter6-MNO-zh.md`.
 
 ## Headline Lean 4 Theorem Symbols (`namespace GracefulDiam6`)
 - `GracefulDiam6.Diam6Tree.hasDiameter6` (`lean/GracefulDiam6/Basic.lean`): every canonical `Diam6Tree` is a tree of exact diameter 6.
@@ -38,23 +38,23 @@
 - `GracefulDiam6.EndpointLift.attach_star_at_endpoint` (`lean/GracefulDiam6/EndpointLift.lean`): attaching arbitrary pendant children + 1 arbitrary star when the first branch hub sits at `0` or `n`.
 - `GracefulDiam6.ThreePairs.Params.three_pairs_graceful` (`lean/GracefulDiam6/ThreePairs.lean`): 7-free-parameter infinite family of 3 two-star branches with unrestricted sibling leaves on the first branch.
 - `GracefulDiam6.OpenCut.graceful_of_open_cut` (`lean/GracefulDiam6/OpenCut.lean`): conditional soundness theorem for open-cut rank widening.
+- `GracefulDiam6.AlphaRows.Frame.graceful_of_rows` & `GracefulDiam6.PairedFamily.Params.diameter_and_graceful` (`lean/GracefulDiam6/AlphaRows.lean`, `PairedFamily.lean`): Theorem K₁ — arbitrary $D \ge 2$ repeated branches `(1,1,2k)`, two shallow stars `[1,b]`, arbitrary center leaves $r \ge 0$.
+- `GracefulDiam6.ParityWalk.no_even_high_exception` (`lean/GracefulDiam6/ParityWalk.lean`): structural parity obstruction for centered star cuts with even arms and even star counts.
+- `GracefulDiam6.BatchWalk.graceful_of_deposits` (`lean/GracefulDiam6/BatchWalk.lean`): kernel-checked soundness of certified deposit walks.
 
 ## Literature Frontier & Overlap Transparency
 - Known literature cataloged in `docs/literature.md` as K1–K10 (Rosa 1967, Zhao 1989, Hrnčiar–Haviar 2001, Morgan 2008, Fang 2011, Superdock 2014/2015 arXiv:1402.6570, Mishra–Panda–Dash 2014–2017, Gallian DS6, Uyar 2026, Younso 2026).
 - Explicit overlaps: Thm 1A ($r=0, E=0$) and Thm 2A ($E_A=0$) recover Superdock Thm 4(a) & Cor 5; parts of Thms 1A/1B/2A with $E_A \equiv 0, 1 \pmod 4$ overlap Mishra–Panda–Dash's mod-4 component-moving theorems.
 - Strictly novel infinite families ($|V| \to \infty$, outside K1–K10 and Mishra–Panda–Dash): Thm 1A ($E \equiv 2, 3 \pmod 4$, arbitrary $r$), Thm 1C (even $m \ge 4$), Thm 2B (4-state mixed-parity + sibling $L_2$-leaf automaton), Thm 2C / Cor 2C-2 (mixed-parity Mirror-Split & 100% $\deg(c)=2$ non-$\alpha$ resolution), Thm 2D / Cor 2D (mixed-parity bilateral-leaf lobsters).
 
-## Explicit Uncovered Open Examples (v2.0.0 Residual Frontier)
-- Full machine-readable list of all 149 uncovered adversarial instances (including 9 complete trees and 6 lobsters): `audit/extension_residuals.jsonl`.
-- Notice that all 8 baseline handoff examples (including `([1,1],[1,1],[1,1])`, `([2,4],[2,6],[2,8],[2,10])`, and bilateral sibling-leaf trees) are now closed by direct formulas in `v2.0.0`, while general multi-branch mixed-parity complete trees with $h > 11, M > 8$ and large multi-pendant trees remain open.
+## Explicit Uncovered Open Examples (v3.0.0 Residual Frontier)
+- Full machine-readable list of all **97 uncovered adversarial instances** (0 lobsters; every remaining tree has $\ge 3$ long arms): `audit/four_hub_residuals.jsonl`.
 
 ## Key Files & Verified Checksums
 - `proofs/main_proof.md` (SHA-256 `c11d238f8d27bd77`, 666 lines): v1.0.1 human-readable proof.
-- `proofs/extensions.md` (357 lines): v2.0.0 extended proofs in Chinese (direct infinite families + symbolic open-cut calculus).
+- `docs/papers/diameter6-GH-zh.md`, `diameter6-IL-zh.md`, `diameter6-MNO-zh.md`: Chinese research monographs for Theorems G–O.
 - `proofs/construct_labeling.py` (SHA-256 `99104f01ce94441b`, 2,223 lines): v1.0.1 baseline zero-search constructive algorithm (untouched).
-- `proofs/extended_labeling.py` (1,186 lines) + `proofs/pendant.py` (157 lines): v2.0.0 extended deterministic constructor (73,753/73,753 exhaustive $n = 6..19$; 1,030/1,179 adversarial up to $n = 1053$; 0 failures).
-- `certificates/pendant.rules` (LF SHA-256 `87a91caef3af2aee...`, 75,109 rules) & `certificates/complete.rules` (LF SHA-256 `483f15d72088cb17...`, 479 rules): algebraically certified by `audit/check_pendant.py`.
-- `lean/GracefulDiam6.lean` + `lean/GracefulDiam6/*.lean`: full Lean 4.36.0 formalization (17 files, 20,243 lines, 281 exported theorems).
-- `audit/check_extension_lean.py`, `audit/extension_witnesses.lean`, `audit/extensions.md`, `audit/audit_extensions.py`, `audit/stress_extensions.py`: v2.0.0 verification suite.
-- `audit/lean_verification_report.md`, `audit/verification_report.md`, `audit/blind_audit_summary.md`: baseline audit reports.
-- `docs/literature.md`: K1–K10 taxonomy & primary references.
+- `proofs/extended_labeling.py` + `proofs/{lobster,three_arms,four_hubs,odd_arms,mixed_arms,alpha_rows,pendant_loops,pendant}.py`: v3.0.0 combined deterministic constructors.
+- `certificates/`: 7 certified symbolic rule sets (~7.4 MB total) independently verified by `audit/check_{pendant,lobster,odd_arms,mixed_arms,compact,three_arms,four_hubs}.py`.
+- `lean/GracefulDiam6.lean` + `lean/GracefulDiam6/*.lean`: full Lean 4.36.0 formalization (21 files, 20,849 lines, 302 exported theorems).
+- `audit/check_extension_lean.py`, `audit/extension_witnesses.lean`, `audit/audit_extensions.py`, `audit/stress_*.py`: v3.0.0 verification suite.

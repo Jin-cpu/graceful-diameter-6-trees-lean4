@@ -32,10 +32,10 @@ def check_graph(edges, tag):
         raise ValueError((tag,check))
 
 
-def run(name,cases,misses):
+def run(name,cases,misses,offset=0):
     count = Counter()
     route = Counter()
-    for i,t in enumerate(cases):
+    for i,t in enumerate(cases,offset):
         x = t.edges
         if len(x)!=t.n_edges:
             raise ValueError(t.case_id)
@@ -59,7 +59,7 @@ def run(name,cases,misses):
         check_graph(permuted,t.case_id)
         route[key]+=1
         count['verified']+=1
-        count['symbolic' if key.startswith('internal_') else 'direct']+=1
+        count['symbolic' if key.startswith(('internal_', 'lobster_', 'oddarms_', 'mixed_', 'triple_', 'fourhub_')) else 'direct']+=1
     print(f"{name:<13} {count['total']:6} {count['baseline']:9} {count['direct']:7}"
           f" {count['symbolic']:9} {count['verified']:9} {count['unsupported']:11}",flush=True)
     return count,route
@@ -84,20 +84,20 @@ def examples():
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--residuals',type=Path)
-    parser.add_argument('--extra',type=int,choices=range(18,22))
+    parser.add_argument('--extra',type=int,choices=range(18,23))
     opt=parser.parse_args()
-    for stem in ('construct_labeling','extended_labeling','pendant'):
+    for stem in ('construct_labeling','extended_labeling','pendant','lobster','odd_arms','mixed_arms','alpha_rows','three_arms','pendant_loops','four_hubs'):
         result=audit_script_integrity(ROOT/'proofs'/(stem+'.py'))
         if result.findings:
             raise ValueError(result.findings)
         print(stem,'AST clean')
-    print('pendant.py reads the separately certified parity rules. This table was derived offline.')
-    for stem in ('IntervalCover','ThreePairs','EndpointLift','OpenCut'):
+    print('The supplemental constructors read separately certified rules derived offline.')
+    for stem in ('IntervalCover','ThreePairs','EndpointLift','OpenCut','BatchWalk','ParityWalk','AlphaRows','PairedFamily'):
         findings=scan_banned_tokens(ROOT/'lean'/'GracefulDiam6'/(stem+'.lean'))
         if findings:
             raise ValueError(findings)
         print(stem,'Lean token check clean')
-    print('direct includes the baseline. symbolic is additional coverage from pendant.rules and complete.rules.')
+    print('direct includes the baseline. symbolic is additional coverage from the pendant, complete and lobster certificates.')
     print('cohort         total  baseline  direct  symbolic  verified unsupported')
     missed=[]
     a,ra=run('exhaustive',(t for n in range(6,18) for t in enumerate_diameter6_trees(n)),missed)

@@ -14,3 +14,7 @@ import GracefulDiam6.IntervalCover
 import GracefulDiam6.ThreePairs
 import GracefulDiam6.EndpointLift
 import GracefulDiam6.OpenCut
+import GracefulDiam6.BatchWalk
+import GracefulDiam6.ParityWalk
+import GracefulDiam6.AlphaRows
+import GracefulDiam6.PairedFamily
