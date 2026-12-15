@@ -1,4 +1,4 @@
-"""Build the four new modules, or audit all original theorem names in a staged build."""
+"""Build the nine extension modules, or audit all original theorem names in a staged build."""
 import argparse
 import os
 from pathlib import Path
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SAFE_LEAN = ROOT/'lean'/'safe_lean.py'
 MODULES = [
     'IntervalCover', 'EndpointLift', 'ThreePairs', 'OpenCut',
-    'BatchWalk', 'ParityWalk', 'AlphaRows', 'PairedFamily',
+    'BatchWalk', 'ParityWalk', 'AlphaRows', 'PairedFamily', 'SkipTape',
 ]
 
 

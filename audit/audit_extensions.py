@@ -59,7 +59,7 @@ def run(name,cases,misses,offset=0):
         check_graph(permuted,t.case_id)
         route[key]+=1
         count['verified']+=1
-        count['symbolic' if key.startswith(('internal_', 'lobster_', 'oddarms_', 'mixed_', 'triple_', 'fourhub_')) else 'direct']+=1
+        count['symbolic' if key.startswith(('internal_', 'lobster_', 'oddarms_', 'mixed_', 'triple_', 'fourhub_', 'skiptape_')) else 'direct']+=1
     print(f"{name:<13} {count['total']:6} {count['baseline']:9} {count['direct']:7}"
           f" {count['symbolic']:9} {count['verified']:9} {count['unsupported']:11}",flush=True)
     return count,route
@@ -86,18 +86,18 @@ def main():
     parser.add_argument('--residuals',type=Path)
     parser.add_argument('--extra',type=int,choices=range(18,23))
     opt=parser.parse_args()
-    for stem in ('construct_labeling','extended_labeling','pendant','lobster','odd_arms','mixed_arms','alpha_rows','three_arms','pendant_loops','four_hubs'):
+    for stem in ('construct_labeling','extended_labeling','pendant','lobster','odd_arms','mixed_arms','alpha_rows','three_arms','pendant_loops','four_hubs','skip_tape'):
         result=audit_script_integrity(ROOT/'proofs'/(stem+'.py'))
         if result.findings:
             raise ValueError(result.findings)
         print(stem,'AST clean')
     print('The supplemental constructors read separately certified rules derived offline.')
-    for stem in ('IntervalCover','ThreePairs','EndpointLift','OpenCut','BatchWalk','ParityWalk','AlphaRows','PairedFamily'):
+    for stem in ('IntervalCover','ThreePairs','EndpointLift','OpenCut','BatchWalk','ParityWalk','AlphaRows','PairedFamily','SkipTape'):
         findings=scan_banned_tokens(ROOT/'lean'/'GracefulDiam6'/(stem+'.lean'))
         if findings:
             raise ValueError(findings)
         print(stem,'Lean token check clean')
-    print('direct includes the baseline. symbolic is additional coverage from the pendant, complete and lobster certificates.')
+    print('direct includes the baseline. symbolic is additional coverage from the pendant, complete, lobster and skip-tile certificates.')
     print('cohort         total  baseline  direct  symbolic  verified unsupported')
     missed=[]
     a,ra=run('exhaustive',(t for n in range(6,18) for t in enumerate_diameter6_trees(n)),missed)

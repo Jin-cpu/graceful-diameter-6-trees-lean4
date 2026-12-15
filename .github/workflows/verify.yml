@@ -25,7 +25,7 @@ jobs:
       - name: Run baseline per-theorem direct builder fuzzer & branch coverage check
         run: python audit/deep_fuzz_and_coverage.py
 
-      - name: Independently replay all 7 symbolic & algebraic certificate suites
+      - name: Independently replay all 8 symbolic & algebraic certificate suites
         run: |
           python audit/check_pendant.py
           python audit/check_lobster.py
@@ -34,26 +34,20 @@ jobs:
           python audit/check_compact.py
           python audit/check_three_arms.py
           python audit/check_four_hubs.py
+          python audit/check_skip_tiles.py
 
-      - name: Run v3.0.0 extended family stress suites
+      - name: Run v4.0.0 extended family stress suites
         run: |
           python audit/stress_three_arms.py
           python audit/stress_pendant_loops.py
           python audit/stress_odd_span.py
           python audit/stress_layers.py
 
-      - name: Run v3.0.0 extended coverage audit & verify exact 97-tree residual frontier
+      - name: Run v4.0.0 extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
-          set +e
           python audit/audit_extensions.py --residuals /tmp/repro_residuals.jsonl
-          code=$?
-          set -e
-          if [ "$code" -ne 1 ]; then
-            echo "Expected exit code 1 (97 documented uncovered residuals), got $code"
-            exit 1
-          fi
           diff -u audit/four_hub_residuals.jsonl /tmp/repro_residuals.jsonl
-          echo "Extended coverage (21,667/21,667 + 1,082/1,179) & 97-tree residual frontier reproduced byte-for-byte."
+          echo "Extended coverage (21,667/21,667 + 1,179/1,179, 0 unsupported residuals) verified."
 
   lean4-verify:
     name: Lean 4.36.0 Formal Proof, Zero-Sorry & Axiom Audit
@@ -99,7 +93,7 @@ jobs:
       - name: Build Lean 4 modules sequentially (low-memory safe order)
         working-directory: lean
         run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk; do
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape; do
             echo "=== Building GracefulDiam6.$mod ==="
             lake build "GracefulDiam6.$mod"
           done
@@ -165,7 +159,7 @@ jobs:
           print(f"All {seen}/{len(THEOREMS)} headline theorems depend ONLY on standard Lean axioms.")
           EOF
 
-      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all 42 extension theorems
+      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all 51 extension theorems
         run: |
           (cd lean && lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean)
           python3 audit/check_extension_lean.py

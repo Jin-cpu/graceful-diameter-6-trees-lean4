@@ -18,3 +18,4 @@ import GracefulDiam6.BatchWalk
 import GracefulDiam6.ParityWalk
 import GracefulDiam6.AlphaRows
 import GracefulDiam6.PairedFamily
+import GracefulDiam6.SkipTape

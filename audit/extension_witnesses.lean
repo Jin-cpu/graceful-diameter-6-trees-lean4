@@ -2,6 +2,7 @@ import GracefulDiam6.PairedFamily
 import GracefulDiam6.OpenCut
 import GracefulDiam6.EndpointLift
 import GracefulDiam6.ThreePairs
+import GracefulDiam6.SkipTape
 
 open GracefulDiam6 GracefulDiam6.ThreePairs
 
@@ -37,3 +38,16 @@ example : HasDiameter6 mixedRows.T.toGraph ∧
   mixedRows.diameter_and_graceful
 
 #print axioms GracefulDiam6.PairedFamily.Params.diameter_and_graceful
+
+-- Non-vacuity witness for SkipTape pure-odd zero-skip bridge at m = 3 (k = 12) and Stage-1 handovers
+example : GracefulDiam6.SkipTape.halfSpanCharge 1 (GracefulDiam6.SkipTape.extPureOdd 3) = 5 ∧
+    GracefulDiam6.SkipTape.halfSpanCharge 12 (GracefulDiam6.SkipTape.extPureOdd 3) = 5 :=
+  ⟨(GracefulDiam6.SkipTape.pureOddBridge_endpoints 3).1,
+   (GracefulDiam6.SkipTape.pureOddBridge_endpoints 3).2.2.2⟩
+
+#print axioms GracefulDiam6.SkipTape.zero_turn_covers
+#print axioms GracefulDiam6.SkipTape.tape_revisit_half_span
+#print axioms GracefulDiam6.SkipTape.pureOddBridge_endpoints
+#print axioms GracefulDiam6.SkipTape.pureOddBridge_skipped_zeros
+#print axioms GracefulDiam6.SkipTape.five_even_opening_state
+#print axioms GracefulDiam6.SkipTape.even_M_K4_handover_state

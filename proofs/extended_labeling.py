@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from typing import Hashable, Iterable
 
 if __package__:
-    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs
+    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape
 else:
     import construct_labeling as base
-    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs
+    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape
 
 Branch = tuple[int, ...]   # child leaf counts, including internal zeros
 Graph = dict[int, set[int]]
@@ -1390,6 +1390,16 @@ def _select(bs, r):
     return None
 
 
+def _select_with_skiptape(bs, r):
+    res = _select(bs, r)
+    if res is not None:
+        return res
+    st = skip_tape.select(tuple(bs), r)
+    if st is not None:
+        return "skiptape", st, 0, 0
+    return None
+
+
 def _parse(edge_list):
     c, aa, bb, rr = base._parse_diameter6_tree(edge_list)
     bs = [tuple(sorted(len(leaves) for _,leaves in stars))+(0,)*len(p)
@@ -1403,7 +1413,7 @@ def classify_theorem_case(edges: Iterable[Edge]) -> str | None:
     if old:
         return old
     orig, bs = _parse(es)
-    route = _select(bs,len(orig[-1]))
+    route = _select_with_skiptape(bs,len(orig[-1]))
     if route:
         return route[0]+"_"+route[1][0]
     return None
@@ -1413,17 +1423,10 @@ def is_in_theorem_scope(edges: Iterable[Edge]) -> bool:
     return classify_theorem_case(edges) is not None
 
 
-def construct_graceful_labeling(edges: Iterable[Edge]) -> dict[Hashable,int]:
-    """Reject outside the stated sufficient conditions. No unproved fallback."""
-    es = list(edges)
-    if base.is_in_theorem_scope(es):
-        return base.construct_graceful_labeling(es)
-    orig, bs = _parse(es)
-    r = len(orig[-1])
-    route = _select(bs,r)
-    if route is None:
-        raise ValueError(f"Outside the proved profiles: {bs!r}, r={r}")
+def _construct_from_route(es: list[Edge], orig, bs, r, route) -> dict[Hashable,int]:
     kind, z, p, s = route
+    if kind=="skiptape":
+        return base._map_labeled_adj_to_original(*orig,*skip_tape.build(z))
     if kind=="oddarms":
         return base._map_labeled_adj_to_original(*orig,*odd_arms.build(bs))
     if kind=="triple":
@@ -1467,3 +1470,28 @@ def construct_graceful_labeling(edges: Iterable[Edge]) -> dict[Hashable,int]:
     else:
         g,c = base._apply_free_leaf_peeling(g,p)
     return base._map_labeled_adj_to_original(*orig,g,c)
+
+
+def _construct_without_skiptape(edges: Iterable[Edge]) -> dict[Hashable,int] | None:
+    es = list(edges)
+    if base.is_in_theorem_scope(es):
+        return base.construct_graceful_labeling(es)
+    orig, bs = _parse(es)
+    r = len(orig[-1])
+    route = _select(bs, r)
+    if route is None:
+        return None
+    return _construct_from_route(es, orig, bs, r, route)
+
+
+def construct_graceful_labeling(edges: Iterable[Edge]) -> dict[Hashable,int]:
+    """Reject outside the stated sufficient conditions. No unproved fallback."""
+    es = list(edges)
+    if base.is_in_theorem_scope(es):
+        return base.construct_graceful_labeling(es)
+    orig, bs = _parse(es)
+    r = len(orig[-1])
+    route = _select_with_skiptape(bs,r)
+    if route is None:
+        raise ValueError(f"Outside the proved profiles: {bs!r}, r={r}")
+    return _construct_from_route(es, orig, bs, r, route)
