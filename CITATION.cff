@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "4.0.0"
+version: "5.0.0"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
@@ -11,7 +11,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24780102"
     description: "Zenodo Version DOI (v1.0.1 baseline)"
-date-released: "2026-12-15"
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
@@ -22,27 +22,32 @@ authors:
     given-names: "Jing"
     email: "48656357az@gmail.com"
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 21,097 lines, 22 files, 311 exported
+  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 33,707 lines, 30 files, 617 exported
   theorems, zero sorry, standard axioms [propext, Classical.choice, Quot.sound] only)
   formalization, deterministic zero-search constructive algorithms, and independently
   verified computer-assisted classifications for graceful labelings of diameter-6 trees
-  (Ringel-Kotzig Conjecture). Release v4.0.0 preserves the v1.0.1 baseline untouched and
-  incorporates Theorems A-P across 9 extension Lean 4 modules (+51 theorems: IntervalCover,
-  EndpointLift, ThreePairs, OpenCut, AlphaRows, PairedFamily, ParityWalk, BatchWalk, SkipTape),
-  new direct infinite families (all even-s complete trees, all odd-s >= 3 complete trees
-  without branch/star parity restrictions, closed-excursion pendant loops), and eight
-  independently verified algebraic certificate suites — including computer-assisted proofs
-  for ALL diameter-6 lobsters (Theorem G, 1,441,584 primary classes), all odd-star-count
-  complete trees (Theorem I), all odd-arm mixed-star complete trees (Theorem J), all
-  parity-reduced <= 22-edge cores (Theorem L, 413,676/413,676 trees for n <= 22), all 3-arm
-  complete trees (Theorem M, 18,424 classes), all 3-mixed-arm trees with arbitrary pendants,
-  shallow stars, and center leaves (Theorem O, 374,400 classes), and the zero-skip Stage-2
-  automaton, closed Layer-1 excursion, and Center-As-Tape-Owner constructions (Theorem P,
-  661 composable + 2,842 terminal tiles). Closes 1,179/1,179 (100.00%, 0 remaining residuals)
-  on the adversarial suite up to n = 1053 without instance lookup tables and reaches
-  1,234,536/1,235,073 (99.9565%) across all non-isomorphic diameter-6 trees for n = 6..24
-  (168 uncovered at n = 23, 369 at n = 24). Explicitly scoped: the unrestricted diameter-6
-  graceful tree conjecture remains open.
+  (Ringel-Kotzig Conjecture). Release v5.0.0 preserves the v1.0.1 baseline untouched and
+  incorporates Theorems A-S across 17 extension Lean 4 modules (+357 theorems: IntervalCover,
+  EndpointLift, ThreePairs, OpenCut, AlphaRows, PairedFamily, ParityWalk, BatchWalk, SkipTape,
+  AttainableCalculus, Stage2Atoms, OddBranchCalculus, Stage1Bridge, Superdock62Certs,
+  Superdock62, KCutClosure, DoubledForest) — including end-to-end Lean 4 proofs of Theorem
+  T_6^(4t,2) and Full Superdock Conjecture 6.2 (Theorem Q, lifting Ziyang Li's 2026 2-child
+  restriction to arbitrary four positive even-child branches 2k_1, 2k_2, 2k_3, 2k_4 >= 2),
+  unified interior (g,k)-cut and universal 7-site endpoint / two-anchor closures (Theorem R),
+  and universal diameter-<=4 zero-at-any-star, Zhao's theorem, multi-arm doubled-forest
+  superposition, peel-corona, and three unconditional infinite sparse diameter-6 families
+  (Theorem S) — together with direct infinite families (Theorems A, F, H, N) and nine
+  independently verified algebraic certificate suites covering ALL diameter-6 lobsters
+  (Theorem G, 1,441,584 primary classes), all odd-star-count complete trees (Theorem I), all
+  odd-arm mixed-star complete trees (Theorem J), parity-reduced <= 22-edge cores (Theorem L,
+  413,676/413,676 trees for n <= 22), all 3-arm complete trees (Theorem M, 18,424 classes),
+  all 3-mixed-arm trees with arbitrary pendants, shallow stars, and center leaves (Theorem O,
+  374,400 classes), and the zero-skip Stage-2 automaton, closed Layer-1 excursion, and
+  Center-As-Tape-Owner constructions (Theorem P, 661 composable + 2,842 terminal tiles).
+  Closes 1,179/1,179 (100.00%, 0 remaining residuals) on the adversarial suite up to n = 1053
+  without instance lookup tables and reaches 1,235,063/1,235,073 (99.9992%) across all
+  non-isomorphic diameter-6 trees for n = 6..24 (5 uncovered at n = 23, 5 at n = 24).
+  Explicitly scoped: the unrestricted diameter-6 graceful tree conjecture remains open.
 keywords:
   - graceful tree conjecture
   - Ringel-Kotzig conjecture
@@ -50,7 +55,9 @@ keywords:
   - diameter-6 trees
   - diameter six trees
   - radius-3 trees
+  - Superdock conjecture
   - Bermond lobster conjecture
+  - doubled graceful trees
   - alpha-labeling
   - graph theory
   - combinatorics

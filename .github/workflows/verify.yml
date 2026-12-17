@@ -47,7 +47,7 @@ jobs:
           python audit/stress_kcut_closure.py
           python audit/stress_doubled_forest.py
 
-      - name: Run v4.0.0 extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
+      - name: Run v5.0.0 extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
           python audit/audit_extensions.py --residuals /tmp/repro_residuals.jsonl
           diff -u audit/four_hub_residuals.jsonl /tmp/repro_residuals.jsonl
