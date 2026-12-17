@@ -25,7 +25,7 @@ jobs:
       - name: Run baseline per-theorem direct builder fuzzer & branch coverage check
         run: python audit/deep_fuzz_and_coverage.py
 
-      - name: Independently replay all 8 symbolic & algebraic certificate suites
+      - name: Independently replay all 9 symbolic & algebraic certificate suites
         run: |
           python audit/check_pendant.py
           python audit/check_lobster.py
@@ -35,13 +35,15 @@ jobs:
           python audit/check_three_arms.py
           python audit/check_four_hubs.py
           python audit/check_skip_tiles.py
+          python audit/check_superdock62.py
 
-      - name: Run v4.0.0 extended family stress suites
+      - name: Run extended family stress suites
         run: |
           python audit/stress_three_arms.py
           python audit/stress_pendant_loops.py
           python audit/stress_odd_span.py
           python audit/stress_layers.py
+          python audit/stress_superdock62.py
 
       - name: Run v4.0.0 extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
@@ -93,7 +95,7 @@ jobs:
       - name: Build Lean 4 modules sequentially (low-memory safe order)
         working-directory: lean
         run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape; do
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62; do
             echo "=== Building GracefulDiam6.$mod ==="
             lake build "GracefulDiam6.$mod"
           done
@@ -133,6 +135,8 @@ jobs:
               "GracefulDiam6.theorem2D_alpha_wrap_caterpillar",
               "GracefulDiam6.theorem2D_alpha_wrap_starB",
               "GracefulDiam6.corollary2D_mixed_lobster",
+              "GracefulDiam6.theorem_T6_4t_2_zeroCentered",
+              "GracefulDiam6.superdock_conjecture_6_2_zeroCentered",
           ]
           src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
           res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)
@@ -159,7 +163,7 @@ jobs:
           print(f"All {seen}/{len(THEOREMS)} headline theorems depend ONLY on standard Lean axioms.")
           EOF
 
-      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all 51 extension theorems
+      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all 304 extension theorems
         run: |
           (cd lean && lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean)
           python3 audit/check_extension_lean.py

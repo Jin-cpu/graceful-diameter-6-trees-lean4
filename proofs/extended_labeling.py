@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from typing import Hashable, Iterable
 
 if __package__:
-    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape
+    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62
 else:
     import construct_labeling as base
-    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape
+    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62
 
 Branch = tuple[int, ...]   # child leaf counts, including internal zeros
 Graph = dict[int, set[int]]
@@ -1394,6 +1394,9 @@ def _select_with_skiptape(bs, r):
     res = _select(bs, r)
     if res is not None:
         return res
+    s62 = superdock62.select(tuple(bs), r)
+    if s62 is not None:
+        return "superdock62", s62, 0, 0
     st = skip_tape.select(tuple(bs), r)
     if st is not None:
         return "skiptape", st, 0, 0
@@ -1427,6 +1430,8 @@ def _construct_from_route(es: list[Edge], orig, bs, r, route) -> dict[Hashable,i
     kind, z, p, s = route
     if kind=="skiptape":
         return base._map_labeled_adj_to_original(*orig,*skip_tape.build(z))
+    if kind=="superdock62":
+        return base._map_labeled_adj_to_original(*orig,*superdock62.build(z))
     if kind=="oddarms":
         return base._map_labeled_adj_to_original(*orig,*odd_arms.build(bs))
     if kind=="triple":
