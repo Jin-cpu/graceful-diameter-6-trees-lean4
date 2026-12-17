@@ -44,6 +44,7 @@ jobs:
           python audit/stress_odd_span.py
           python audit/stress_layers.py
           python audit/stress_superdock62.py
+          python audit/stress_kcut_closure.py
 
       - name: Run v4.0.0 extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
@@ -95,7 +96,7 @@ jobs:
       - name: Build Lean 4 modules sequentially (low-memory safe order)
         working-directory: lean
         run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62; do
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure; do
             echo "=== Building GracefulDiam6.$mod ==="
             lake build "GracefulDiam6.$mod"
           done
@@ -137,6 +138,21 @@ jobs:
               "GracefulDiam6.corollary2D_mixed_lobster",
               "GracefulDiam6.theorem_T6_4t_2_zeroCentered",
               "GracefulDiam6.superdock_conjecture_6_2_zeroCentered",
+              "GracefulDiam6.KCutClosure.LeafBatchExt.kCut_graceful",
+              "GracefulDiam6.KCutClosure.LeafBatchExt.kCut_preserves_ends",
+              "GracefulDiam6.KCutClosure.LeafBatchExt.endpoint_graceful",
+              "GracefulDiam6.KCutClosure.alphaWrap_caterpillar_at_endpoint",
+              "GracefulDiam6.KCutClosure.alphaWrap_starB_at_endpoint",
+              "GracefulDiam6.KCutClosure.lift_star_bRoot_end",
+              "GracefulDiam6.KCutClosure.lift_star_l1Leaf_end",
+              "GracefulDiam6.KCutClosure.kCut_then_endpoint_graceful",
+              "GracefulDiam6.KCutClosure.kCut_then_endpointLift_graceful",
+              "GracefulDiam6.KCutClosure.kCut_then_liftBRoot_graceful",
+              "GracefulDiam6.KCutClosure.kCut_then_liftL1Leaf_graceful",
+              "GracefulDiam6.KCutClosure.kCut_then_alphaWrap_caterpillar",
+              "GracefulDiam6.KCutClosure.kCut_then_alphaWrap_starB",
+              "GracefulDiam6.KCutClosure.atZero_then_kCut_graceful",
+              "GracefulDiam6.KCutClosure.atMax_then_kCut_graceful",
           ]
           src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
           res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)
@@ -163,7 +179,7 @@ jobs:
           print(f"All {seen}/{len(THEOREMS)} headline theorems depend ONLY on standard Lean axioms.")
           EOF
 
-      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all 304 extension theorems
+      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all extension theorems
         run: |
           (cd lean && lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean)
           python3 audit/check_extension_lean.py

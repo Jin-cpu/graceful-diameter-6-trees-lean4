@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from typing import Hashable, Iterable
 
 if __package__:
-    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62
+    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure
 else:
     import construct_labeling as base
-    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62
+    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure
 
 Branch = tuple[int, ...]   # child leaf counts, including internal zeros
 Graph = dict[int, set[int]]
@@ -1400,6 +1400,9 @@ def _select_with_skiptape(bs, r):
     st = skip_tape.select(tuple(bs), r)
     if st is not None:
         return "skiptape", st, 0, 0
+    kc = kcut_closure.select(tuple(bs), r)
+    if kc is not None:
+        return "kcut", kc, 0, 0
     return None
 
 
@@ -1428,6 +1431,8 @@ def is_in_theorem_scope(edges: Iterable[Edge]) -> bool:
 
 def _construct_from_route(es: list[Edge], orig, bs, r, route) -> dict[Hashable,int]:
     kind, z, p, s = route
+    if kind=="kcut":
+        return base._map_labeled_adj_to_original(*orig,*kcut_closure.build(z))
     if kind=="skiptape":
         return base._map_labeled_adj_to_original(*orig,*skip_tape.build(z))
     if kind=="superdock62":
