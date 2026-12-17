@@ -5,6 +5,7 @@ import GracefulDiam6.ThreePairs
 import GracefulDiam6.SkipTape
 import GracefulDiam6.Superdock62
 import GracefulDiam6.KCutClosure
+import GracefulDiam6.DoubledForest
 
 open GracefulDiam6 GracefulDiam6.ThreePairs
 
@@ -408,3 +409,124 @@ example :
 #print axioms GracefulDiam6.KCutClosure.kCut_then_alphaWrap_starB
 #print axioms GracefulDiam6.KCutClosure.atZero_then_kCut_graceful
 #print axioms GracefulDiam6.KCutClosure.atMax_then_kCut_graceful
+
+-- ============================================================================
+-- Non-vacuity concrete witnesses for DoubledForest (universal diameter-≤-4
+-- zero-at-any-star, coronaDiam4, nearCoronaCenter, nearCoronaBRoot, PeelCorona)
+-- ============================================================================
+
+-- 1. Universal Zero-at-Any-Star (`diam4_zero_bRoot`) on an even-degree r = 0
+--    diameter-4 tree `mkDiam4Tree 0 [2, 4]` (8 edges) at the second star `j = 1`.
+private def dfEvenDiam4 : RootedH3Tree :=
+  DoubledForest.mkDiam4Tree 0 [2, 4] (by decide)
+
+example : dfEvenDiam4.numEdges = 8 := by decide
+
+example : ∃ f : H3Vertex dfEvenDiam4 → Fin (dfEvenDiam4.numEdges + 1),
+    IsGraceful dfEvenDiam4.numEdges dfEvenDiam4.toGraph f ∧
+    (f (.bRoot ⟨1, by decide⟩)).val = 0 :=
+  DoubledForest.diam4_zero_bRoot dfEvenDiam4 rfl ⟨1, by decide⟩
+
+-- 2. Family 1 (`coronaDiam4_graceful`): 17-edge sparse diameter-6 corona tree.
+private def dfCoronaWitness : Diam6Tree where
+  branchesA := (DoubledForest.coronaDiam4 1 [2, 3]).branchesA
+  starsB := (DoubledForest.coronaDiam4 1 [2, 3]).starsB
+  starsB_pos := (DoubledForest.coronaDiam4 1 [2, 3]).starsB_pos
+  centerLeaves := (DoubledForest.coronaDiam4 1 [2, 3]).centerLeaves
+  m_ge_two := by decide
+
+example : (DoubledForest.coronaDiam4 1 [2, 3]).numEdges = 17 := by decide
+
+example : HasDiameter6 (DoubledForest.coronaDiam4 1 [2, 3]).toGraph ∧
+    HasGracefulLabeling (DoubledForest.coronaDiam4 1 [2, 3]).numEdges
+      (DoubledForest.coronaDiam4 1 [2, 3]).toGraph :=
+  ⟨dfCoronaWitness.hasDiameter6, DoubledForest.coronaDiam4_graceful 1 [2, 3] (by decide)⟩
+
+-- 3. Family 2 (`nearCoronaCenter_graceful`): 18-edge pure sparse `(1, [1, 1])^3`
+--    diameter-6 tree with `r = 0` and zero shallow stars.
+private def dfNearCenterWitness : Diam6Tree where
+  branchesA := (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).branchesA
+  starsB := (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).starsB
+  starsB_pos := (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).starsB_pos
+  centerLeaves := (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).centerLeaves
+  m_ge_two := by decide
+
+example : (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).numEdges = 18 := by decide
+
+example : HasDiameter6 (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).toGraph ∧
+    HasGracefulLabeling (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).numEdges
+      (DoubledForest.nearCoronaCenter 0 [2, 2, 2]).toGraph :=
+  ⟨dfNearCenterWitness.hasDiameter6,
+   DoubledForest.nearCoronaCenter_graceful 0 [2, 2, 2] (by decide) (Or.inl (by decide))⟩
+
+-- 4. Family 3 (`nearCoronaBRoot_graceful`): 14-edge even-branch (`k = 2`, `r = 0`)
+--    sparse diameter-6 tree `(0, [1, 1]) + (1, [1, 1, 1])` via `diam4_max_bRoot`.
+private def dfNearBRootWitness : Diam6Tree where
+  branchesA := (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).branchesA
+  starsB := (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).starsB
+  starsB_pos := (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).starsB_pos
+  centerLeaves := (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).centerLeaves
+  m_ge_two := by decide
+
+example : (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).numEdges = 14 := by decide
+
+example : HasDiameter6 (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).toGraph ∧
+    HasGracefulLabeling (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).numEdges
+      (DoubledForest.nearCoronaBRoot 0 [2, 3] 0).toGraph :=
+  ⟨dfNearBRootWitness.hasDiameter6,
+   DoubledForest.nearCoronaBRoot_graceful 0 [2, 3] (by decide) ⟨0, by decide⟩⟩
+
+-- 5. Concrete `PeelCorona.peelL` + `PeelCorona.base1` derivation (`7-0-8-2-6-4-3`
+--    with center leaf `5` on `2` and L2 leaf `1` on `6`, `n = 8`) verifying
+--    `peel_corona_sound` on a concrete diameter-6 tree.
+private def dfPeelTree : RootedH3Tree :=
+  DoubledForest.nearCoronaBRoot 0 [1, 1] 0
+
+private def dfPeelRaw : H3Vertex dfPeelTree → Nat
+  | .center => 2
+  | .l1Leaf _ => 5
+  | .bRoot j => Fin.elim0 j
+  | .bLeaf j _ => Fin.elim0 j
+  | .aRoot ⟨0, _⟩ => 8
+  | .aRoot ⟨1, _⟩ => 6
+  | .aRoot ⟨_ + 2, h⟩ => False.elim (by simp [dfPeelTree, DoubledForest.nearCoronaBRoot, DoubledForest.mkNearBranches] at h; omega)
+  | .aL2Leaf ⟨0, _⟩ k => Fin.elim0 k
+  | .aL2Leaf ⟨1, _⟩ _ => 1
+  | .aL2Leaf ⟨_ + 2, h⟩ _ => False.elim (by simp [dfPeelTree, DoubledForest.nearCoronaBRoot, DoubledForest.mkNearBranches] at h; omega)
+  | .aL2Star ⟨0, _⟩ _ => 0
+  | .aL2Star ⟨1, _⟩ _ => 4
+  | .aL2Star ⟨_ + 2, h⟩ _ => False.elim (by simp [dfPeelTree, DoubledForest.nearCoronaBRoot, DoubledForest.mkNearBranches] at h; omega)
+  | .aL3Leaf ⟨0, _⟩ _ _ => 7
+  | .aL3Leaf ⟨1, _⟩ _ _ => 3
+  | .aL3Leaf ⟨_ + 2, h⟩ _ _ => False.elim (by simp [dfPeelTree, DoubledForest.nearCoronaBRoot, DoubledForest.mkNearBranches] at h; omega)
+
+private theorem dfPeel_cert : DoubledForest.PeelCorona dfPeelRaw 0 3 := by
+  refine DoubledForest.PeelCorona.peelL (by decide)
+    ⟨.aL3Leaf ⟨0, by decide⟩ ⟨0, by decide⟩ ⟨0, by decide⟩, rfl, rfl⟩ ?_
+  refine DoubledForest.PeelCorona.base1 (L := 0) (R := 2) (by decide) ?_
+  intro a haL haR
+  match a with
+  | 1 => exact ⟨.l1Leaf ⟨0, by decide⟩, rfl, rfl⟩
+  | 2 => exact ⟨.aL3Leaf ⟨1, by decide⟩ ⟨0, by decide⟩ ⟨0, by decide⟩, rfl, rfl⟩
+  | 3 => exact ⟨.aL2Leaf ⟨1, by decide⟩ ⟨0, by decide⟩, rfl, rfl⟩
+  | 0 => omega
+  | _ + 4 => omega
+
+example :
+    (∀ k, 0 ≤ k → k ≤ 3 → IntervalCover.Hit dfPeelRaw (2 * k + 1)) ∧
+    (∀ w, w ≤ 3 → IntervalCover.Hit (IntervalCover.weight dfPeelRaw) (2 * w + 1)) :=
+  DoubledForest.peel_corona_sound dfPeel_cert
+
+#print axioms GracefulDiam6.DoubledForest.diam4_odd_sorted
+#print axioms GracefulDiam6.DoubledForest.diam4_zero_center
+#print axioms GracefulDiam6.DoubledForest.diam4_zero_bRoot
+#print axioms GracefulDiam6.DoubledForest.diam4_max_bRoot
+#print axioms GracefulDiam6.DoubledForest.diam4_graceful
+#print axioms GracefulDiam6.DoubledForest.doubled_forest_graceful
+#print axioms GracefulDiam6.DoubledForest.bh_odd_contree_graceful
+#print axioms GracefulDiam6.DoubledForest.bh_even_contree_graceful
+#print axioms GracefulDiam6.DoubledForest.peel_corona_sound
+#print axioms GracefulDiam6.DoubledForest.peel_corona_graceful
+#print axioms GracefulDiam6.DoubledForest.coronaDiam4_graceful
+#print axioms GracefulDiam6.DoubledForest.nearCoronaCenter_graceful
+#print axioms GracefulDiam6.DoubledForest.nearCoronaBRoot_graceful

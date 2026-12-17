@@ -45,6 +45,7 @@ jobs:
           python audit/stress_layers.py
           python audit/stress_superdock62.py
           python audit/stress_kcut_closure.py
+          python audit/stress_doubled_forest.py
 
       - name: Run v4.0.0 extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
@@ -96,7 +97,7 @@ jobs:
       - name: Build Lean 4 modules sequentially (low-memory safe order)
         working-directory: lean
         run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure; do
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure DoubledForest; do
             echo "=== Building GracefulDiam6.$mod ==="
             lake build "GracefulDiam6.$mod"
           done
@@ -153,6 +154,19 @@ jobs:
               "GracefulDiam6.KCutClosure.kCut_then_alphaWrap_starB",
               "GracefulDiam6.KCutClosure.atZero_then_kCut_graceful",
               "GracefulDiam6.KCutClosure.atMax_then_kCut_graceful",
+              "GracefulDiam6.DoubledForest.diam4_odd_sorted",
+              "GracefulDiam6.DoubledForest.diam4_zero_center",
+              "GracefulDiam6.DoubledForest.diam4_zero_bRoot",
+              "GracefulDiam6.DoubledForest.diam4_max_bRoot",
+              "GracefulDiam6.DoubledForest.diam4_graceful",
+              "GracefulDiam6.DoubledForest.doubled_forest_graceful",
+              "GracefulDiam6.DoubledForest.bh_odd_contree_graceful",
+              "GracefulDiam6.DoubledForest.bh_even_contree_graceful",
+              "GracefulDiam6.DoubledForest.peel_corona_sound",
+              "GracefulDiam6.DoubledForest.peel_corona_graceful",
+              "GracefulDiam6.DoubledForest.coronaDiam4_graceful",
+              "GracefulDiam6.DoubledForest.nearCoronaCenter_graceful",
+              "GracefulDiam6.DoubledForest.nearCoronaBRoot_graceful",
           ]
           src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
           res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)

@@ -30,6 +30,7 @@ Plan = tuple[str, int, int, tuple[LabeledEdge, ...]]
 
 _CORE_CACHE: dict[tuple[CanonKey, bool], tuple[LabeledEdge, ...] | None] = {}
 _KCUT_CACHE: dict[tuple[CanonKey, bool], tuple[tuple[int, int], ...]] = {}
+_DF_CORE_CACHE: dict[CanonKey, tuple[LabeledEdge, ...] | None] = {}
 
 
 def canon_key(r: int, bs: Iterable[Iterable[int]]) -> CanonKey:
@@ -153,8 +154,8 @@ def complement_edges(m: int, edges: Iterable[LabeledEdge]) -> list[LabeledEdge]:
 
 def dict_adj_to_edges(g: dict[int, set[int]]) -> list[LabeledEdge]:
     out: list[LabeledEdge] = []
-    for u, nbrs in g.items():
-        for v in nbrs:
+    for u in sorted(g):
+        for v in sorted(g[u]):
             if u < v:
                 out.append((u, v))
     return out
@@ -421,6 +422,74 @@ def _wrap_alpha_edges(m: int, edges: Iterable[LabeledEdge], p: int, s: int, r_dr
     return dict_adj_to_edges(g_out)
 
 
+def _eval_doubled_core(key: CanonKey) -> tuple[LabeledEdge, ...] | None:
+    """Query strictly non-kcut DoubledForest constructor on canonical tree `key`."""
+    if key in _DF_CORE_CACHE:
+        return _DF_CORE_CACHE[key]
+    if not is_diam6_key(key):
+        _DF_CORE_CACHE[key] = None
+        return None
+    if __package__:
+        from . import doubled_forest as df
+    else:
+        import doubled_forest as df
+    plan = df.select_core(key)
+    le = plan[3] if plan is not None else None
+    if len(_DF_CORE_CACHE) >= 4096:
+        _DF_CORE_CACHE.clear()
+    _DF_CORE_CACHE[key] = le
+    return le
+
+
+@lru_cache(maxsize=64)
+def select_over_doubled(bs: tuple[tuple[int, ...], ...], r: int) -> Plan | None:
+    """1-step KCutClosure operators (`endpoint_batch`, `interior`, `endpoint_lift`,
+    `endpoint_wrap`) applied to `DoubledForest` cores."""
+    tk = canon_key(r, bs)
+    if not is_diam6_key(tk):
+        return None
+    n = key_num_edges(tk)
+
+    for _, t, k_sub in drop_batch_leaf_variants(tk):
+        le = _eval_doubled_core(k_sub)
+        if le is None:
+            continue
+        m = key_num_edges(k_sub)
+        for cand in (attach_leaves_at_zero(m, le, t), attach_leaves_at_m(m, le, t)):
+            hit = _match_target("endpoint_batch", n, tk, cand)
+            if hit is not None:
+                return hit
+        for g, k in find_kcuts(m, le):
+            for cand in kcut_attach_leaves(m, le, g, k, t):
+                hit = _match_target("interior", n, tk, cand)
+                if hit is not None:
+                    return hit
+
+    for _, p_drop, s, k_sub in drop_star_variants(tk):
+        le = _eval_doubled_core(k_sub)
+        if le is None:
+            continue
+        m = key_num_edges(k_sub)
+        for le_or in (le, complement_edges(m, le)):
+            cand = lift_at_max_edges(m, le_or, p_drop, s)
+            hit = _match_target("endpoint_lift", n, tk, cand)
+            if hit is not None:
+                return hit
+
+    for _, p, s, r_drop, k_sub in drop_caterpillar_branch_variants(tk):
+        le = _eval_doubled_core(k_sub)
+        if le is None:
+            continue
+        m = key_num_edges(k_sub)
+        for le_or in (le, complement_edges(m, le)):
+            cand = _wrap_alpha_edges(m, le_or, p, s, r_drop)
+            hit = _match_target("endpoint_wrap", n, tk, cand)
+            if hit is not None:
+                return hit
+
+    return None
+
+
 @lru_cache(maxsize=64)
 def select(bs: tuple[tuple[int, ...], ...], r: int) -> Plan | None:
     tk = canon_key(r, bs)
@@ -553,6 +622,8 @@ def construct_graceful_labeling(edges: Iterable[tuple[Hashable, Hashable]]) -> d
     orig, bs = ext._parse(es)
     r = len(orig[-1])
     plan = select(tuple(bs), r)
+    if plan is None:
+        plan = select_over_doubled(tuple(bs), r)
     if plan is None:
         raise ValueError(f"Outside KCutClosure scope: {bs!r}, r={r}")
     return base._map_labeled_adj_to_original(*orig, *build(plan))
