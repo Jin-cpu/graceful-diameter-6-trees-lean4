@@ -156,8 +156,17 @@ def main() -> int:
             ("e2_odd_sh_cat", 0, ((1,), (1, 1), (1, 1), (1, 1), (3, 0), (0, 0, 0))),
             ("e2_two_sh", 1, ((1, 1), (1, 1), (1, 1, 1, 1), (0, 0, 0), (0, 0))),
             ("e2_max_arm", 0, ((1, 1), (1, 1), (1, 1), (1, 1, 0, 0, 0))),
+            ("e2_max_arm_lift_odd", 0, ((1, 1), (1, 1), (3, 1, 1, 0))),
         ]
     )
+    for t_mix in (2, 3, 4):
+        for k_mix in range(1, 7):
+            for s_extra in (1, 2, 3, 4):
+                arms_mix = tuple((1, 1) for _ in range(2 * t_mix - 2)) + (
+                    (s_extra, 1, 1),
+                    (1,) * k_mix,
+                )
+                sweep.append((f"e2d_fmix_t{t_mix}_k{k_mix}_s{s_extra}", 0, arms_mix))
     for k in (2, 3, 4):
         for h in (0, 1):
             arms_e3 = ((2, 1) + (0,) * (2 * h + 2),) + tuple((1, 1) for _ in range(2 * k - 1))

@@ -592,6 +592,23 @@ example :
     HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
   ShiftReflect.sr_e5_uniform_kcut_graceful 2 2 1 (by decide)
 
+-- 6. E2d `F_mix_evenD` EndpointLift witnesses (`T(0; [1, 1, s_extra], [1, 1]^{2t-2}, [1]^k)`):
+example : (ShiftReflect.srMixEvenDDiam6 2 3 0 2 0 (by decide)).toRootedH3Tree.numEdges = 25 := by decide
+
+example :
+    let T := ShiftReflect.srMixEvenDDiam6 2 3 0 2 0 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasGracefulLabeling T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph :=
+  ShiftReflect.sr_mix_evenD_graceful 2 3 0 2 0 (by decide) (by decide)
+
+example : (ShiftReflect.srMixEvenDDiam6 3 4 2 3 1 (by decide)).toRootedH3Tree.numEdges = 42 := by decide
+
+example :
+    let T := ShiftReflect.srMixEvenDDiam6 3 4 2 3 1 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasGracefulLabeling T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph :=
+  ShiftReflect.sr_mix_evenD_graceful 3 4 2 3 1 (by decide) (by decide)
+
 #print axioms GracefulDiam6.ShiftReflect.sr_even_shift_graceful
 #print axioms GracefulDiam6.ShiftReflect.sr_odd_shift_graceful
 #print axioms GracefulDiam6.ShiftReflect.sr_odd_shallow_graceful
@@ -601,6 +618,9 @@ example :
 #print axioms GracefulDiam6.ShiftReflect.sr_e1_b0_kcut_graceful
 #print axioms GracefulDiam6.ShiftReflect.sr_e2_wrap_starB
 #print axioms GracefulDiam6.ShiftReflect.sr_e2_wrap_caterpillar
+#print axioms GracefulDiam6.ShiftReflect.sr_e2_max_arm_lift_even
+#print axioms GracefulDiam6.ShiftReflect.sr_e2_max_arm_lift_odd
+#print axioms GracefulDiam6.ShiftReflect.sr_mix_evenD_graceful
 #print axioms GracefulDiam6.ShiftReflect.sr_e3_family_graceful
 #print axioms GracefulDiam6.ShiftReflect.sr_e4_family_graceful
 #print axioms GracefulDiam6.ShiftReflect.sr_e5_uniform_kcut_graceful

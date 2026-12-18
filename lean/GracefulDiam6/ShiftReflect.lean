@@ -15,8 +15,11 @@ rules, 3 macro-steps, 7 outer shells, and closed-form partition constructors) to
 3. **Boundary & Rewrite Corollaries E1–E5**:
    - **E1 (`sr_e1_b0_isKCut`, `sr_e1_b0_kcut_graceful`)**: exact `(1, 2M + 1)`-cut at `b_0 = 2M + 1`
      attaching arbitrary `p_0` `L_2`-leaves while keeping `f(.center) = 0` and max label;
-   - **E2 (`sr_e2_wrap_starB`, `sr_e2_wrap_caterpillar`, `sr_e2_max_arm_leaves`)**: free center
-     leaves, shallow/caterpillar `α`-wrapping on `c = 0`, and max-arm `L_2`-leaf attachment;
+   - **E2 (`sr_e2_wrap_starB`, `sr_e2_wrap_caterpillar`, `sr_e2_max_arm_leaves`,
+     `sr_e2_max_arm_lift_even`, `sr_e2_max_arm_lift_odd`, `sr_mix_evenD_graceful`)**: free center
+     leaves, shallow/caterpillar `α`-wrapping on `c = 0`, max-arm `L_2`-leaf attachment, and
+     `r = 0` `EndpointLift` single-star `[s_extra]` attachment at the maximum-label arm (covering
+     `F_mix_evenD`);
    - **E3 (`sr_e3_transfer_graceful`, `sr_e3_family_graceful`)**: `(1,1) → (2,0)` Type-1 leaf
      transfer under `u_1 + 3 u_2 = 2M + 3`, proving `[[2, 1^{c_0 - 1}, 0^{2h + 2}]] + [even]^{2k - 1}`;
    - **E4 (`sr_e4_twin_pump_graceful`, `sr_e4_family_graceful`)**: `t = 2(M + h)` even-cut
@@ -1141,6 +1144,364 @@ theorem sr_e2_max_arm_leaves (b : BranchA) (T_rest : RootedH3Tree) (p_leaves : N
     HasGracefulLabeling (EndpointLift.prepend (addBranchLeaves b p_leaves) T_rest).numEdges
       (EndpointLift.prepend (addBranchLeaves b p_leaves) T_rest).toGraph :=
   (extAtARootHead b T_rest p_leaves).endpoint_graceful hf₀ hend
+
+private theorem sr_attach_star_at_max_cast {b : BranchA} {T_rest : RootedH3Tree} {p s n : Nat}
+    (hn : (EndpointLift.prepend b T_rest).numEdges = n)
+    (g : H3Vertex (EndpointLift.prepend b T_rest) → Fin (n + 1))
+    (hg : IsGraceful n (EndpointLift.prepend b T_rest).toGraph g)
+    (hmax : (g (EndpointLift.hub b T_rest)).val = n) :
+    HasGracefulLabeling (EndpointLift.big b T_rest p s).numEdges
+      (EndpointLift.big b T_rest p s).toGraph := by
+  subst hn
+  exact EndpointLift.attach_star_at_max b T_rest p s g hg hmax
+
+/-- **Corollary E2d-even (`sr_e2_max_arm_lift_even`)**:
+    At `r = 0`, for any even-`D` Shift-Reflect partition `SR(a_init ++ [a_last], b0 :: bs; 0)`,
+    the final `a`-arm carries the maximum label `T₀.numEdges`. Applying `EndpointLift` attaches
+    `p` `L_2`-leaves and one arbitrary `(s + 1)`-star onto that maximum-label arm (shifting
+    `c` from `0` to `p + 1`, so `r = 0` is kept). -/
+theorem sr_e2_max_arm_lift_even
+    (a_init : List Nat) (a_last b0 : Nat) (bs : List Nat) (h p s : Nat)
+    (ha_init : ∀ x ∈ a_init, 1 ≤ x) (ha_last : 1 ≤ a_last)
+    (hb0 : 1 ≤ b0) (hbs : ∀ y ∈ bs, 1 ≤ y)
+    (hlen : 1 + bs.length = a_init.length + 1)
+    (S : SRPart (a_init ++ [a_last]) (b0 :: bs) 0) :
+    let T₁ := EndpointLift.big (mkSRBranch 0 a_last) (srEvenTree a_init b0 bs h) p s
+    HasGracefulLabeling T₁.numEdges T₁.toGraph := by
+  have ha : ∀ x ∈ a_init ++ [a_last], 1 ≤ x := by
+    intro x hx
+    rcases List.mem_append.mp hx with h1 | h2
+    · exact ha_init x h1
+    · simp at h2; omega
+  have hlen₀ : 1 + bs.length = (a_init ++ [a_last]).length ∨
+      1 + bs.length = (a_init ++ [a_last]).length + 1 := by
+    left; simp; omega
+  let T₀ := srEvenTree (a_init ++ [a_last]) b0 bs h
+  let T_rest := srEvenTree a_init b0 bs h
+  let b_last := mkSRBranch 0 a_last
+  let T₁' := EndpointLift.prepend b_last T_rest
+  let L := 1 + bs.length + a_init.length
+  obtain ⟨f₀, hf₀, hf_raw, _, _, _⟩ :=
+    sr_even_shift_graceful (a_init ++ [a_last]) b0 bs h ha hb0 hbs hlen₀ S
+  have hlenT₀ : T₀.branchesA.length = L + 1 := by
+    dsimp [T₀, L]; rw [srEvenTree_branches_len]; simp; omega
+  have hlenT₁ : T₁'.branchesA.length = L + 1 := by
+    have hr := srEvenTree_branches_len a_init b0 bs h
+    change (srEvenTree a_init b0 bs h).branchesA.length + 1 = L + 1
+    dsimp [L]; omega
+  let eA : Equiv (Fin T₀.branchesA.length) (Fin T₁'.branchesA.length) :=
+    { toFun := fun i => ⟨if i.val = L then 0 else i.val + 1, by have := i.isLt; split <;> omega⟩
+      invFun := fun j => ⟨if j.val = 0 then L else j.val - 1, by have := j.isLt; split <;> omega⟩
+      left_inv := fun i => by apply Fin.ext; dsimp; have := i.isLt; split <;> simp <;> omega
+      right_inv := fun j => by
+        apply Fin.ext; dsimp; have := j.isLt
+        by_cases hj : j.val = 0
+        · simp [hj]
+        · simp [hj, show ¬(j.val - 1 = L) by omega]; omega }
+  have hA : ∀ i, T₁'.branchesA[eA.toFun i] = T₀.branchesA[i] := by
+    intro i
+    have hi := i.isLt
+    by_cases heq : i.val = L
+    · have h0 : (eA.toFun i).val = 0 := by dsimp [eA]; simp [heq]
+      change T₁'.branchesA[(eA.toFun i).val]'(eA.toFun i).isLt = T₀.branchesA[i.val]'hi
+      simp only [h0, heq]
+      rw [srEvenTree_getElem]
+      have hnb : ¬(L = 0) := by dsimp [L]; omega
+      have hbs' : ¬(L - 1 < bs.length) := by dsimp [L]; omega
+      rw [dite_false_sr hnb, dite_false_sr hbs']
+      have hidx : L - (1 + bs.length) = a_init.length := by dsimp [L]; omega
+      simp [T₁', EndpointLift.prepend, b_last, hidx]
+    · have hlt : i.val < L := by omega
+      have hsuc : (eA.toFun i).val = i.val + 1 := by dsimp [eA]; simp [heq]
+      change T₁'.branchesA[(eA.toFun i).val]'(eA.toFun i).isLt = T₀.branchesA[i.val]'hi
+      simp only [hsuc]
+      have hi_rest : i.val < T_rest.branchesA.length := by
+        have hr := srEvenTree_branches_len a_init b0 bs h
+        dsimp [T_rest]; dsimp [L] at hlt; omega
+      change T_rest.branchesA[i.val]'hi_rest = T₀.branchesA[i.val]'hi
+      dsimp [T_rest, T₀]
+      rw [srEvenTree_getElem, srEvenTree_getElem]
+      by_cases h0 : i.val = 0
+      · simp [h0]
+      · rw [dite_false_sr h0, dite_false_sr h0]
+        by_cases hb : i.val - 1 < bs.length
+        · rw [dite_true_sr hb, dite_true_sr hb]
+        · rw [dite_false_sr hb, dite_false_sr hb, List.getElem_append_left (by dsimp [L] at hlt; omega)]
+  have hn_eq : T₁'.numEdges = T₀.numEdges := by
+    have h1 : T₁'.numEdges = b_last.numEdges + T_rest.numEdges := by
+      simp [T₁', EndpointLift.prepend, RootedH3Tree.numEdges]; omega
+    rw [h1]
+    dsimp [b_last, T_rest, T₀]
+    rw [mkSRBranch_numEdges 0 a_last ha_last,
+      srEvenTree_numEdges a_init b0 bs h ha_init hb0 hbs,
+      srEvenTree_numEdges (a_init ++ [a_last]) b0 bs h ha hb0 hbs]
+    simp only [List.sum_append, List.length_append, List.sum_cons, List.sum_nil,
+      List.length_singleton]
+    omega
+  let iso := (RootedH3Tree.isoOfReindexA T₀ T₁' eA hA rfl rfl).val
+  let f₁ : H3Vertex T₁' → Fin (T₀.numEdges + 1) := fun v => f₀ (iso.equiv.invFun v)
+  have hf₁ : IsGraceful T₀.numEdges T₁'.toGraph f₁ := iso.symm.preserves_isGraceful hf₀
+  have hmax : (f₁ (EndpointLift.hub b_last T_rest)).val = T₀.numEdges := by
+    have hinv : iso.equiv.invFun (EndpointLift.hub b_last T_rest) =
+        .aRoot ⟨L, by omega⟩ := by
+      rfl
+    dsimp [f₁]; rw [hinv, hf_raw]
+    dsimp [srEvenRaw]
+    rw [ite_false_sr (by dsimp [L]; omega),
+      srEvenTree_numEdges (a_init ++ [a_last]) b0 bs h ha hb0 hbs]
+    simp only [List.length_append, List.length_singleton]
+    dsimp [L]; omega
+  exact sr_attach_star_at_max_cast hn_eq f₁ hf₁ hmax
+
+/-- **Corollary E2d-odd (`sr_e2_max_arm_lift_odd`)**:
+    At `r = 0`, for any odd-`D` Shift-Reflect partition `SR(a, b0 :: (bs_init ++ [b_last]); 0)`
+    with `bs_init.length + 1 = a.length`, the final `b`-arm carries the maximum label `T₀.numEdges`.
+    Applying `EndpointLift` attaches `p` `L_2`-leaves and one arbitrary `(s + 1)`-star onto that
+    maximum-label arm. -/
+theorem sr_e2_max_arm_lift_odd
+    (a : List Nat) (b0 : Nat) (bs_init : List Nat) (b_last h p s : Nat)
+    (ha : ∀ x ∈ a, 1 ≤ x) (hb0 : 1 ≤ b0)
+    (hbs_init : ∀ y ∈ bs_init, 1 ≤ y) (hb_last : 1 ≤ b_last)
+    (hlen : bs_init.length + 1 = a.length)
+    (S : SRPart a (b0 :: (bs_init ++ [b_last])) 0) :
+    let T₁ := EndpointLift.big (mkSRBranch 0 b_last) (srEvenTree a b0 bs_init h) p s
+    HasGracefulLabeling T₁.numEdges T₁.toGraph := by
+  have hbs : ∀ y ∈ bs_init ++ [b_last], 1 ≤ y := by
+    intro y hy
+    rcases List.mem_append.mp hy with h1 | h2
+    · exact hbs_init y h1
+    · simp at h2; omega
+  have hlen₀ : 1 + (bs_init ++ [b_last]).length = a.length ∨
+      1 + (bs_init ++ [b_last]).length = a.length + 1 := by
+    right; simp; omega
+  let T₀ := srEvenTree a b0 (bs_init ++ [b_last]) h
+  let T_rest := srEvenTree a b0 bs_init h
+  let b_last' := mkSRBranch 0 b_last
+  let T₁' := EndpointLift.prepend b_last' T_rest
+  let L := 1 + bs_init.length
+  obtain ⟨f₀, hf₀, hf_raw, _, _, _⟩ :=
+    sr_even_shift_graceful a b0 (bs_init ++ [b_last]) h ha hb0 hbs hlen₀ S
+  have hlenT₀ : T₀.branchesA.length = L + 1 + a.length := by
+    dsimp [T₀, L]; rw [srEvenTree_branches_len]; simp; omega
+  have hlenT₁ : T₁'.branchesA.length = L + 1 + a.length := by
+    have hr := srEvenTree_branches_len a b0 bs_init h
+    change (srEvenTree a b0 bs_init h).branchesA.length + 1 = L + 1 + a.length
+    dsimp [L]; omega
+  let eA : Equiv (Fin T₀.branchesA.length) (Fin T₁'.branchesA.length) :=
+    { toFun := fun i =>
+        ⟨if i.val = L then 0 else if i.val < L then i.val + 1 else i.val,
+         by have := i.isLt; split <;> (try split) <;> omega⟩
+      invFun := fun j =>
+        ⟨if j.val = 0 then L else if j.val ≤ L then j.val - 1 else j.val,
+         by have := j.isLt; split <;> (try split) <;> omega⟩
+      left_inv := fun i => by
+        apply Fin.ext; dsimp; have := i.isLt
+        by_cases h1 : i.val = L
+        · simp [h1]
+        · by_cases h2 : i.val < L
+          · simp [h1, h2, show i.val + 1 ≤ L by omega]
+          · have h0 : i.val ≠ 0 := by dsimp [L] at h1 h2; omega
+            simp [h1, h2, h0, show ¬(i.val ≤ L) by omega]
+      right_inv := fun j => by
+        apply Fin.ext; dsimp; have := j.isLt
+        by_cases h1 : j.val = 0
+        · simp [h1]
+        · by_cases h2 : j.val ≤ L
+          · simp [h1, h2, show ¬(j.val - 1 = L) by omega, show j.val - 1 < L by omega]; omega
+          · simp [h1, h2, show ¬(j.val = L) by omega, show ¬(j.val < L) by omega] }
+  have hA : ∀ i, T₁'.branchesA[eA.toFun i] = T₀.branchesA[i] := by
+    intro i
+    have hi := i.isLt
+    by_cases h1 : i.val = L
+    · have h0 : (eA.toFun i).val = 0 := by dsimp [eA]; simp [h1]
+      change T₁'.branchesA[(eA.toFun i).val]'(eA.toFun i).isLt = T₀.branchesA[i.val]'hi
+      simp only [h0, h1]
+      rw [srEvenTree_getElem]
+      have hnb : ¬(L = 0) := by dsimp [L]; omega
+      have hbs' : L - 1 < (bs_init ++ [b_last]).length := by dsimp [L]; simp
+      rw [dite_false_sr hnb, dite_true_sr hbs']
+      have hidx : L - 1 = bs_init.length := by dsimp [L]; omega
+      simp [T₁', EndpointLift.prepend, b_last', hidx]
+    · by_cases h2 : i.val < L
+      · have hsuc : (eA.toFun i).val = i.val + 1 := by dsimp [eA]; simp [h1, h2]
+        change T₁'.branchesA[(eA.toFun i).val]'(eA.toFun i).isLt = T₀.branchesA[i.val]'hi
+        simp only [hsuc]
+        have hi_rest : i.val < T_rest.branchesA.length := by
+          have hr := srEvenTree_branches_len a b0 bs_init h
+          dsimp [T_rest]; dsimp [L] at h2; omega
+        change T_rest.branchesA[i.val]'hi_rest = T₀.branchesA[i.val]'hi
+        dsimp [T_rest, T₀]
+        rw [srEvenTree_getElem, srEvenTree_getElem]
+        by_cases h0 : i.val = 0
+        · simp [h0]
+        · have hb1 : i.val - 1 < bs_init.length := by dsimp [L] at h2; omega
+          have hb2 : i.val - 1 < (bs_init ++ [b_last]).length := by simp; omega
+          rw [dite_false_sr h0, dite_false_sr h0, dite_true_sr hb1, dite_true_sr hb2,
+            List.getElem_append_left hb1]
+      · have hsame : (eA.toFun i).val = i.val := by dsimp [eA]; simp [h1, h2]
+        change T₁'.branchesA[(eA.toFun i).val]'(eA.toFun i).isLt = T₀.branchesA[i.val]'hi
+        simp only [hsame]
+        have hi_pos : 1 ≤ i.val := by dsimp [L] at h2; omega
+        have hi1 : i.val < T₁'.branchesA.length := by omega
+        have hi_rest : i.val - 1 < T_rest.branchesA.length := by
+          have hr := srEvenTree_branches_len a b0 bs_init h
+          dsimp [T_rest]; dsimp [L] at hlenT₀; omega
+        have hlhs : T₁'.branchesA[i.val]'hi1 = T_rest.branchesA[i.val - 1]'hi_rest := by
+          rcases Nat.exists_eq_succ_of_ne_zero (by omega : i.val ≠ 0) with ⟨k, hk⟩
+          simp [T₁', EndpointLift.prepend, hk]
+        rw [hlhs]
+        dsimp [T_rest, T₀]
+        rw [srEvenTree_getElem, srEvenTree_getElem]
+        have h0a : ¬(i.val - 1 = 0) := by dsimp [L] at h1 h2; omega
+        have h0b : ¬(i.val = 0) := by omega
+        have hba : ¬(i.val - 1 - 1 < bs_init.length) := by dsimp [L] at h1 h2; omega
+        have hbb : ¬(i.val - 1 < (bs_init ++ [b_last]).length) := by dsimp [L] at h1 h2; simp; omega
+        rw [dite_false_sr h0a, dite_false_sr hba, dite_false_sr h0b, dite_false_sr hbb]
+        have hidx : i.val - 1 - (1 + bs_init.length) = i.val - (1 + (bs_init ++ [b_last]).length) := by
+          simp; omega
+        simp [hidx]
+  have hn_eq : T₁'.numEdges = T₀.numEdges := by
+    have h1 : T₁'.numEdges = b_last'.numEdges + T_rest.numEdges := by
+      simp [T₁', EndpointLift.prepend, RootedH3Tree.numEdges]; omega
+    rw [h1]
+    dsimp [b_last', T_rest, T₀]
+    rw [mkSRBranch_numEdges 0 b_last hb_last,
+      srEvenTree_numEdges a b0 bs_init h ha hb0 hbs_init,
+      srEvenTree_numEdges a b0 (bs_init ++ [b_last]) h ha hb0 hbs]
+    simp only [List.sum_append, List.length_append, List.sum_cons, List.sum_nil,
+      List.length_singleton]
+    omega
+  let iso := (RootedH3Tree.isoOfReindexA T₀ T₁' eA hA rfl rfl).val
+  let f₁ : H3Vertex T₁' → Fin (T₀.numEdges + 1) := fun v => f₀ (iso.equiv.invFun v)
+  have hf₁ : IsGraceful T₀.numEdges T₁'.toGraph f₁ := iso.symm.preserves_isGraceful hf₀
+  have hmax : (f₁ (EndpointLift.hub b_last' T_rest)).val = T₀.numEdges := by
+    have hinv : iso.equiv.invFun (EndpointLift.hub b_last' T_rest) =
+        .aRoot ⟨L, by omega⟩ := by
+      rfl
+    dsimp [f₁]; rw [hinv, hf_raw]
+    dsimp [srEvenRaw]
+    rw [ite_true_sr (by dsimp [L]; simp),
+      srEvenTree_numEdges a b0 (bs_init ++ [b_last]) h ha hb0 hbs]
+    simp only [List.length_append, List.length_singleton]
+    dsimp [L]; omega
+  exact sr_attach_star_at_max_cast hn_eq f₁ hf₁ hmax
+
+private theorem repTwos_append_two : ∀ q : Nat, repTwos q ++ [2] = repTwos (q + 1)
+  | 0 => rfl
+  | q + 1 => by simp [repTwos, repTwos_append_two q]
+
+private theorem cons_repTwos_getElem_pos (k m i : Nat) (hi : i < (k :: repTwos m).length)
+    (hpos : 1 ≤ i) : (k :: repTwos m)[i]'hi = 2 := by
+  cases i with
+  | zero => omega
+  | succ i' => exact repTwos_getElem m i' (by simp only [List.length_cons] at hi; omega)
+
+/-- Closed-form Shift-Reflect partition for `F_evenD`: `a = [2]^t`, `b = k :: [2]^{t - 1}`
+    (`t ≥ 2, k ≥ 0`, `M = k + 4t - 2`). -/
+def sr_evenD_part (t k : Nat) (ht : 2 ≤ t) :
+    SRPart (repTwos t) (k :: repTwos (t - 1)) 0 := by
+  let M := k + 4 * t - 2
+  have hsum : (repTwos t).sum + (k :: repTwos (t - 1)).sum = M := by
+    simp only [List.sum_cons, repTwos_sum]; dsimp [M]; omega
+  refine
+    { uA := fun p j => if j = 0 then 2 * t - 1 - p else M - p
+      uB := fun r j => if r = 0 then 2 * t + j else if j = 0 then r else M + 1 + r - 2 * t
+      a_bound := ?_
+      b_bound := ?_
+      u_hit := ?_
+      d_hit := ?_ }
+  · intro p hp j hj
+    rw [repTwos_length] at hp
+    rw [repTwos_getElem] at hj
+    rw [hsum]; dsimp [M]; split <;> omega
+  · intro r hr j hj
+    simp only [List.length_cons, repTwos_length] at hr
+    rw [hsum]
+    cases r with
+    | zero =>
+      simp only [List.getElem_cons_zero] at hj
+      dsimp [M]; omega
+    | succ r' =>
+      simp only [List.getElem_cons_succ, repTwos_getElem] at hj
+      dsimp [M]; split <;> omega
+  · intro u hu1 hu2
+    rw [hsum] at hu2
+    by_cases h1 : u ≤ t - 1
+    · right
+      refine ⟨u, by simp [repTwos_length]; omega, 0,
+        by rw [cons_repTwos_getElem_pos _ _ _ _ (by omega)]; omega, ?_⟩
+      simp [show ¬(u = 0) by omega]
+    · by_cases h2 : u ≤ 2 * t - 1
+      · left
+        refine ⟨2 * t - 1 - u, by rw [repTwos_length]; omega, 0,
+          by rw [repTwos_getElem]; omega, ?_⟩
+        simp; omega
+      · by_cases h3 : u ≤ M - 2 * t + 1
+        · right
+          refine ⟨0, by simp, u - 2 * t, by simp; dsimp [M] at h3; omega, ?_⟩
+          simp; omega
+        · by_cases h4 : u ≤ M - t
+          · right
+            refine ⟨u + 2 * t - M - 1, by simp [repTwos_length]; omega, 1,
+              by rw [cons_repTwos_getElem_pos _ _ _ _ (by omega)]; omega, ?_⟩
+            simp [show ¬(u + 2 * t - M - 1 = 0) by omega]; omega
+          · left
+            refine ⟨M - u, by rw [repTwos_length]; omega, 1,
+              by rw [repTwos_getElem]; omega, ?_⟩
+            simp; omega
+  · intro d hd1 hd2
+    rw [hsum] at hd2 ⊢
+    by_cases h1 : d ≤ 2 * t - 1
+    · by_cases hpar : d % 2 = 1
+      · left
+        refine ⟨(d - 1) / 2, by rw [repTwos_length]; omega, 1,
+          by rw [repTwos_getElem]; omega, ?_⟩
+        simp; dsimp [M]; omega
+      · right
+        refine ⟨d / 2, by simp [repTwos_length]; omega, 0,
+          by rw [cons_repTwos_getElem_pos _ _ _ _ (by omega)]; omega, ?_⟩
+        simp [show ¬(d / 2 = 0) by omega]; omega
+    · by_cases h2 : d ≤ M - 2 * t + 1
+      · right
+        refine ⟨0, by simp, d - 2 * t, by simp; dsimp [M] at h2; omega, ?_⟩
+        simp; omega
+      · by_cases hpar : (d - (M - 2 * t + 2)) % 2 = 0
+        · left
+          refine ⟨(d - (M - 2 * t + 2)) / 2, by rw [repTwos_length]; omega, 0,
+            by rw [repTwos_getElem]; omega, ?_⟩
+          simp; dsimp [M]; omega
+        · right
+          let r := (d - (M - 2 * t + 1)) / 2
+          refine ⟨r, by simp [repTwos_length]; dsimp [r]; omega, 1,
+            by rw [cons_repTwos_getElem_pos _ _ _ _ (by dsimp [r]; omega)]; omega, ?_⟩
+          simp [show ¬(r = 0) by dsimp [r]; omega]; dsimp [r, M]; omega
+
+/-- Canonical `F_mix_evenD` diameter-6 tree `T(0; [1, 1, s_extra], [1, 1]^{2t - 2}, [1]^k)`
+    (`t ≥ 2, k ≥ 1, s_extra ≥ 1`, `D = 2t`, optional `p` `L_2`-leaves on the lifted arm and
+    `2h` `L_2`-leaves on the `[1]^k` arm, `r = 0`). -/
+def srMixEvenDDiam6 (t k p s_extra h : Nat) (_ht : 2 ≤ t) : Diam6Tree where
+  toRootedH3Tree :=
+    EndpointLift.big (mkSRBranch 0 2)
+      (srEvenTree (repTwos (t - 1)) k (repTwos (t - 1)) h) p (s_extra - 1)
+  m_ge_two := by
+    simp [EndpointLift.big, EndpointLift.prepend, srEvenTree, srEvenTailTree, repTwos_length]
+
+/-- **Corollary E2d (`sr_mix_evenD_graceful`)**:
+    Covers the entire `F_mix_evenD` family `T(0; [1, 1, s_extra], [1, 1]^{2t - 2}, [1]^k)` for all
+    `t ≥ 2, k ≥ 1, s_extra ≥ 1` (plus optional `p` `L_2`-leaves on the lifted arm and `2h`
+    `L_2`-leaves on the `[1]^k` arm), with `r = 0`. -/
+theorem sr_mix_evenD_graceful (t k p s_extra h : Nat) (ht : 2 ≤ t) (hk : 1 ≤ k) :
+    let T := srMixEvenDDiam6 t k p s_extra h ht
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasGracefulLabeling T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph := by
+  refine ⟨(srMixEvenDDiam6 t k p s_extra h ht).hasDiameter6, ?_⟩
+  have ha_eq : repTwos t = repTwos (t - 1) ++ [2] := by
+    rw [repTwos_append_two]; congr 1; omega
+  have S : SRPart (repTwos (t - 1) ++ [2]) (k :: repTwos (t - 1)) 0 :=
+    SRPart.cast ha_eq rfl rfl (sr_evenD_part t k ht)
+  exact sr_e2_max_arm_lift_even (repTwos (t - 1)) 2 k (repTwos (t - 1)) h p (s_extra - 1)
+    (repTwos_pos (t - 1)) (by omega) hk (repTwos_pos (t - 1))
+    (by simp [repTwos_length]; omega) S
 
 /-! ### Corollary E3: `(1, 1) → (2, 0)` Type-1 Leaf Transfer under `u_1 + 3 u_2 = 2M + 3` -/
 

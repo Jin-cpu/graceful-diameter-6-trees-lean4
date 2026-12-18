@@ -904,6 +904,27 @@ def _solve_sr_routes(tk: CanonKey) -> Plan | None:
         hit = try_pure_s1_with_optional_p(deep, r)
         if hit is not None:
             return hit
+        if r == 0:
+            specials = [
+                i for i, (p_i, pos) in enumerate(deep) if p_i > 0 or any(s != 1 for s in pos)
+            ]
+            if len(specials) == 1:
+                si = specials[0]
+                p_i, pos = deep[si]
+                if len(pos) >= 2 and all(s == 1 for s in pos[1:]):
+                    s_extra = pos[0]
+                    m_last = len(pos) - 1
+                    base_arms = [
+                        m_last if j == si else len(deep[j][1]) for j in range(len(deep))
+                    ]
+                    res = _solve_pure_s1_sr_with_pin(base_arms, need_last=m_last)
+                    if res is not None:
+                        _, _, A, B = res
+                        edges = build_sr_edges(A, B)
+                        out = kc.lift_at_max_edges(len(edges), edges, p_i, s_extra)
+                        hit = _verify_sr_plan("e2_max_arm_lift", tk, out)
+                        if hit is not None:
+                            return hit
         for idx in sorted(
             range(len(deep)),
             key=lambda i: (0 if deep[i][1][0] >= 2 else 1, -deep[i][0]),
