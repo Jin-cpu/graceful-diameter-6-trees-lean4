@@ -1,4 +1,4 @@
-"""Build the seventeen extension modules, or audit all original theorem names in a staged build."""
+"""Build the twenty-three extension modules, or audit all original theorem names in a staged build."""
 import argparse
 import os
 from pathlib import Path
@@ -16,7 +16,8 @@ MODULES = [
     'BatchWalk', 'ParityWalk', 'AlphaRows', 'PairedFamily', 'SkipTape',
     'AttainableCalculus', 'Stage2Atoms', 'OddBranchCalculus',
     'Stage1Bridge', 'Superdock62Certs', 'Superdock62', 'KCutClosure',
-    'DoubledForest',
+    'DoubledForest', 'ShiftReflectCore', 'ShiftReflect',
+    'TwoCursorCerts', 'TwoCursorWalk', 'TwoCursorStage2', 'TwoCursor',
 ]
 
 

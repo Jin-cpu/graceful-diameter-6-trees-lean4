@@ -6,6 +6,8 @@ import GracefulDiam6.SkipTape
 import GracefulDiam6.Superdock62
 import GracefulDiam6.KCutClosure
 import GracefulDiam6.DoubledForest
+import GracefulDiam6.ShiftReflect
+import GracefulDiam6.TwoCursor
 
 open GracefulDiam6 GracefulDiam6.ThreePairs
 
@@ -530,3 +532,202 @@ example :
 #print axioms GracefulDiam6.DoubledForest.coronaDiam4_graceful
 #print axioms GracefulDiam6.DoubledForest.nearCoronaCenter_graceful
 #print axioms GracefulDiam6.DoubledForest.nearCoronaBRoot_graceful
+
+-- ============================================================================
+-- Non-vacuity concrete Diam6Tree witnesses for ShiftReflect (uniform11,
+-- n24_300 pure-s=1, n24_198 E3 transfer, n24_325 E4 twin-pump, and E5 k-cut)
+-- ============================================================================
+
+-- 1. Uniform [[1, 1]] * 6 (30 edges, r = 0):
+example : (ShiftReflect.uniform11Diam6 6 0 (by decide)).toRootedH3Tree.numEdges = 30 := by decide
+
+example :
+    let T := ShiftReflect.uniform11Diam6 6 0 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.uniform11_graceful 6 0 (by decide)
+
+-- 2. Pure-s=1 mixed-parity `E = 3, O = 2` witness (21 edges, r = 0, branches `[(1,1)]^3 + [(1,)]^2`):
+example :
+    let a : List Nat := [1, 2]
+    let bs : List Nat := [1, 2]
+    let T := ShiftReflect.srEvenDiam6 a 2 bs 0 0 (by decide)
+    T.toRootedH3Tree.numEdges = 21 ∧
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ⟨by decide,
+   ShiftReflect.pure_s1_Ege1_b4_graceful 0 1 0 1 0 0 [] [] [] []
+     (by decide) (by decide) rfl (by decide) (by decide) (Or.inl rfl) .nil⟩
+
+-- 3. Residual witness `n23_146` (23 edges, r = 0, E3 transfer `[[2, 1, 0, 0]] + [[1, 1]]^3`):
+private theorem srHint22_22 : ShiftReflect.InterleavedEven [2, 2] [2, 2] :=
+  .cons 2 2 [2] [2] rfl rfl (by decide) (by decide)
+    (.cons 2 2 [] [] rfl rfl (by decide) (by decide) .nil)
+
+example : (ShiftReflect.srE3FamilyDiam6 2 [2] [2, 2] 0 0 (by decide)).toRootedH3Tree.numEdges = 23 := by
+  decide
+
+example :
+    let T := ShiftReflect.srE3FamilyDiam6 2 [2] [2, 2] 0 0 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.sr_e3_family_graceful 2 [2] [2, 2] 0 0
+    (by decide) (by decide) (by decide) rfl srHint22_22
+
+-- 4. Residual witness `n24_325` (24 edges, r = 0, E4 twin-pump `[[2, 2, 0, 0]] + [[1, 1]]^3`):
+example : (ShiftReflect.srE4FamilyDiam6 2 1 1 0 (by decide)).toRootedH3Tree.numEdges = 24 := by decide
+
+example :
+    let T := ShiftReflect.srE4FamilyDiam6 2 1 1 0 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.sr_e4_family_graceful 2 1 1 0 (by decide)
+
+-- 5. E5 interior (6q, 4q - 1)-cut witness (`q = 2, t = 2, r = 1`, 23 edges):
+example : (ShiftReflect.srE5FamilyDiam6 2 2 1 (by decide)).toRootedH3Tree.numEdges = 23 := by decide
+
+example :
+    let T := ShiftReflect.srE5FamilyDiam6 2 2 1 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.sr_e5_uniform_kcut_graceful 2 2 1 (by decide)
+
+#print axioms GracefulDiam6.ShiftReflect.sr_even_shift_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_odd_shift_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_odd_shallow_graceful
+#print axioms GracefulDiam6.ShiftReflect.uniform11_graceful
+#print axioms GracefulDiam6.ShiftReflect.pure_s1_even_graceful
+#print axioms GracefulDiam6.ShiftReflect.pure_s1_D4t_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_e1_b0_kcut_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_e2_wrap_starB
+#print axioms GracefulDiam6.ShiftReflect.sr_e2_wrap_caterpillar
+#print axioms GracefulDiam6.ShiftReflect.sr_e3_family_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_e4_family_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_e5_uniform_kcut_graceful
+
+-- ============================================================================
+-- Non-vacuity concrete Diam6Tree witnesses for TwoCursor (T1, T2, T3, T4, T5)
+-- ============================================================================
+
+-- 1. T1 syntactic (D = 4 even gadget G1, mixed arm [3, 4, 3], r = 1, 37 edges):
+private def witnessTwoCursorT1 : Diam6Tree where
+  branchesA := [
+    mkCompleteBranch [3, 4, 3],
+    mkCompleteBranch [3, 4],
+    mkCompleteBranch [3],
+    mkCompleteBranch [5]
+  ]
+  starsB := []
+  starsB_pos := by decide
+  centerLeaves := 1
+  m_ge_two := by decide
+
+example : witnessTwoCursorT1.numEdges = 37 := by decide
+
+example : HasDiameter6 witnessTwoCursorT1.toGraph ∧
+    HasZeroCenteredGraceful witnessTwoCursorT1.numEdges witnessTwoCursorT1.toGraph .center :=
+  TwoCursor.twocursor_T1_syntactic witnessTwoCursorT1 rfl (by decide)
+    (by unfold TwoCursor.Stage2Admissible; decide) (by decide) (by decide) (Or.inr (by decide))
+
+-- 2. T2 syntactic (D = 4 even gadget G5, mixed arm [2, 3, 2, 2], M = 10, M % 4 = 2 ≠ 0, r = 1, 39 edges):
+private def witnessTwoCursorT2 : Diam6Tree where
+  branchesA := [
+    mkCompleteBranch [2, 3, 2, 2],
+    mkCompleteBranch [2, 3],
+    mkCompleteBranch [2, 2],
+    mkCompleteBranch [3, 3]
+  ]
+  starsB := []
+  starsB_pos := by decide
+  centerLeaves := 1
+  m_ge_two := by decide
+
+example : witnessTwoCursorT2.numEdges = 39 := by decide
+
+example : HasDiameter6 witnessTwoCursorT2.toGraph ∧
+    HasZeroCenteredGraceful witnessTwoCursorT2.numEdges witnessTwoCursorT2.toGraph .center :=
+  TwoCursor.twocursor_T2_syntactic witnessTwoCursorT2 rfl (by decide)
+    (by unfold TwoCursor.Stage2Admissible; decide) (by decide) (by decide) (Or.inr ⟨by decide, by decide⟩)
+
+-- 3. T3 syntactic (odd shallow stars k = 3: `[3, 3, 4]`, r = 2, 50 edges):
+private def witnessTwoCursorT3 : Diam6Tree where
+  branchesA := [
+    mkCompleteBranch [3, 4, 3],
+    mkCompleteBranch [3, 5],
+    mkCompleteBranch [4, 3]
+  ]
+  starsB := [3, 3, 4]
+  starsB_pos := by decide
+  centerLeaves := 2
+  m_ge_two := by decide
+
+example : witnessTwoCursorT3.numEdges = 50 := by decide
+
+example : HasDiameter6 witnessTwoCursorT3.toGraph ∧
+    HasGracefulLabeling witnessTwoCursorT3.numEdges witnessTwoCursorT3.toGraph :=
+  TwoCursor.twocursor_T3_syntactic witnessTwoCursorT3 (by decide)
+    (by unfold TwoCursor.Stage2Admissible; decide) (by decide) (by decide) (by decide) (Or.inr (by decide))
+
+-- 4. T4 syntactic (odd shallow stars k = 3: `[2, 2, 3]`, M + 2 * (3 / 2) = 9, 9 % 4 ≠ 0, r = 2, 38 edges):
+private def witnessTwoCursorT4 : Diam6Tree where
+  branchesA := [
+    mkCompleteBranch [2, 3, 2],
+    mkCompleteBranch [2, 3],
+    mkCompleteBranch [2, 2]
+  ]
+  starsB := [2, 2, 3]
+  starsB_pos := by decide
+  centerLeaves := 2
+  m_ge_two := by decide
+
+example : witnessTwoCursorT4.numEdges = 38 := by decide
+
+example : HasDiameter6 witnessTwoCursorT4.toGraph ∧
+    HasGracefulLabeling witnessTwoCursorT4.numEdges witnessTwoCursorT4.toGraph :=
+  TwoCursor.twocursor_T4_syntactic witnessTwoCursorT4 (by decide)
+    (by unfold TwoCursor.Stage2Admissible; decide) (by decide) (by decide) (by decide) (Or.inr ⟨by decide, by decide⟩)
+
+-- 5. T5 matched (1, 1) outer B_1 prefix + q_min = 2 core + wrapped odd B_1 star (r = 1, 33 edges):
+private def witnessTwoCursorT5 : Diam6Tree where
+  branchesA := [
+    mkCompleteBranch [2, 4],
+    mkCompleteBranch [2, 2, 2],
+    mkCompleteBranch [2, 2]
+  ]
+  starsB := [1, 1, 1]
+  starsB_pos := by decide
+  centerLeaves := 1
+  m_ge_two := by decide
+
+example : witnessTwoCursorT5.numEdges = 33 := by decide
+
+example : HasDiameter6 witnessTwoCursorT5.toGraph ∧
+    HasGracefulLabeling witnessTwoCursorT5.numEdges witnessTwoCursorT5.toGraph :=
+  TwoCursor.twocursor_T5_prefix witnessTwoCursorT5 (by decide)
+    [mkCompleteBranch [2, 4]] [mkCompleteBranch [2, 2, 2], mkCompleteBranch [2, 2]]
+    [1] [1] 1 1 [2, 2, 2] [2, 4, 2, 2]
+    0 0 2 .R1 [0] [0, 0]
+    [.R, .L, .R, .U, .R, .L, .U]
+    rfl rfl
+    (TwoCursor.ListPerm.refl _)
+    (Or.inr ⟨1, by decide, TwoCursor.ListPerm.refl _⟩)
+    (Or.inl ⟨rfl, rfl⟩)
+    rfl rfl rfl rfl rfl (Or.inl rfl)
+    (by dsimp [TwoCursor.coreQL, TwoCursor.coreQbx, TwoCursor.coreSimS2,
+          TwoCursor.PartialGPT.toSimPar, TwoCursor.PartialGPT.initStarBag, mkCompleteBranch]; rfl)
+    (by dsimp [TwoCursor.coreQR, TwoCursor.coreQbx, TwoCursor.coreSimS2,
+          TwoCursor.PartialGPT.toSimPar, TwoCursor.PartialGPT.initStarBag, mkCompleteBranch]; rfl)
+    (by decide) (by decide)
+    (by unfold TwoCursor.ValidQuotas; decide) (by unfold TwoCursor.ValidQuotas; decide) rfl
+
+#print axioms GracefulDiam6.TwoCursor.stage2_zero_gap_sound
+#print axioms GracefulDiam6.TwoCursor.twocursor_adj_swap_exists
+#print axioms GracefulDiam6.TwoCursor.twocursor_T1b_graceful
+#print axioms GracefulDiam6.TwoCursor.twocursor_T1_syntactic
+#print axioms GracefulDiam6.TwoCursor.twocursor_T3_shallow
+#print axioms GracefulDiam6.TwoCursor.twocursor_T3_syntactic
+#print axioms GracefulDiam6.TwoCursor.twocursor_T2_graceful
+#print axioms GracefulDiam6.TwoCursor.twocursor_T2_syntactic
+#print axioms GracefulDiam6.TwoCursor.twocursor_T4_shallow
+#print axioms GracefulDiam6.TwoCursor.twocursor_T4_syntactic
+#print axioms GracefulDiam6.TwoCursor.twocursor_T5_prefix

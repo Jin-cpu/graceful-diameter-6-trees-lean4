@@ -27,3 +27,9 @@ import GracefulDiam6.Superdock62Certs
 import GracefulDiam6.Superdock62
 import GracefulDiam6.KCutClosure
 import GracefulDiam6.DoubledForest
+import GracefulDiam6.ShiftReflectCore
+import GracefulDiam6.ShiftReflect
+import GracefulDiam6.TwoCursorCerts
+import GracefulDiam6.TwoCursorWalk
+import GracefulDiam6.TwoCursorStage2
+import GracefulDiam6.TwoCursor

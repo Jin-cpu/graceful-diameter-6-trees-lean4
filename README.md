@@ -7,13 +7,13 @@
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-## v5.0.0 Research Continuation — Theorems A–S (Merged on `main`)
+## Research Continuation — Theorems A–U (Merged on `main`)
 
-Release **`v5.0.0`** extends the Theorems A–P (`v4.0.0`) continuation with **Theorem Q** (`Superdock62`: end-to-end Lean 4 proof of Theorem $\mathcal{T}_6^{(4t, 2)}$ and **Full Superdock Conjecture 6.2**), **Theorem R** (`KCutClosure`: universal interior $(g, k)$-cut, 7-site endpoint closures, and two-anchor compositions), and **Theorem S** (`DoubledForest`: universal diameter-$\le 4$ zero-at-any-star, Zhao's theorem, multi-arm doubled-forest superposition, peel-corona, and three unconditional infinite sparse diameter-6 families); collaboratively developed by Jing Wang / `Jin-cpu` with Gemini and GPT-6.3 Astra Max, independently verified locally and via GitHub Actions CI. **The unrestricted Graceful Tree Conjecture for all diameter-6 trees remains OPEN, and these results have not yet undergone external peer review.** All `v1.0.1` (`ff1a0e8`) Lean modules, baseline constructors, and verifiers remain untouched; full Chinese research monographs and proof writeups live in [`docs/papers/`](docs/papers/) and [`proofs/`](proofs/).
+Building on release **`v5.0.0`** (Theorems A–S: **Theorem Q** `Superdock62` proving $\mathcal{T}_6^{(4t, 2)}$ and **Full Superdock Conjecture 6.2**, **Theorem R** `KCutClosure`, and **Theorem S** `DoubledForest`), `main` adds **Theorem T** (`ShiftReflectCore` & `ShiftReflect`: zero-table Mod-2 Shift-Reflect calculus, `uniform11`, `pure_s1`, and Corollaries **E1–E5**, clearing all 10 remaining trees of $n \le 24$) and **Theorem U** (`TwoCursorCerts`, `TwoCursorWalk`, `TwoCursorStage2`, `TwoCursor`: 14-state Zero-Gap `c = 0` $k$-Cut Two-Cursor Automaton **T1–T5** for mixed-parity arms with $\min_w s(w) \ge 2$ or $\ge 3$, arbitrary shallow stars $k \ge 0$, and arbitrary center leaves $r \ge 0$); collaboratively developed by Jing Wang / `Jin-cpu` with Gemini and GPT-6.3 Astra Max, independently verified locally and via GitHub Actions CI. **The unrestricted Graceful Tree Conjecture for all diameter-6 trees remains OPEN, and these results have not yet undergone external peer review.** All `v1.0.1` (`ff1a0e8`) Lean modules, baseline constructors, and verifiers remain untouched; full Chinese research monographs and proof writeups live in [`docs/papers/`](docs/papers/) and [`proofs/`](proofs/).
 
 ### Evidence Stratification (Strict Transparency)
 
-1. **Lean 4.36.0 Machine-Checked Extensions (+17 modules, +357 exported theorems → 30 files, 33,707 lines, 617 exported theorems, 0 `sorry`, `[propext, Classical.choice, Quot.sound]` only):**
+1. **Lean 4.36.0 Machine-Checked Extensions (+23 modules, +517 exported theorems → 36 files, 59,715 lines, 777 exported theorems, 0 `sorry`, `[propext, Classical.choice, Quot.sound]` only):**
    - `IntervalCover` & `EndpointLift` & `ThreePairs` & `OpenCut`: interval-coverage criterion, extreme-label star attachment, 7-parameter three-pair family, and conditional open-cut soundness.
    - `AlphaRows` & `PairedFamily` (**Theorem K₁**): proves `HasDiameter6 ∧ HasGracefulLabeling` for any $D \ge 2$ repeated branches `(1,1,2k)` ($k \ge 1$), two shallow stars `[1, b]` ($b \ge 1$), and arbitrary center leaves $r \ge 0$ (non-extremal center).
    - `ParityWalk` & `BatchWalk`: formal structural parity obstruction (`no_even_high_exception`) and kernel-checked soundness (`graceful_of_deposits`) linking certified deposit walks directly to `HasGracefulLabeling`.
@@ -21,6 +21,8 @@ Release **`v5.0.0`** extends the Theorems A–P (`v4.0.0`) continuation with **T
    - `AttainableCalculus` & `Stage2Atoms` & `OddBranchCalculus` & `Stage1Bridge` & `Superdock62Certs` & `Superdock62` (**Theorem Q — $\mathcal{T}_6^{(4t,2)}$ & Full Superdock Conjecture 6.2**, +6 modules, +253 theorems): proves `HasDiameter6 ∧ HasZeroCenteredGraceful` end-to-end in Lean 4 for any odd-branch-count complete height-3 tree (+ arbitrary $r \ge 0$ center leaves) having either $4t$ ($t \ge 1$) two-child even branches (`theorem_T6_4t_2_zeroCentered`) or **four arbitrary positive even-child branches** $2k_1, 2k_2, 2k_3, 2k_4 \ge 2$ (`superdock_conjecture_6_2_zeroCentered`), settling Conjecture 6.2 of Superdock (`arXiv:1403.1564`) and lifting Ziyang Li's 2026 $2k_i = 2$ restriction (*Ars Combinatoria* 169, pp. 183–194).
    - `KCutClosure` (**Theorem R**, +27 theorems, [`proofs/kcut_closure.md`](proofs/kcut_closure.md)): proves unified $(g, k)$-cut batch-leaf insertion (`LeafBatchExt.kCut_graceful`, `kCut_preserves_ends`), universal 7-site endpoint batch-leaf / star-lift / $\alpha$-wrapping closures (`LeafBatchExt.endpoint_graceful`, `lift_star_bRoot_end`, `lift_star_l1Leaf_end`, `alphaWrap_caterpillar_at_endpoint`, `alphaWrap_starB_at_endpoint`), and two-anchor compositions (`kCut_then_endpoint_graceful`, `kCut_then_endpointLift_graceful`, `atZero_then_kCut_graceful`, `atMax_then_kCut_graceful`).
    - `DoubledForest` (**Theorem S**, +26 theorems, [`proofs/doubled_forest.md`](proofs/doubled_forest.md)): proves the **Universal Diameter-$\le 4$ Zero/Max-at-Any-Star Theorem** (`diam4_zero_bRoot`, `diam4_max_bRoot`) and Zhao's theorem (`diam4_graceful`), master multi-arm doubled-forest superposition (`doubled_forest_graceful` via `ArmEdgeEmbed`), Broersma–Hoede & generalized Burzio–Ferrarese contree theorems (`bh_odd_contree_graceful`, `bh_even_contree_graceful`), inductive two-end peeling + shifted corona (`peel_corona_graceful`), and three unconditional infinite sparse diameter-6 families (`coronaDiam4_graceful`, `nearCoronaCenter_graceful`, `nearCoronaBRoot_graceful`).
+   - `ShiftReflectCore` & `ShiftReflect` (**Theorem T**, +2 modules, +42 theorems, [`proofs/shift_reflect.md`](proofs/shift_reflect.md)): proves the zero-table Mod-2 Shift-Reflect transition calculus (`sr_even_shift_graceful`, `sr_odd_shift_graceful`, `sr_odd_shallow_graceful`), universal `[[1, 1]] * D` (`uniform11_graceful`), `pure_s1` families (`pure_s1_even_graceful`, `pure_s1_Ege1_b1..b4_graceful`, `pure_s1_D4t_graceful`), and boundary/rewrite Corollaries **E1–E5** (`sr_e1_b0_kcut_graceful`, `sr_e2_wrap_starB`, `sr_e2_wrap_caterpillar`, `sr_e3_family_graceful`, `sr_e4_family_graceful`, `sr_e5_uniform_kcut_graceful`), clearing all 10 remaining trees of $n \le 24$.
+   - `TwoCursorCerts` & `TwoCursorWalk` & `TwoCursorStage2` & `TwoCursor` (**Theorem U**, +4 modules, +118 theorems, [`proofs/two_cursor.md`](proofs/two_cursor.md)): proves the 14-state (7 canonical states + `(-1, 1)` entry) Zero-Gap `c = 0` $k$-Cut Two-Cursor Automaton (`1,173` kernel-verified rules for $q_{\min} = 3$ and `1,205` rules for $q_{\min} = 2$), the Stage-2 Zero-Gap Skeleton (`stage2_zero_gap_sound` across all odd $D \ge 3$ and all 6 even-$D$ families `G1, G2, G3, G5, G6, G7`), the Adjacent-Sibling Parity-Flip Lemma (`twocursor_adj_swap_exists`), and `Diam6Tree` theorems **T1–T5** (`twocursor_T1_syntactic`, `twocursor_T1b_graceful`, `twocursor_T2_graceful`, `twocursor_T2_syntactic`, `twocursor_T3_shallow`, `twocursor_T3_syntactic`, `twocursor_T4_shallow`, `twocursor_T4_syntactic`, `twocursor_T5_prefix`).
    - Witnesses & Windows-safe auditor: [`audit/extension_witnesses.lean`](audit/extension_witnesses.lean) and [`audit/check_extension_lean.py`](audit/check_extension_lean.py) (auto-uses `lean/safe_lean.py` 2.5 GB cap on Windows).
 
 2. **New Direct-Formula Infinite Families (Paper Proofs + Zero-Search Python; not yet formalized end-to-end in Lean 4):**
@@ -28,7 +30,7 @@ Release **`v5.0.0`** extends the Theorems A–P (`v4.0.0`) continuation with **T
    - **Theorem H** ([`proofs/odd_span.md`](proofs/odd_span.md), [`docs/papers/diameter6-GH-zh.md`](docs/papers/diameter6-GH-zh.md)): all complete diameter-6 trees where every $L_2$-star has **odd leaf count $\ge 3$** (unrestricted branch count $D$ and star counts $m_i$).
    - **Theorem K & N** ([`proofs/alpha_rows.md`](proofs/alpha_rows.md), [`proofs/pendant_loops.md`](proofs/pendant_loops.md)): paired-branch gluing and closed-excursion pendant/shallow-star loops for odd-arm constructions.
 
-3. **Independently Verified Computer-Assisted Classifications (9 Algebraic Arithmetic Checkers; finite tables for D/E/G/I/J/L/M/O/P not yet formalized in Lean 4, while Q's 330 certificates ARE formalized in `Superdock62Certs.lean`):**
+3. **Independently Verified Computer-Assisted Classifications (10 Algebraic Arithmetic Checkers; finite tables for D/E/G/I/J/L/M/O/P not yet formalized in Lean 4, while Q's 330 certificates and U's 2,378 rules ARE formalized in `Superdock62Certs.lean` and `TwoCursorCerts.lean`):**
    - **Theorem G — All Diameter-6 Lobsters** ([`proofs/lobster.md`](proofs/lobster.md), [`audit/check_lobster.py`](audit/check_lobster.py)): every finite diameter-6 tree with exactly 2 long branches (unrestricted degrees, leaf counts, shallow stars, and center leaves) — **1,441,584 primary classes** verified by independent integer arithmetic.
    - **Theorem D & E** ([`audit/check_pendant.py`](audit/check_pendant.py)): all cores with $h \le 11$ non-leaf vertices (75,109 rules) + $M \le 8$ complete shapes (479 rules).
    - **Theorem I & J** ([`audit/check_odd_arms.py`](audit/check_odd_arms.py), [`audit/check_mixed_arms.py`](audit/check_mixed_arms.py)): all complete trees with odd star counts per arm (1,806 rules / 66,928 prefixes) and all odd-arm complete trees where every arm has both odd & even stars (3,079 rules).
@@ -37,15 +39,17 @@ Release **`v5.0.0`** extends the Theorems A–P (`v4.0.0`) continuation with **T
    - **Theorem O** ([`proofs/four_hubs.md`](proofs/four_hubs.md), [`audit/check_four_hubs.py`](audit/check_four_hubs.py)): all 3-long-arm trees where each arm contains $\ge 1$ odd and $\ge 1$ even star, with unrestricted pendant leaves, shallow stars, and center leaves (374,400 primary types / 386,932 rules).
    - **Theorem P — Zero-Skip Stage-2 Automaton & Center-As-Tape-Owner** ([`proofs/skip_tape.md`](proofs/skip_tape.md), [`proofs/skip_tape.py`](proofs/skip_tape.py), [`audit/check_skip_tiles.py`](audit/check_skip_tiles.py)): 661 irreducible composable zero-skip Stage-2 tiles + 2,842 terminal tiles + infinite pure-odd zero-skip bridge family `(m+2) 0 1 0^{2m} 1 0 (m+2)` + 4-quadrant Stage-1 handovers (`even_K_1odd`, `even_M_K4`, embedded center-leaf `rskip1`, MX-sandwiched scheduling) + closed Layer-1 excursion + zero-table Center-As-Tape-Owner prefix construction.
    - **Theorem Q Certificate Checker** ([`proofs/superdock62.md`](proofs/superdock62.md), [`audit/check_superdock62.py`](audit/check_superdock62.py)): independently replays all 330 four-parent pumped Stage-1 certificates and 16 double-odd-$q$ bridges in `certificates/superdock62.txt.z` (also kernel-verified in Lean 4).
+   - **Theorem U Certificate Checker** ([`proofs/two_cursor.md`](proofs/two_cursor.md), [`audit/check_two_cursor.py`](audit/check_two_cursor.py)): independently replays all 2,378 Two-Cursor Stage-3 rules (`1,173` for $q_{\min} = 3$, `1,205` for $q_{\min} = 2$) and 8,123 Layer-2 representative endgames in `certificates/two_cursor.txt.z` (also kernel-verified in Lean 4).
 
 4. **Independently Verified Coverage & Explicit Remaining Frontier:**
    - Exhaustive non-isomorphic diameter-6 trees:
-     - $n = 6..17$: **21,667 / 21,667 (100.00%, 0 failures)** — 17,109 direct + 4,558 symbolic (verified locally & on every CI run).
+     - $n = 6..17$: **21,667 / 21,667 (100.00%, 0 failures)** — verified locally & on every CI run.
      - $n = 6..22$: **413,676 / 413,676 (100.00%)** (logged via `audit/audit_orders.py`).
-     - $n = 23$: **304,453 / 304,458 (99.9984%)** — **5 uncovered** small multi-arm trees (down from 168 in `v4.0.0`; smallest witness: $n = 23, r = 0$, branches `[(1,), (1,), (1,1,1), (1,1,1), (0,0)]`).
-     - $n = 24$: **516,934 / 516,939 (99.9990%)** — **5 uncovered** small multi-arm trees (down from 369 in `v4.0.0`; e.g. $n = 24, r = 0$, branches `[(1,), (1,), (1,), (1,1), (1,1), (1,1)]`).
-     - Cumulative $n = 6..24$: **1,235,063 / 1,235,073 (99.9992%, 10 uncovered, down from 537 in `v4.0.0`)**.
-   - Adversarial suite (up to $n = 1053$): **1,179 / 1,179 (100.00%, 0 remaining uncovered residuals!)** — 958 direct + 221 symbolic (up from 544 in `v1.0.1`, 1,030 in `v2.0.0`, and 1,082 in `v3.0.0`; [`audit/four_hub_residuals.jsonl`](audit/four_hub_residuals.jsonl) is empty with 0 instance lookup tables).
+     - $n = 23$: **304,458 / 304,458 (100.00%, 0 uncovered)** — down from 168 in `v4.0.0` and 5 in `v5.0.0`.
+     - $n = 24$: **516,939 / 516,939 (100.00%, 0 uncovered)** — down from 369 in `v4.0.0` and 5 in `v5.0.0`.
+     - Cumulative $n = 6..24$: **1,235,073 / 1,235,073 (100.00%, 0 uncovered, down from 537 in `v4.0.0` and 10 in `v5.0.0`)**.
+   - Adversarial suite (up to $n = 1053$): **1,179 / 1,179 (100.00%, 0 remaining uncovered residuals!)** — [`audit/four_hub_residuals.jsonl`](audit/four_hub_residuals.jsonl) is empty with 0 instance lookup tables.
+   - Larger open frontier ($n \ge 27$): out-of-sample large complete/mixed benchmark trees (`n = 26..121`, e.g., multi-arm $s \in \{1, 2\}$ / `{0, 1, 2}` combinations outside `ShiftReflect` and `TwoCursor` hypotheses) remain open (`415 / 429` solved on the 7-group `torture` stress benchmark up to $n = 211$; `10 / 67` newly solved — clearing all 10 `rem_small_10` trees at $n \in \{23, 24\}$, leaving `57 / 67` = `32` `large_complete_hard` + `25` `large_d4_even` — on the HEAD `v5.0.0`-calibrated `v5_unsolved_67` benchmark; on the legacy `rem67` list, which overlaps `v5_unsolved_67` on `56 / 67` entries, `21 / 67` are solved and `46 / 67` remain open because the extra `11` solved entries were already covered by `v5.0.0` via `DoubledForest` / `KCutClosure`).
 
 ---
 
@@ -107,7 +111,7 @@ Across all 7 theorem families, explicit arbitrarily large ($|V| \to \infty$, $|V
 
 ---
 
-## 4. Baseline (`v1.0.1`) Uncovered Frontier & Current (`v5.0.0`) Open Frontier
+## 4. Baseline (`v1.0.1`) Uncovered Frontier & Current (`main`, Theorems A–U) Open Frontier
 
 In the untouched `v1.0.1` baseline (`proofs/construct_labeling.py`), concrete trees outside the 7 baseline families included:
 - Odd $m = 3$, all-odd $s(w)$, odd $E_A$ (smallest example: $n = 12$ edges, $A_1 = A_2 = A_3 = [1, 1]$).
@@ -137,7 +141,7 @@ Requires [`elan`](https://github.com/leanprover/elan) (automatically installs `l
 ```bash
 cd lean
 # Sequential single-module build keeps peak memory low (< 2 GB)
-for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure DoubledForest; do
+for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure DoubledForest ShiftReflectCore ShiftReflect TwoCursorCerts TwoCursorWalk TwoCursorStage2 TwoCursor; do
   lake build "GracefulDiam6.$mod"
 done
 lake build GracefulDiam6
@@ -155,13 +159,13 @@ python safe_lean.py --max-mb 2560 --timeout 180 -- lake build GracefulDiam6
 python ..\audit\audit_lean.py
 ```
 
-### Python Deterministic Constructive Proof & v5.0.0 Extension Audits (Pure Python 3 Stdlib)
+### Python Deterministic Constructive Proof & Extension Audits (Pure Python 3 Stdlib)
 ```bash
 # Baseline v1.0.1 verification (24,527 trees + fuzzing)
 python audit/audit_submission.py
 python audit/deep_fuzz_and_coverage.py
 
-# v5.0.0 independent algebraic certificate verifiers (all 9 suites)
+# Independent algebraic certificate verifiers (all 10 suites)
 python audit/check_pendant.py
 python audit/check_lobster.py
 python audit/check_odd_arms.py
@@ -171,8 +175,9 @@ python audit/check_three_arms.py
 python audit/check_four_hubs.py
 python audit/check_skip_tiles.py
 python audit/check_superdock62.py
+python audit/check_two_cursor.py
 
-# v5.0.0 combined coverage & stress suites (21,667/21,667 exhaustive + 1,179/1,179 adversarial, exits 0)
+# Combined coverage & stress suites (21,667/21,667 exhaustive + 1,179/1,179 adversarial, exits 0)
 python audit/audit_extensions.py
 python audit/stress_three_arms.py
 python audit/stress_pendant_loops.py
@@ -181,8 +186,10 @@ python audit/stress_layers.py
 python audit/stress_superdock62.py
 python audit/stress_kcut_closure.py
 python audit/stress_doubled_forest.py
+python audit/stress_shift_reflect.py
+python audit/stress_two_cursor.py
 
-# v5.0.0 Lean 4 extension modules & 357-theorem axiom check (auto-uses safe_lean.py on Windows)
+# Lean 4 extension modules & 517-theorem axiom check (auto-uses safe_lean.py on Windows)
 python audit/check_extension_lean.py
 ```
 
@@ -195,19 +202,19 @@ python audit/check_extension_lean.py
 │   ├── lean-toolchain                  # leanprover/lean4:v4.36.0
 │   ├── lakefile.toml                   # Zero external dependencies
 │   ├── safe_lean.py                    # Windows kernel JobObject hard memory cap wrapper
-│   ├── GracefulDiam6.lean              # Root import module (all 29 submodules)
-│   └── GracefulDiam6/                  # 29 Lean 4 submodules (33,707 lines, 617 theorems)
+│   ├── GracefulDiam6.lean              # Root import module (all 35 submodules)
+│   └── GracefulDiam6/                  # 35 Lean 4 submodules (59,715 lines, 777 theorems)
 ├── proofs/
 │   ├── main_proof.md                   # v1.0.1 human-readable proof (0 handwaves)
 │   ├── construct_labeling.py           # v1.0.1 zero-search deterministic constructor
-│   ├── extended_labeling.py            # v5.0.0 combined deterministic constructor
-│   ├── doubled_forest.py / kcut_closure.py / superdock62.py / skip_tape.py / lobster.py / three_arms.py / four_hubs.py / odd_arms.py / mixed_arms.py / alpha_rows.py / pendant_loops.py / pendant.py
-│   └── *.md                            # Mathematical proof writeups for Theorems A–S
-├── certificates/                       # 9 certified symbolic tables + offline discovery/
+│   ├── extended_labeling.py            # Combined deterministic constructor (Theorems A–U)
+│   ├── two_cursor.py / shift_reflect.py / doubled_forest.py / kcut_closure.py / superdock62.py / skip_tape.py / lobster.py / three_arms.py / four_hubs.py / odd_arms.py / mixed_arms.py / alpha_rows.py / pendant_loops.py / pendant.py
+│   └── *.md                            # Mathematical proof writeups for Theorems A–U
+├── certificates/                       # 10 certified symbolic tables + offline discovery/
 ├── docs/
 │   ├── literature.md                   # Complete K1–K10 diameter-6 frontier & references
 │   └── papers/                         # Chinese research monographs (GH, IL, MNO)
-├── audit/                              # Baseline + v5.0.0 Lean/Python verifiers & stress tests
+├── audit/                              # Baseline + Theorems A–U Lean/Python verifiers & stress tests
 ├── src/explorer/                       # Exploratory solvers & transfer-obstruction probes
 ├── .github/workflows/verify.yml        # Automated CI: Lean 4 build/axioms + Python audit
 ├── CITATION.cff                        # BibTeX / academic citation metadata
@@ -219,9 +226,9 @@ python audit/check_extension_lean.py
 
 ## 中文概要
 
-本仓库围绕开放数学猜想 **「优雅树猜想（Ringel–Kotzig 猜想）在直径为 6 的树上的情形」**，由 Jing Wang（`Jin-cpu`）与 Gemini 及 GPT-6.3 Astra Max 协作完成并经本地独立审计与 CI 验证。当前版本 **`v5.0.0`** 在保持 `v1.0.1` 基线完全不变的前提下，收入了定理 A–S 完整代码、证书及中文证明总论（见 `docs/papers/` 与 `proofs/`）：
+本仓库围绕开放数学猜想 **「优雅树猜想（Ringel–Kotzig 猜想）在直径为 6 的树上的情形」**，由 Jing Wang（`Jin-cpu`）与 Gemini 及 GPT-6.3 Astra Max 协作完成并经本地独立审计与 CI 验证。当前 `main` 分支在保持 `v1.0.1` 基线完全不变的前提下，收入了定理 A–U 完整代码、证书及中文证明总论（见 `docs/papers/` 与 `proofs/`）：
 
-- **明确边界**：一般直径 6 树的全局优雅性**仍未证完**，且成果未经外部同行评审；`v5.0.0` 在不引入单实例查表的前提下保持对抗测试集 **1,179 / 1,179**（0 残余），并在 $n = 6..24$ 全部 1,235,073 棵非同构直径 6 树中覆盖 **1,235,063 棵（99.9992%）**，将 `v4.0.0` 遗留的 537 棵小规模残余树压缩至仅剩 $n = 23$ 的 **5 棵**与 $n = 24$ 的 **5 棵**（最小未覆盖树为 $r=0$、分支 `[(1,),(1,),(1,1,1),(1,1,1),(0,0)]`）。
-- **Lean 4.36.0 机器形式化（30 个文件共 33,707 行，导出 617 条定理，零 `sorry`，零 Mathlib，仅依赖标准三公理 `[propext, Classical.choice, Quot.sound]`）**：除基线 7 组无穷族与 3 条障碍命题外，新增至 17 个扩展模块 357 条定理，涵盖**定理 Q**（`Superdock62` 等 6 个模块 253 条定理：端到端证明 $\mathcal{T}_6^{(4t,2)}$ 与 **Superdock 2014 猜想 6.2 完整正面情形**，将李子洋 2026 年 *Ars Combinatoria* 的 4 个二子偶枝推广到任意 4 个正偶数子分支 $2k_1,2k_2,2k_3,2k_4 \ge 2$）、**定理 R**（`KCutClosure` 27 条定理：统一内部 $(g,k)$-切口批量插叶、7 站点通用端点闭包与双锚点复合定理）、**定理 S**（`DoubledForest` 26 条定理：直径 $\le 4$ 树任意星心置 0 定理、Zhao 定理、多臂加倍森林叠加主定理、双端剥离移位冠图及三类无条件无穷稀疏直径 6 树族）以及 `IntervalCover`、`EndpointLift`、`ThreePairs`、`OpenCut`、`AlphaRows`、`PairedFamily`（定理 K₁）、`ParityWalk`、`BatchWalk`、`SkipTape`（定理 P₁）。
-- **纸面证明 + 无回溯 Python 构造与 9 套独立算术证书核验**：涵盖**全部直径 6 龙虾树**（定理 G，1,441,584 类主分类）、全部全偶完整树（定理 A）、全部星叶 ≥ 3 的全奇完整树（定理 H）、奇星心完整树（定理 I）、奇数支混星完整树（定理 J）、缩减至 ≤ 22 边核心（定理 L，覆盖 $n = 6..22$ 全部 413,676 棵树）、**全部三分支完整树**（定理 M，18,424 类）、奇支闭合往返挂叶（定理 N）、三混奇偶臂任意挂叶与浅星（定理 O，374,400 类）、跳零二阶纸带自动机与中心执带构造（定理 P，661 个可拼接块 + 2,842 个终止块）以及 Superdock 6.2 的 330 类四偶支一阶泵引理证书（定理 Q，已在 Lean 4 内核中完整验证）。
-- **验证数据**：$n = 6..17$ 穷举 **21,667 / 21,667（100%）**，$n = 6..22$ 穷举 **413,676 / 413,676（100%）**，$n = 6..24$ 累计 **1,235,063 / 1,235,073（99.9992%，仅剩 10 棵）**，对抗集（跨度至 $n = 1053$）达到 **1,179 / 1,179（100.00%，0 残余）**，9 套独立代数核验器与 7 套专项压测套件全部通过。
+- **明确边界**：一般直径 6 树的全局优雅性**仍未证完**，且成果未经外部同行评审；当前主线在不引入单实例查表的前提下保持对抗测试集 **1,179 / 1,179**（0 残余），并在 $n = 6..24$ 全部 **1,235,073 / 1,235,073（100.00%，0 棵未覆盖）** 非同构直径 6 树上实现无回溯全覆盖（清零了 `v5.0.0` 最后剩余的 10 棵 $n = 23, 24$ 树；更大规模 $n \ge 26$ 的多臂稠密混合树仍存在开放样例，7 组 `torture` 压测集覆盖 `415 / 429`）。
+- **Lean 4.36.0 机器形式化（36 个文件共 59,715 行，导出 777 条定理，零 `sorry`，零 Mathlib，仅依赖标准三公理 `[propext, Classical.choice, Quot.sound]`）**：除基线 7 组无穷族与 3 条障碍命题外，新增至 23 个扩展模块 517 条定理，涵盖**定理 Q**（`Superdock62` 等 6 个模块 253 条定理：端到端证明 $\mathcal{T}_6^{(4t,2)}$ 与 **Superdock 2014 猜想 6.2 完整正面情形**）、**定理 R**（`KCutClosure` 27 条定理：统一内部 $(g,k)$-切口批量插叶、7 站点通用端点闭包与双锚点复合定理）、**定理 S**（`DoubledForest` 26 条定理：直径 $\le 4$ 树任意星心置 0 定理、Zhao 定理、多臂加倍森林叠加主定理、双端剥离移位冠图及三类无条件无穷稀疏直径 6 树族）、**定理 T**（`ShiftReflectCore` 与 `ShiftReflect` 42 条定理：无查表模 2 移位反射演算、`uniform11`、`pure_s1` 与边界改写推论 E1–E5）、**定理 U**（`TwoCursorCerts`、`TwoCursorWalk`、`TwoCursorStage2`、`TwoCursor` 118 条定理：14 状态零空隙 $c=0$ 双游标自动机 2,378 条内核校验证书、Stage-2 零空隙骨架、相邻兄弟奇偶翻转引理及混合奇偶臂定理 T1–T5）以及 `IntervalCover`、`EndpointLift`、`ThreePairs`、`OpenCut`、`AlphaRows`、`PairedFamily`（定理 K₁）、`ParityWalk`、`BatchWalk`、`SkipTape`（定理 P₁）。
+- **纸面证明 + 无回溯 Python 构造与 10 套独立算术证书核验**：涵盖**全部直径 6 龙虾树**（定理 G，1,441,584 类主分类）、全部全偶完整树（定理 A）、全部星叶 ≥ 3 的全奇完整树（定理 H）、奇星心完整树（定理 I）、奇数支混星完整树（定理 J）、缩减至 ≤ 22 边核心（定理 L，覆盖 $n = 6..22$ 全部 413,676 棵树）、**全部三分支完整树**（定理 M，18,424 类）、奇支闭合往返挂叶（定理 N）、三混奇偶臂任意挂叶与浅星（定理 O，374,400 类）、跳零二阶纸带自动机与中心执带构造（定理 P，661 个可拼接块 + 2,842 个终止块）、Superdock 6.2 的 330 类四偶支一阶泵引理证书（定理 Q，已在 Lean 4 内核中完整验证）以及双游标自动机 2,378 条三阶转移与终止证书（定理 U，已在 Lean 4 内核中完整验证）。
+- **验证数据**：$n = 6..17$ 穷举 **21,667 / 21,667（100%）**，$n = 6..22$ 穷举 **413,676 / 413,676（100%）**，$n = 6..24$ 累计 **1,235,073 / 1,235,073（100.00%，0 棵未覆盖）**，对抗集（跨度至 $n = 1053$）达到 **1,179 / 1,179（100.00%，0 残余）**，10 套独立代数核验器与 9 套专项压测套件全部通过。
