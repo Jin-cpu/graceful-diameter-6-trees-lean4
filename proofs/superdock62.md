@@ -1,14 +1,14 @@
-# Theorem Q: Full Superdock Conjecture 6.2 and $\mathcal{T}_6^{(4t, 2)}$
+# Theorem Q: Complete-Tree Case of Superdock Conjecture 6.2 and $\mathcal{T}_6^{(4t, 2)}$
 
 ## 1. Statements
 
 ### Theorem Q₁ ($\mathcal{T}_6^{(4t, 2)}$ — Arbitrary $4t$ Two-Child Even Branches)
 Let $T$ be a complete height-3 tree rooted at center $c$ ($p_i = 0$ on every branch, $k = 0$ shallow stars, plus $r_0 \ge 0$ center leaves attached directly to $c$) with an odd number $D = 4t + (2u + 1)$ ($t \ge 1$, $u \ge 0$) of height-3 branches, where $4t$ branches have child count $m_i = 2$, the remaining $2u + 1$ branches have arbitrary positive odd child counts $m_i \ge 1$, and every $L_2$-star has an arbitrary positive leaf count $s(w) \ge 1$. Then $T$ has diameter $6$ and admits a $0$-centered graceful labeling ($f(c) = 0$).
 
-### Theorem Q₂ (Full Superdock Conjecture 6.2 — Arbitrary Four Even-Child Branches)
-Let $T$ be a complete height-3 tree rooted at center $c$ (plus $r_0 \ge 0$ center leaves) with an odd number $D = 4 + (2u + 1)$ ($u \ge 0$) of height-3 branches, where **exactly four** branches have **arbitrary positive even** child counts $2k_1, 2k_2, 2k_3, 2k_4 \ge 2$, the remaining $2u + 1$ branches have arbitrary positive odd child counts $m_i \ge 1$, and every $L_2$-star has an arbitrary positive leaf count $s(w) \ge 1$. Then $T$ has diameter $6$ and admits a $0$-centered graceful labeling ($f(c) = 0$).
+### Theorem Q₂ (Complete-Tree Case of Superdock Conjecture 6.2 — Arbitrary Four Even-Child Branches)
+Let $T$ be a complete height-3 tree rooted at center $c$ (`starsB = []`, $p_i = 0$ on every branch, plus $r_0 \ge 0$ center leaves) with an odd number $D = 4 + (2u + 1)$ ($u \ge 0$) of height-3 branches, where **exactly four** branches have **arbitrary positive even** child counts $2k_1, 2k_2, 2k_3, 2k_4 \ge 2$, the remaining $2u + 1$ branches have arbitrary positive odd child counts $m_i \ge 1$, and every $L_2$-star has an arbitrary positive leaf count $s(w) \ge 1$. Then $T$ has diameter $6$ and admits a $0$-centered graceful labeling ($f(c) = 0$).
 
-*(Theorem Q₂ settles Conjecture 6.2 of Matthew Superdock's 2013 thesis, `arXiv:1403.1564`, in full generality, lifting Ziyang Li's 2026 restriction $2k_1 = 2k_2 = 2k_3 = 2k_4 = 2$ from Ars Combinatoria 169, pp. 183–194.)*
+*(Scope note: Theorem Q₂ settles the complete-tree case — plus arbitrary center leaves $r_0 \ge 0$ — of Conjecture 6.2 of Matthew Superdock's 2013 thesis, `arXiv:1403.1564`, p. 80, lifting Ziyang Li's 2026 complete-tree restriction $2k_1 = 2k_2 = 2k_3 = 2k_4 = 2$ from Ars Combinatoria 169, pp. 183–194. Superdock's original Conjecture 6.2 on p. 80 does not restrict all leaves to distance 3 from $c$, so incomplete trees with shallow stars `starsB ≠ []`, $L_2$-leaves $p_i > 0$, or $0$-child $L_1$-leaves counting toward the four even-child distance-1 vertices remain outside Theorem Q₂.)*
 
 ---
 

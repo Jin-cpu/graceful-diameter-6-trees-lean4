@@ -179,7 +179,7 @@ private theorem list_eq_four_of_len_ext {α : Type} : (xs : List α) → xs.leng
   | [x0, x1, x2, x3], _ => ⟨x0, x1, x2, x3, rfl⟩
   | [], h | [_], h | [_, _], h | [_, _, _], h | _ :: _ :: _ :: _ :: _ :: _, h => by simp at h
 
-/-! ## 2. Theorem Q3: Full `E_A = 4t` Superdock 6.2 Generalization -/
+/-! ## 2. Theorem Q3: Complete-Tree `E_A = 4t` Generalization of Theorem Q -/
 
 private def isOddECode (c : Nat) : Nat := if c = 2 ∨ c = 5 then 1 else 0
 

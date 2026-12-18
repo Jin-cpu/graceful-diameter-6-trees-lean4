@@ -63,7 +63,7 @@ example : GracefulDiam6.SkipTape.halfSpanCharge 1 (GracefulDiam6.SkipTape.extPur
 #print axioms GracefulDiam6.SkipTape.five_even_opening_state
 #print axioms GracefulDiam6.SkipTape.even_M_K4_handover_state
 
--- Non-vacuity concrete Diam6Tree witnesses for Theorem T_6^{(4t, 2)} and Full Superdock Conjecture 6.2
+-- Non-vacuity concrete Diam6Tree witnesses for Theorem T_6^{(4t, 2)} and Complete-Tree Superdock Conjecture 6.2
 private def mkCompleteBranch (s : List Nat) (hne : s ≠ [] := by decide)
     (hpos : ∀ x ∈ s, x ≥ 1 := by decide) : BranchA :=
   ⟨0, s, hne, hpos⟩

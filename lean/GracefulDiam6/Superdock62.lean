@@ -2,14 +2,14 @@ import GracefulDiam6.Superdock62Certs
 
 namespace GracefulDiam6
 
-/-! # Full Formalization of Theorem T_6^{(4t, 2)} & Superdock Conjecture 6.2
+/-! # Formalization of Theorem T_6^{(4t, 2)} & Complete-Tree Superdock Conjecture 6.2
 
 This module completes the zero-`sorry`, zero-Mathlib Lean 4 proofs of:
 1. **`theorem_T6_4t_2_zeroCentered`**: Every complete diameter-6 tree with `4t` (`t ≥ 1`)
    two-child height-3 branches, `2u + 1` (`u ≥ 0`) odd-child height-3 branches, arbitrary
    `L_3` star sizes `s(w) ≥ 1`, and arbitrary center leaves `r_0 ≥ 0` has diameter 6 and
    admits a 0-centered graceful labeling.
-2. **`superdock_conjecture_6_2_zeroCentered`** (Superdock 2013 Thesis Conjecture 6.2;
+2. **`superdock_conjecture_6_2_zeroCentered`** (complete-tree case of Superdock 2013 Conjecture 6.2;
    `arXiv:1403.1564`): Every complete diameter-6 tree with **4 arbitrary positive even-child**
    height-3 branches (`2k_1, 2k_2, 2k_3, 2k_4 ≥ 2`), `2u + 1` (`u ≥ 0`) odd-child height-3
    branches, arbitrary `L_3` star sizes `s(w) ≥ 1`, and arbitrary center leaves `r_0 ≥ 0`
@@ -1563,7 +1563,7 @@ theorem theorem_T6_4t_2_zeroCentered (T : Diam6Tree) (t : Nat)
         exact ((hnc_pev.append hnc_pq2).append hnc_odd).append_att hatt_wL
       exact executeStage1Plan hB₀ plan hbe_all hB₀_odd hv_all hatt_all
 
-/-! ## 4. Proof of Full Superdock Conjecture 6.2 (`superdock_conjecture_6_2_zeroCentered`) -/
+/-! ## 4. Complete-Tree Case of Superdock Conjecture 6.2 (`superdock_conjecture_6_2_zeroCentered`) -/
 
 def classifyEven8 (s : List Nat) : EvenFam8 × Nat × Nat :=
   let a := countO s
@@ -2037,8 +2037,8 @@ private theorem list_eq_four_of_len {α : Type} : (xs : List α) → xs.length =
   | [], h | [_], h | [_, _], h | [_, _, _], h | _ :: _ :: _ :: _ :: _ :: _, h => by
       simp at h
 
-/-- **Full Superdock Conjecture 6.2 (`superdock_conjecture_6_2_zeroCentered`)**
-    (Superdock 2013 Senior Thesis Conjecture 6.2; `arXiv:1403.1564`):
+/-- **Complete-Tree Case of Superdock Conjecture 6.2 (`superdock_conjecture_6_2_zeroCentered`)**
+    (complete-tree + `r ≥ 0` case of Superdock 2013 Conjecture 6.2, `arXiv:1403.1564`, p. 80):
     Every complete diameter-6 tree (`starsB = []`, `∀ b ∈ branchesA, b.p = 0`, arbitrary
     `centerLeaves ≥ 0`) with odd height-3 center degree `D = 4 + (2u + 1)` (`u ≥ 0`),
     where **exactly 4** branches have **arbitrary positive even** child counts

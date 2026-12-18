@@ -60,7 +60,7 @@ def _parse(edge_list: list[Edge]):
 
 
 # =============================================================================
-# 1. Theorem Q3: Full E_A = 4t Generalization of Superdock Conjecture 6.2
+# 1. Theorem Q3: Complete-Tree E_A = 4t Generalization of Theorem Q
 # =============================================================================
 @lru_cache(maxsize=1)
 def _nice_c62_map():

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "7.0.0"
+version: "7.0.1"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
@@ -27,22 +27,24 @@ abstract: >-
   formalization, deterministic zero-search constructive algorithms, and independently
   verified computer-assisted classifications for graceful labelings of diameter-6 trees
   (Ringel-Kotzig Conjecture). Preserving the v1.0.1 baseline untouched, the repository
-  incorporates Theorems A-U and the v7.0.0 extensions across 29 extension Lean 4 modules
+  incorporates Theorems A-U and the v7.0.1 extensions across 29 extension Lean 4 modules
   (+611 theorems: IntervalCover, EndpointLift, ThreePairs, OpenCut, AlphaRows, PairedFamily,
   ParityWalk, BatchWalk, SkipTape, AttainableCalculus, Stage2Atoms, OddBranchCalculus,
   Stage1Bridge, Superdock62Certs, Superdock62, KCutClosure, DoubledForest,
   ShiftReflectCore, ShiftReflect, TwoCursorCerts, TwoCursorWalk, TwoCursorStage2, TwoCursor,
   Superdock62Ext, ShiftReflectExt, AlphaGlue, TwoCursorStretchCerts, TwoCursorStretch,
-  TwoCursorStretchWm) — including end-to-end Lean 4 proofs of Theorem T_6^(4t,2) and Full
-  Superdock Conjecture 6.2 (Theorem Q, lifting Ziyang Li's 2026 2-child restriction to
-  arbitrary four positive even-child branches 2k_1, 2k_2, 2k_3, 2k_4 >= 2), unified interior
+  TwoCursorStretchWm) — including end-to-end Lean 4 proofs of Theorem T_6^(4t,2) and the
+  complete-tree case of Superdock Conjecture 6.2 plus arbitrary center leaves r >= 0
+  (Theorem Q, lifting Ziyang Li's 2026 2-child complete-tree restriction to arbitrary four
+  positive even-child branches 2k_1, 2k_2, 2k_3, 2k_4 >= 2; general incomplete trees with
+  shallow stars or L_2-leaves remain open), unified interior
   (g,k)-cut and universal 7-site endpoint / two-anchor closures (Theorem R), universal
   diameter-<=4 zero-at-any-star, Zhao's theorem, multi-arm doubled-forest superposition,
   peel-corona, and three unconditional infinite sparse diameter-6 families (Theorem S),
   zero-table Mod-2 Shift-Reflect calculus and Corollaries E1-E5 plus E2d for F_mix_evenD
   (Theorem T), the 14-state Zero-Gap c=0 k-Cut Two-Cursor Automaton T1-T5 (Theorem U, 2,378
-  kernel-verified rules), Theorem Q3 (E_A = 4t, t >= 1, arbitrary positive even-child
-  branches, zero new certificates) and Theorems B1/B2, Shift-Reflect Theorem S3 (all-odd
+  kernel-verified rules), Theorem Q3 (complete trees + r >= 0 center leaves with E_A = 4t,
+  t >= 1, arbitrary positive even-child branches, zero new certificates) and Theorems B1/B2, Shift-Reflect Theorem S3 (all-odd
   E = 0, D = 4t + 2, r >= 2), S5.1 mod-2 parity wall, and Lemma S2.1 simultaneous
   adjacent-cut, AlphaGlue (Rosa alpha-inversion center-gluing with +q inflation and 4
   kernel-checked threshold alpha-caps closing all V_m and all even+odd U_{2,m} for m >= 4),

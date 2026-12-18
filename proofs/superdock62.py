@@ -1,7 +1,7 @@
-"""Theorem Q (Full Superdock Conjecture 6.2 and Arbitrary 4t Two-Child Even Branches).
+"""Theorem Q (Complete-Tree Case of Superdock Conjecture 6.2 and T_6^{(4t, 2)}).
 
 Deterministic zero-search constructors for 0-centered graceful labelings of:
-1. Full Superdock Conjecture 6.2 (Superdock 2013, Conjecture 6.2; arXiv:1403.1564):
+1. Complete-Tree Case of Superdock Conjecture 6.2 (Superdock 2013, p. 80; arXiv:1403.1564):
    Every complete diameter-6 tree (plus r >= 0 center leaves) with odd center degree
    D = 4 + (2u + 1) of height-3 branches, where 4 branches have arbitrary positive even
    child counts 2k_1, 2k_2, 2k_3, 2k_4 >= 2, 2u + 1 branches have arbitrary positive odd

@@ -148,7 +148,7 @@ def main() -> int:
                 c62_count += 1
 
     print(
-        f"5. Full Superdock Conjecture 6.2 stress (all 330 profiles x r=0..3 x simultaneous 4-parent pumping, max n={max_n}): "
+        f"5. Complete-tree Superdock Conjecture 6.2 stress (all 330 profiles x r=0..3 x simultaneous 4-parent pumping, max n={max_n}): "
         f"PASS {c62_count} / {c62_count} in {time.time() - t0:.2f}s!"
     )
     return 0

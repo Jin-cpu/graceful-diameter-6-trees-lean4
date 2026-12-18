@@ -13,7 +13,7 @@ This strictly unifies and generalizes `theorem_T6_4t_2_zeroCentered` ($4t$ even 
 2. **Pigeonhole peeling (`peelNice4_of_ge6`)**: Any list of $\ge 6$ even-length branches contains 4 branches forming one of the 191 profiles. Proved by pure arithmetic splitting on `O = {2, 5}` vs `E`: if $|O| \ge 4$ pick 4 from `O`; if $|O| \ge 2$ pick 2 from `O` and 2 from `E`; otherwise $|E| \ge 5$, so either an element outside `{1, 3, 6}` yields a valid 4-tuple, or $\ge 5$ elements lie in `{1, 3, 6}`, where every count split `(c_1, c_3, c_6)` with $c_1 + c_3 + c_6 \ge 5$ avoids all 3 forbidden triples.
 3. **Induction & tail (`peelNice4Blocks`, `buildC62TailPlan`)**: Writing $4t = 4(t - 1) + 4$, peel $t - 1$ `FIRST` `Stage1Item.block4` items whose parity words are each `NiceChain`. The remaining 4 even branches and $2u + 1$ odd branches yield a `Stage1Item` tail plan with `Attainable` parity word via `Superdock62Certs` (`FIRST`, `LAST`, or the 330th-profile `SPECIAL_330_EVEN_E` split). Appending preserves `Attainable` (`NiceChain.append_att`), and `executeStage1Plan` + `lemma2_free_leaf_peeling` conclude.
 
-*Scope boundary*: $E_A = 4t + 2$ and incomplete branches ($s = 0$ leaves at $L_2$) are outside Q3.
+*Scope boundary*: $E_A = 4t + 2$ and incomplete cases of Superdock Conjecture 6.2 (`starsB ≠ []`, $p_i > 0$ leaves at $L_2$, or $0$-child $L_1$-leaves counting toward the even-child quota; see `arXiv:1403.1564`, p. 80) are outside Q3.
 
 ## 2. Theorem B (`theorem_B1_d4_2223_zeroCentered`, `theorem_B2_d4_2223_zeroCentered`)
 
