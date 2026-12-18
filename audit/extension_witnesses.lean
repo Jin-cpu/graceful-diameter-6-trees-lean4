@@ -8,6 +8,12 @@ import GracefulDiam6.KCutClosure
 import GracefulDiam6.DoubledForest
 import GracefulDiam6.ShiftReflect
 import GracefulDiam6.TwoCursor
+import GracefulDiam6.ShiftReflectExt
+import GracefulDiam6.Superdock62Ext
+import GracefulDiam6.AlphaGlue
+import GracefulDiam6.TwoCursorStretchCerts
+import GracefulDiam6.TwoCursorStretch
+import GracefulDiam6.TwoCursorStretchWm
 
 open GracefulDiam6 GracefulDiam6.ThreePairs
 
@@ -751,3 +757,203 @@ example : HasDiameter6 witnessTwoCursorT5.toGraph ∧
 #print axioms GracefulDiam6.TwoCursor.twocursor_T4_shallow
 #print axioms GracefulDiam6.TwoCursor.twocursor_T4_syntactic
 #print axioms GracefulDiam6.TwoCursor.twocursor_T5_prefix
+
+section ShiftReflectExtWitnesses
+open GracefulDiam6
+
+-- 1. S3_odd_6_3..13 (D = 6 = 4*1 + 2, r = 2, n = 104, v6_route = None):
+example :
+    let a := (2 * 1 + 1) :: [2, 3].map (fun k => 2 * k + 1)
+    let bs := [5, 6].map (fun k => 2 * k + 1)
+    (ShiftReflect.srEvenDiam6 a (2 * 4 + 1) bs 0 2 (by decide)).toRootedH3Tree.numEdges = 104 := by
+  decide
+
+example :
+    let a := (2 * 1 + 1) :: [2, 3].map (fun k => 2 * k + 1)
+    let bs := [5, 6].map (fun k => 2 * k + 1)
+    let T := ShiftReflect.srEvenDiam6 a (2 * 4 + 1) bs 0 2 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.sr_S3_all_odd_D4t2_graceful 1 2 (by decide) 1 4 [2, 3] [5, 6] (by decide) (by decide)
+
+-- 2. S3 with p0 = 3 L_2-leaves on b_0 (D = 6, r = 4, n = 109):
+example :
+    let a := (2 * 1 + 1) :: [2, 3].map (fun k => 2 * k + 1)
+    let bs := [5, 6].map (fun k => 2 * k + 1)
+    let T := ShiftReflect.srDelta1Diam6 a (2 * 4 + 1) bs 3 4 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.sr_S3_all_odd_D4t2_p0_graceful 1 3 4 (by decide) 1 4 [2, 3] [5, 6] (by decide) (by decide)
+
+-- 3. S3 base D = 2 (t = 0, r = 2, n = 8):
+example :
+    let T := ShiftReflect.srEvenDiam6 [1] 1 [] 0 2 (by decide)
+    HasDiameter6 T.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful T.toRootedH3Tree.numEdges T.toRootedH3Tree.toGraph .center :=
+  ShiftReflect.sr_S3_all_odd_D4t2_graceful 0 2 (by decide) 0 0 [] [] (by decide) (by decide)
+
+-- 4. S5.1 mod-2 parity wall (a = [3, 5, 7], b = [9, 11, 13], D = 6):
+example : ¬ Nonempty (ShiftReflect.SRPart [3, 5, 7] [9, 11, 13] 0) :=
+  ShiftReflect.sr_S5_parity_wall [3, 5, 7] [9, 11, 13] (by decide) (by decide) (by decide) (by decide)
+
+end ShiftReflectExtWitnesses
+
+#print axioms GracefulDiam6.ShiftReflect.sr_all_odd_delta1_part
+#print axioms GracefulDiam6.ShiftReflect.sr_delta1_shift_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_p0_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_graceful
+#print axioms GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_wrap_starB
+#print axioms GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_wrap_cat
+#print axioms GracefulDiam6.ShiftReflect.sr_S5_parity_wall
+#print axioms GracefulDiam6.ShiftReflect.sr_S2_adjacent_cut_graceful
+
+section Superdock62ExtWitnesses
+open GracefulDiam6
+
+private def mkC_s62e (s : List Nat) (hne : s ≠ [] := by decide)
+    (hpos : ∀ x ∈ s, x ≥ 1 := by decide) : BranchA := ⟨0, s, hne, hpos⟩
+
+-- 1. Q3: E_A = 8 (t = 2, arbitrary even lengths 2, 4, 6; 330th-profile tail at r = 2)
+private def witnessQ3_EA8 : Diam6Tree where
+  branchesA := [
+    mkC_s62e [1, 3], mkC_s62e [1, 3], mkC_s62e [1, 3], mkC_s62e [1, 3],
+    mkC_s62e [1, 3, 5, 7, 1, 3], mkC_s62e [1, 1, 3, 5],
+    mkC_s62e [2, 4, 6, 8, 2, 4], mkC_s62e [2, 2, 4, 6],
+    mkC_s62e [2, 4, 1]
+  ]
+  starsB := []
+  starsB_pos := by decide
+  centerLeaves := 2
+  m_ge_two := by decide
+
+example : HasDiameter6 witnessQ3_EA8.toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful witnessQ3_EA8.toRootedH3Tree.numEdges
+      witnessQ3_EA8.toRootedH3Tree.toGraph .center :=
+  theorem_Q3_superdock_4t_zeroCentered witnessQ3_EA8 2 (by decide) rfl
+    (by decide) (by decide) (by decide)
+
+-- 2. B1 minimal instance (n = 27, r = 0, isomorphic to comp_008) and r = 3
+private def witnessB1_min : B1Params := ⟨0, 0, 0, 0, 0, 0, 0, 0⟩
+example : (witnessB1_min.tree 0).toRootedH3Tree.numEdges = 27 := by decide
+example : HasDiameter6 (witnessB1_min.tree 0).toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful 27 (witnessB1_min.tree 0).toRootedH3Tree.toGraph .center :=
+  theorem_B1_d4_2223_zeroCentered witnessB1_min 0
+example : HasDiameter6 (witnessB1_min.tree 3).toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful (witnessB1_min.tree 3).toRootedH3Tree.numEdges
+      (witnessB1_min.tree 3).toRootedH3Tree.toGraph .center :=
+  theorem_B1_d4_2223_zeroCentered witnessB1_min 3
+
+-- 3. B2 minimal instance (n = 26, r = 0, isomorphic to c12_042)
+private def witnessB2_min : B2Params := ⟨0, 0, 0, 0, 0, 0, 0, 0⟩
+example : (witnessB2_min.tree 0).toRootedH3Tree.numEdges = 26 := by decide
+example : HasDiameter6 (witnessB2_min.tree 0).toRootedH3Tree.toGraph ∧
+    HasZeroCenteredGraceful 26 (witnessB2_min.tree 0).toRootedH3Tree.toGraph .center :=
+  theorem_B2_d4_2223_zeroCentered witnessB2_min 0
+
+end Superdock62ExtWitnesses
+
+#print axioms GracefulDiam6.theorem_Q3_superdock_4t_zeroCentered
+#print axioms GracefulDiam6.theorem_B1_d4_2223_zeroCentered
+#print axioms GracefulDiam6.theorem_B1_d4_2223_equiv_zeroCentered
+#print axioms GracefulDiam6.theorem_B2_d4_2223_zeroCentered
+#print axioms GracefulDiam6.theorem_B2_d4_2223_equiv_zeroCentered
+
+section AlphaGlueWitnesses
+open GracefulDiam6 GracefulDiam6.AlphaGlue
+
+example : (vmDiam6 4 0).toRootedH3Tree.numEdges = 40 := by decide
+example : (vmDiam6 8 0).toRootedH3Tree.numEdges = 132 := by decide
+example : (u2mDiam6 4 0 0).toRootedH3Tree.numEdges = 46 := by decide
+example : (u2mDiam6 5 0 0).toRootedH3Tree.numEdges = 63 := by decide
+example : (u2mDiam6 10 0 0).toRootedH3Tree.numEdges = 208 := by decide
+example : (u2mDiam6 5 3 2).toRootedH3Tree.numEdges = 68 := by decide
+
+-- V_8 (n = 132, v6-uncovered)
+example : HasDiameter6 (vmDiam6 8 0).toRootedH3Tree.toGraph ∧
+    ∃ f, IsGraceful 132 (vmDiam6 8 0).toRootedH3Tree.toGraph f ∧ (f .center).val = 10 :=
+  alphaGlue_Vm_graceful 8 0 (by decide)
+
+-- Odd U_{2,5} at r = 0 (n = 63, q = 0, r = 0)
+example : HasDiameter6 (u2mDiam6 5 0 0).toRootedH3Tree.toGraph ∧
+    ∃ f, IsGraceful 63 (u2mDiam6 5 0 0).toRootedH3Tree.toGraph f ∧ (f .center).val = 14 :=
+  alphaGlue_U2m_graceful 5 0 0 (by decide)
+
+-- Inflated U_{2,10}(q = 3, r = 2) (n = 213)
+example : HasDiameter6 (u2mDiam6 10 3 2).toRootedH3Tree.toGraph ∧
+    ∃ f, IsGraceful 213 (u2mDiam6 10 3 2).toRootedH3Tree.toGraph f ∧ (f .center).val = 17 :=
+  alphaGlue_U2m_graceful 10 3 2 (by decide)
+
+end AlphaGlueWitnesses
+
+#print axioms GracefulDiam6.AlphaGlue.rosaInvert_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.rosaInvert_isZeroAlpha
+#print axioms GracefulDiam6.AlphaGlue.alphaGlue_center_graceful
+#print axioms GracefulDiam6.AlphaGlue.inflateHead_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.capSpec_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.u2Cap_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.u2_3Cap_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.vCap_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.vCapEq4_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.u2CapInfl_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.u2_3CapInfl_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.vCapEq4Infl_isThresholdAlpha
+#print axioms GracefulDiam6.AlphaGlue.alphaGlue_shiftReflect_cap_graceful
+#print axioms GracefulDiam6.AlphaGlue.staircaseCore_zeroCentered
+#print axioms GracefulDiam6.AlphaGlue.staircaseCore_arms_mem
+#print axioms GracefulDiam6.AlphaGlue.staircaseCore_arms_count
+#print axioms GracefulDiam6.AlphaGlue.alphaGlue_Vm_graceful
+#print axioms GracefulDiam6.AlphaGlue.alphaGlue_U2m_graceful
+#print axioms GracefulDiam6.AlphaGlue.alphaGlue_U2_3cap_graceful
+#print axioms GracefulDiam6.AlphaGlue.alphaGlue_VcapEq4_graceful
+
+section TwoCursorStretchWitnesses
+open GracefulDiam6
+open GracefulDiam6.TwoCursor
+
+example : stretchTransAll.length = 2235 := stretchTransAll_length
+example : stretchEndsAll.length = 203 := stretchEndsAll_length
+example : t6AliveIds.length = 34 := t6_alive_count
+example : checkStaticGPT 13 6 5 1 10 g9Par g9Rank = true := g9_valid
+example : checkStaticGPT 12 7 5 2 11 g10Par g10Rank = true := g10_valid
+example : simWalk (-1) 0 [3, 3] [3, 3] g8TermPath = some (1, 4, [0, 0], [0, 0]) := g8_term_base_valid
+
+example : SolvesState16 1 [1, 2, 1, 4] [2, 1, 2, 1] :=
+  t6_eq_sound (bL := 0) (bR := 1) rfl (by decide) (by decide)
+    (by simp [IsAlt]) (by simp [IsAlt]) (by decide)
+
+example : (wmTree 2 (by decide)).numEdges = 38 := by decide
+example : HasDiameter6 (wmTree 2 (by decide)).toGraph ∧
+    HasZeroCenteredGraceful 38 (wmTree 2 (by decide)).toGraph .center :=
+  twocursor_stretch_Wm_graceful 2 (by decide)
+example : (wmTree 3 (by decide)).numEdges = 85 := by decide
+example : HasDiameter6 (wmTree 3 (by decide)).toGraph ∧
+    HasZeroCenteredGraceful 85 (wmTree 3 (by decide)).toGraph .center :=
+  twocursor_stretch_Wm_graceful 3 (by decide)
+example : (wmTree 4 (by decide)).numEdges = 152 := by decide
+example : HasDiameter6 (wmTree 4 (by decide)).toGraph ∧
+    HasZeroCenteredGraceful 152 (wmTree 4 (by decide)).toGraph .center :=
+  twocursor_stretch_Wm_graceful 4 (by decide)
+example : (wmTree 5 (by decide)).numEdges = 239 := by decide
+example : HasDiameter6 (wmTree 5 (by decide)).toGraph ∧
+    HasZeroCenteredGraceful 239 (wmTree 5 (by decide)).toGraph .center :=
+  twocursor_stretch_Wm_graceful 5 (by decide)
+example : (wmTree 6 (by decide)).numEdges = 346 := by decide
+example : HasDiameter6 (wmTree 6 (by decide)).toGraph ∧
+    HasZeroCenteredGraceful 346 (wmTree 6 (by decide)).toGraph .center :=
+  twocursor_stretch_Wm_graceful 6 (by decide)
+
+end TwoCursorStretchWitnesses
+
+#print axioms GracefulDiam6.TwoCursor.stretchTransAll_valid
+#print axioms GracefulDiam6.TwoCursor.stretchEndsAll_valid
+#print axioms GracefulDiam6.TwoCursor.twocursor_stretch_trans_cert_sound
+#print axioms GracefulDiam6.TwoCursor.twocursor_stretch_end_cert_sound
+#print axioms GracefulDiam6.TwoCursor.twocursor_stretch_L2_bridge
+#print axioms GracefulDiam6.TwoCursor.g9_D4_2223_graceful
+#print axioms GracefulDiam6.TwoCursor.g10_D4_2222_graceful
+#print axioms GracefulDiam6.TwoCursor.g8_all_odd_r1_graceful
+#print axioms GracefulDiam6.TwoCursor.t6_eq_sound
+#print axioms GracefulDiam6.TwoCursor.t6_diff1_cleanR_sound
+#print axioms GracefulDiam6.TwoCursor.evenPair_R_parity
+#print axioms GracefulDiam6.TwoCursor.evenPair_L_parity
+#print axioms GracefulDiam6.TwoCursor.twocursor_stretch_Wm_graceful

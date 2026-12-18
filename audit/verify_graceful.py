@@ -56,7 +56,7 @@ class Diameter6Profile:
     is_all_even_l2_stars: bool
     is_all_odd_branches: bool
     is_all_even_branches: bool
-    contains_s222: bool  # True => guaranteed NO alpha-labeling (Rosa 1967)
+    contains_s222: bool  # S(2,2,2) itself has no alpha-labeling (Rosa 1967), but supergraphs can (e.g. comp_008)
 
 
 @dataclass(frozen=True)

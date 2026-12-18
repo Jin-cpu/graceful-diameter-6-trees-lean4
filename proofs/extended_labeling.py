@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from typing import Hashable, Iterable
 
 if __package__:
-    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure, doubled_forest, shift_reflect, two_cursor
+    from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure, doubled_forest, shift_reflect, two_cursor, superdock62_ext, shift_reflect_ext, two_cursor_stretch, alpha_glue
 else:
     import construct_labeling as base
-    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure, doubled_forest, shift_reflect, two_cursor
+    import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure, doubled_forest, shift_reflect, two_cursor, superdock62_ext, shift_reflect_ext, two_cursor_stretch, alpha_glue
 
 Branch = tuple[int, ...]   # child leaf counts, including internal zeros
 Graph = dict[int, set[int]]
@@ -1421,6 +1421,18 @@ def _select_with_skiptape(bs, r):
     kc_tc = kcut_closure.select_over_two_cursor(tuple(bs), r)
     if kc_tc is not None:
         return "kcut", kc_tc, 0, 0
+    s62e = superdock62_ext.select(tuple(bs), r)
+    if s62e is not None:
+        return "superdock62ext", s62e, 0, 0
+    sre = shift_reflect_ext.select(tuple(bs), r)
+    if sre is not None:
+        return "shiftreflectext", sre, 0, 0
+    tcs = two_cursor_stretch.select(tuple(bs), r)
+    if tcs is not None:
+        return "twocursorstretch", tcs, 0, 0
+    ag = alpha_glue.select(tuple(bs), r)
+    if ag is not None:
+        return "alphaglue", ag, 0, 0
     return None
 
 
@@ -1449,6 +1461,14 @@ def is_in_theorem_scope(edges: Iterable[Edge]) -> bool:
 
 def _construct_from_route(es: list[Edge], orig, bs, r, route) -> dict[Hashable,int]:
     kind, z, p, s = route
+    if kind=="alphaglue":
+        return base._map_labeled_adj_to_original(*orig,*alpha_glue.build(z))
+    if kind=="twocursorstretch":
+        return base._map_labeled_adj_to_original(*orig,*two_cursor_stretch.build(z))
+    if kind=="shiftreflectext":
+        return base._map_labeled_adj_to_original(*orig,*shift_reflect_ext.build(z))
+    if kind=="superdock62ext":
+        return base._map_labeled_adj_to_original(*orig,*superdock62_ext.build(z))
     if kind=="twocursor":
         return base._map_labeled_adj_to_original(*orig,*two_cursor.build(z))
     if kind=="shiftreflect":

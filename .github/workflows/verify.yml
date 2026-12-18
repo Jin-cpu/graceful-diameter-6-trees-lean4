@@ -25,7 +25,7 @@ jobs:
       - name: Run baseline per-theorem direct builder fuzzer & branch coverage check
         run: python audit/deep_fuzz_and_coverage.py
 
-      - name: Independently replay all 10 symbolic & algebraic certificate suites
+      - name: Independently replay all 11 symbolic & algebraic certificate suites
         run: |
           python audit/check_pendant.py
           python audit/check_lobster.py
@@ -37,6 +37,7 @@ jobs:
           python audit/check_skip_tiles.py
           python audit/check_superdock62.py
           python audit/check_two_cursor.py
+          python audit/check_two_cursor_stretch.py
 
       - name: Run extended family stress suites
         run: |
@@ -49,6 +50,10 @@ jobs:
           python audit/stress_doubled_forest.py
           python audit/stress_shift_reflect.py
           python audit/stress_two_cursor.py
+          python audit/stress_superdock62_ext.py
+          python audit/stress_shift_reflect_ext.py
+          python audit/stress_alpha_glue.py
+          python audit/stress_two_cursor_stretch.py
 
       - name: Run extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
@@ -100,7 +105,7 @@ jobs:
       - name: Build Lean 4 modules sequentially (low-memory safe order)
         working-directory: lean
         run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure DoubledForest ShiftReflectCore ShiftReflect TwoCursorCerts TwoCursorWalk TwoCursorStage2 TwoCursor; do
+          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure DoubledForest ShiftReflectCore ShiftReflect TwoCursorCerts TwoCursorWalk TwoCursorStage2 TwoCursor ShiftReflectExt Superdock62Ext AlphaGlue TwoCursorStretchCerts TwoCursorStretch TwoCursorStretchWm; do
             echo "=== Building GracefulDiam6.$mod ==="
             lake build "GracefulDiam6.$mod"
           done
@@ -197,6 +202,36 @@ jobs:
               "GracefulDiam6.TwoCursor.twocursor_T4_shallow",
               "GracefulDiam6.TwoCursor.twocursor_T4_syntactic",
               "GracefulDiam6.TwoCursor.twocursor_T5_prefix",
+              "GracefulDiam6.ShiftReflect.sr_delta1_shift_graceful",
+              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_p0_graceful",
+              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_graceful",
+              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_wrap_starB",
+              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_wrap_cat",
+              "GracefulDiam6.ShiftReflect.sr_S5_parity_wall",
+              "GracefulDiam6.ShiftReflect.sr_S2_adjacent_cut_graceful",
+              "GracefulDiam6.theorem_Q3_superdock_4t_zeroCentered",
+              "GracefulDiam6.theorem_B1_d4_2223_zeroCentered",
+              "GracefulDiam6.theorem_B1_d4_2223_equiv_zeroCentered",
+              "GracefulDiam6.theorem_B2_d4_2223_zeroCentered",
+              "GracefulDiam6.theorem_B2_d4_2223_equiv_zeroCentered",
+              "GracefulDiam6.AlphaGlue.rosaInvert_isThresholdAlpha",
+              "GracefulDiam6.AlphaGlue.alphaGlue_center_graceful",
+              "GracefulDiam6.AlphaGlue.inflateHead_isThresholdAlpha",
+              "GracefulDiam6.AlphaGlue.alphaGlue_shiftReflect_cap_graceful",
+              "GracefulDiam6.AlphaGlue.staircaseCore_zeroCentered",
+              "GracefulDiam6.AlphaGlue.alphaGlue_Vm_graceful",
+              "GracefulDiam6.AlphaGlue.alphaGlue_U2m_graceful",
+              "GracefulDiam6.AlphaGlue.alphaGlue_U2_3cap_graceful",
+              "GracefulDiam6.AlphaGlue.alphaGlue_VcapEq4_graceful",
+              "GracefulDiam6.TwoCursor.stretchTransAll_valid",
+              "GracefulDiam6.TwoCursor.stretchEndsAll_valid",
+              "GracefulDiam6.TwoCursor.twocursor_stretch_L2_bridge",
+              "GracefulDiam6.TwoCursor.g9_D4_2223_graceful",
+              "GracefulDiam6.TwoCursor.g10_D4_2222_graceful",
+              "GracefulDiam6.TwoCursor.g8_all_odd_r1_graceful",
+              "GracefulDiam6.TwoCursor.t6_eq_sound",
+              "GracefulDiam6.TwoCursor.t6_diff1_cleanR_sound",
+              "GracefulDiam6.TwoCursor.twocursor_stretch_Wm_graceful",
           ]
           src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
           res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)

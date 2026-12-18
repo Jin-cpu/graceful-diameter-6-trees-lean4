@@ -33,3 +33,9 @@ import GracefulDiam6.TwoCursorCerts
 import GracefulDiam6.TwoCursorWalk
 import GracefulDiam6.TwoCursorStage2
 import GracefulDiam6.TwoCursor
+import GracefulDiam6.ShiftReflectExt
+import GracefulDiam6.Superdock62Ext
+import GracefulDiam6.AlphaGlue
+import GracefulDiam6.TwoCursorStretchCerts
+import GracefulDiam6.TwoCursorStretch
+import GracefulDiam6.TwoCursorStretchWm
