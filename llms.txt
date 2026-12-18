@@ -4,7 +4,7 @@
 > Zenodo Concept DOI (all versions): https://doi.org/10.5281/zenodo.24780101 (10.5281/zenodo.24780101)
 > Zenodo Baseline Record (v1.0.1): https://zenodo.org/records/24780102 (10.5281/zenodo.24780102)
 > Author: Jing Wang / Jin-cpu (48656357az@gmail.com) — collaborative AI research with Gemini and GPT-6.3 Astra Max
-> Release: v6.0.0 + post-release Option A extensions on main (2026-12-18), License: MIT
+> Release: v7.0.0 (2026-12-18), License: MIT
 > Domain: Graph Theory, Combinatorics, Graceful Tree Conjecture (Ringel–Kotzig Conjecture), Trees of Diameter 6 (Radius 3), Superdock Conjecture 6.2, Bermond Lobster Conjecture, Formal Theorem Proving (Lean 4)
 
 ## Exact Status & Scope (Anti-Hype Ground Truth)
