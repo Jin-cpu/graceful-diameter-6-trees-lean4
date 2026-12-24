@@ -3,7 +3,7 @@
 Independently verifies every Stage-1 multi-parent gadget, every strict Stage-2
 atom walk (u_1 = 1, u_T = k for all nice atoms), Q_3 sibling-matching completeness
 for QE/Q2/QR, order-independent simultaneous (oo, eeee) slot-insertion positions
-for all 329 pure 4-parent Conjecture 6.2 profiles, and complete 330 x 4 coverage.
+for all 329 pure 4-parent complete-tree Conjecture 6.2 profiles, and complete 330 x 4 coverage.
 """
 from __future__ import annotations
 
@@ -209,7 +209,7 @@ def main() -> int:
             if not (hit_ms >= target_ms):
                 raise ValueError(f"Incomplete QR[{(q, r)}] matching")
 
-    # Verify all 330 x 4 Conjecture 6.2 certificates from first principles!
+    # Verify all 330 x 4 complete-tree Conjecture 6.2 certificates from first principles!
     all_330 = list(itertools.combinations_with_replacement(list(PARENT_SPECS), 4))
     if len(all_330) != 330:
         raise ValueError(len(all_330))

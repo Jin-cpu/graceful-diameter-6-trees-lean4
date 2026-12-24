@@ -1,4 +1,4 @@
-"""Build the twenty-nine extension modules, or audit all original theorem names in a staged build."""
+"""Build the extension modules, or audit all theorem names in a staged build."""
 import argparse
 import os
 from pathlib import Path
@@ -18,8 +18,44 @@ MODULES = [
     'Stage1Bridge', 'Superdock62Certs', 'Superdock62', 'KCutClosure',
     'DoubledForest', 'ShiftReflectCore', 'ShiftReflect',
     'TwoCursorCerts', 'TwoCursorWalk', 'TwoCursorStage2', 'TwoCursor',
-    'ShiftReflectExt', 'Superdock62Ext', 'AlphaGlue',
+    'ShiftReflectExt', 'ShiftReflectGap', 'ShiftReflectPin', 'Superdock62Ext', 'AlphaGlue',
     'TwoCursorStretchCerts', 'TwoCursorStretch', 'TwoCursorStretchWm',
+    'Superdock62Grid', 'Superdock62OddGap', 'Superdock62TwoDeep', 'Superdock62Check',
+    'Superdock62Ranks', 'Superdock62Layers', 'Superdock62Travel', 'Superdock62Blocks',
+    'Superdock62Rows', 'Superdock62OddOdd', 'Superdock62Uniform',
+    'Superdock62Insert',
+    'Superdock62Mixed',
+    'Superdock62Pairs',
+    'Superdock62MixedRows',
+    'Superdock62Phase',
+    'Superdock62Cross',
+    'Superdock62PhaseRows',
+    'Superdock62Fold',
+    'Superdock62CrossCounts',
+    'Superdock62TwoLane', 'Superdock62Shifted', 'Superdock62Partition',
+    'OddDegreeWalk', 'OddDegreeSymbols', 'OddDegreeRows', 'OddDegreeRecipe',
+    'OddDegreeTable', 'OddDegreePair', 'OddDegreeTree', 'OddDegreeQuadWalk',
+    'OddDegreeColors', 'OddDegreeSwitch', 'OddDegreeSwitchTable', 'OddDegreeSix',
+    'OddDegreePeel', 'OddDegreeCover', 'OddDegreeBand', 'OddDegreeSegments',
+    'OddDegreePayment', 'OddDegreeTiles', 'OddDegreeTrace', 'OddDegreeExpand',
+    'OddDegreeOutline', 'OddDegreeSplit',
+    *(f'OddDegreeCases{k:02}' for k in range(8)),
+    'OddDegreeNodes', 'OddDegreeComplete', 'OddDegreeEnds', 'OddDegreeReserve', 'OddDegreeFull',
+    'OddDegreeEven', 'OddDegreeAnchor', 'Superdock62Reduce',
+    'SDOneSegments', *(f'SDOneCases{k:02}' for k in range(10)), 'SDOneNodes',
+    'SDOneEntry', 'SDOneComplete0', 'SDOneComplete1', 'Superdock62One',
+    'SD62Layout', 'SD62Forest', 'SD62Strip', 'SD62Runs', 'SD62Twin', 'SD62Pin',
+    'SD62Routes', 'SDTwoCases', 'SDTwoComplete', 'Superdock62Two',
+    'SD62CrossRuns', 'SD62Ranges', 'SD62Arch', 'SD62Merge', 'SDFourRoutes',
+    'SDFourSegments', 'SDFourCases', 'SDFourComplete', 'Superdock62Four',
+    'SD62DuoRuns', 'SD62DuoEO', 'SD62DuoPin', 'SD62DuoOE', 'SDDuoRoutes',
+    'SDDuoCases', 'SDDuoComplete', 'Superdock62Duo',
+    'SD62Prefix', 'SD62Fan', 'SD62FanCross', 'SD62RelayEO', 'SD62RelayCross',
+    'SD62RelayPin', 'SD62RelayTriple', 'SD62Keep', 'SD62Recall', 'SDRecallSplit',
+    'SDRecallGuard', 'SDRecallSpecial', 'SDRecallSegments',
+    *(f'SDRecallCases{k}' for k in range(3)), 'SDRecallNodes', 'SDRecallComplete',
+    'Superdock62Three', 'SD62Slide', 'SD62Transfer', 'SD62Install', 'SD62Gap',
+    'Superdock62Unified',
 ]
 
 
@@ -79,9 +115,10 @@ def main():
         if hits:
             raise ValueError((path, hits))
         names.extend(extract_exported_theorems(path))
-    witness_hits = scan_banned_tokens(ROOT/'audit'/'extension_witnesses.lean')
-    if witness_hits:
-        raise ValueError(('audit/extension_witnesses.lean', witness_hits))
+    for witness in ('extension_witnesses.lean', 'superdock62_mixed_witnesses.lean'):
+        witness_hits = scan_banned_tokens(ROOT/'audit'/witness)
+        if witness_hits:
+            raise ValueError(('audit/'+witness, witness_hits))
     if opt.staged:
         print('Original-layout sources scanned', len(files), 'banned tokens 0')
     else:
@@ -93,13 +130,20 @@ def main():
             cwd=lean, max_mb=opt.max_mb,
         )
         res.check_returncode()
+        res = _run_lean(
+            ['lake', 'env', 'lean', '-M', '2048', '-j', '1', '../audit/superdock62_mixed_witnesses.lean'],
+            cwd=lean, max_mb=opt.max_mb,
+        )
+        res.check_returncode()
     source += ''.join('#print axioms '+name+'\n' for name in names)
     result = _run_lean(
         ['lake', 'env', 'lean', '-M', '2048', '-j', '1', '--stdin'],
         cwd=lean, max_mb=opt.max_mb, input_text=source, capture=True,
     )
     seen, used = set(), set()
-    for line in result.stdout.splitlines():
+    # Lean wraps axiom lists for long generated names. Join only list entries.
+    output = re.sub(r',\r?\n[ \t]+(?=[\w.]+[,\]])', ', ', result.stdout)
+    for line in output.splitlines():
         if not opt.staged:
             print(line)
         m = re.fullmatch(r"'([^']+)' depends on axioms: \[(.*)\]", line)

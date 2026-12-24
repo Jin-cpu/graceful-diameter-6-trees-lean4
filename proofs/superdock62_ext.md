@@ -1,4 +1,4 @@
-# Closed-Form Extensions of Superdock 6.2 (`Q3`) and `D = 4, m = (2, 2, 2, 3)` Bridges (`B1`, `B2`)
+# Closed-Form Extensions of Complete-Tree Superdock 6.2 (`Q3`) and `D = 4, m = (2, 2, 2, 3)` Bridges (`B1`, `B2`)
 
 Machine-checked in `lean/GracefulDiam6/Superdock62Ext.lean` (Lean 4.36.0, zero-Mathlib, zero escape hatches; standard axioms `[propext, Classical.choice, Quot.sound]` only) and implemented in `proofs/superdock62_ext.py`. Both theorems are unconditional, pure closed-form, zero-DP, zero-search 0-centered graceful labeling constructions using **zero new certificates**.
 

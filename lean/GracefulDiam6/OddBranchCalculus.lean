@@ -241,16 +241,45 @@ def IsPure (s : List Nat) : Prop :=
 
 /-! ## 3. `NiceEvenBlock` and Bucket Pair Cancellations -/
 
+inductive OddPrefix : List StarParity → Prop where
+  | nil : OddPrefix []
+  | single : OddPrefix [.o]
+  | hook : OddPrefix [.e,.o,.o,.o,.e]
+  | six : OddPrefix [.e,.o,.e,.e,.o,.e]
+  | ten : OddPrefix [.e,.e,.o,.e,.o,.e,.e,.o,.o,.e]
+  | pairs (size : Nat) : OddPrefix ([.e,.e] ++ List.replicate (2*size) .o ++ [.e,.e])
+  | append {left right} : OddPrefix left → OddPrefix right → OddPrefix (left ++ right)
+
+theorem OddPrefix.nice {word} (blocks : OddPrefix word) : NiceChain word := by
+  induction blocks with
+  | nil => exact NiceChain.nil
+  | single => exact nice_o
+  | hook => exact nice_eoooe
+  | six => exact nice_eoeeoe
+  | ten => exact nice_eeoeoeeooe
+  | pairs size => exact nice_ee_o2k_ee size
+  | append _ _ left right => exact left.append right
+
+theorem OddPrefix.fours (size : Nat) : OddPrefix (repWord size [.e,.e,.e,.e]) := by
+  induction size with
+  | zero => exact .nil
+  | succ _ ih => exact (OddPrefix.pairs 0).append ih
+
+theorem OddPrefix.odds (size : Nat) : OddPrefix (List.replicate size .o) := by
+  induction size with
+  | zero => exact .nil
+  | succ _ ih => rw [List.replicate_succ]; exact OddPrefix.single.append ih
+
 def NiceEvenBlock (B : List (List Nat)) : Prop :=
   ∃ (B' : List (List Nat)) (P : List StarParity),
     BranchEquiv B B' ∧
     (∀ s ∈ B', s.length % 2 = 1) ∧
     parFlat B' = P ∧
-    NiceChain P ∧
+    OddPrefix P ∧
     (countPar .e P) % 2 = 0
 
 theorem NiceEvenBlock.nil : NiceEvenBlock [] :=
-  ⟨[], [], .refl [], fun _ h => by simp at h, rfl, NiceChain.nil, rfl⟩
+  ⟨[], [], .refl [], fun _ h => by simp at h, rfl, OddPrefix.nil, rfl⟩
 
 theorem NiceEvenBlock.append {B₁ B₂ : List (List Nat)}
     (h₁ : NiceEvenBlock B₁) (h₂ : NiceEvenBlock B₂) :
@@ -276,7 +305,7 @@ theorem niceEvenBlock_ord0_single (s : List Nat) (h : IsOrd0 s) :
       (by simp [pw, countPar_append, countPar_replicate, countPar_repWord, countPar])
       (by simp [pw, countPar_append, countPar_replicate, countPar_repWord, countPar]; dsimp [q]; omega)
     refine ⟨[s'], pw, heq, ?_, hpf,
-      (nice_o.replicate_singleton (countO s)).append (nice_e4.rep q), ?_⟩
+      (OddPrefix.odds (countO s)).append (OddPrefix.fours q), ?_⟩
     · intro t ht; simp at ht; subst ht; rw [hlen']; exact hslen
     · simp [pw, countPar_append, countPar_replicate, countPar_repWord, countPar]; omega
   · have ha3 : 3 ≤ countO s := by rcases hcase with h | h; exact absurd h hb4; exact h
@@ -287,7 +316,7 @@ theorem niceEvenBlock_ord0_single (s : List Nat) (h : IsOrd0 s) :
       (by simp [pw, countPar_append, countPar_replicate, countPar_repWord, countPar]; omega)
       (by simp [pw, countPar_append, countPar_replicate, countPar_repWord, countPar]; dsimp [q]; omega)
     refine ⟨[s'], pw, heq, ?_, hpf,
-      ((nice_o.replicate_singleton _).append nice_eoooe).append (nice_e4.rep q), ?_⟩
+      ((OddPrefix.odds _).append OddPrefix.hook).append (OddPrefix.fours q), ?_⟩
     · intro t ht; simp at ht; subst ht; rw [hlen']; exact hslen
     · simp [pw, countPar_append, countPar_replicate, countPar_repWord, countPar]; omega
 
@@ -308,7 +337,7 @@ theorem niceEvenBlock_ord12_pair (s₁ s₂ : List Nat) (h₁ : IsOrd12 s₁) (h
   let P := repWord q₁ [.e, .e, .e, .e] ++ [.e, .o, .e, .e, .o, .e] ++ repWord q₂ [.e, .e, .e, .e]
   have hP : pw₁ ++ pw₂ = P := by dsimp [pw₁, pw₂, P]; simp [List.append_assoc]
   refine ⟨[s₁', s₂'], P, heq₁.append heq₂, ?_, ?_,
-    ((nice_e4.rep q₁).append nice_eoeeoe).append (nice_e4.rep q₂), ?_⟩
+    ((OddPrefix.fours q₁).append OddPrefix.six).append (OddPrefix.fours q₂), ?_⟩
   · intro t ht; simp at ht; rcases ht with rfl | rfl <;> first | (rw [hlen₁']; exact hl₁) | (rw [hlen₂']; exact hl₂)
   · change parFlat ([s₁'] ++ [s₂']) = P; rw [parFlat_append, hpf₁, hpf₂, hP]
   · simp [P, countPar_append, countPar_repWord, countPar]; omega
@@ -337,8 +366,8 @@ theorem niceEvenBlock_ord21_pair (s₁ s₂ : List Nat) (h₁ : IsOrd21 s₁) (h
       rw [hadd, replicate_split]; rfl
     rw [hr]; simp [List.append_assoc]
   refine ⟨[s₁', s₂'], P, heq₁.append heq₂, ?_, ?_,
-    ((((nice_e4.rep q₁).append (nice_o.replicate_singleton _)).append nice_eoooe).append
-      (nice_o.replicate_singleton _)).append (nice_e4.rep q₂), ?_⟩
+    ((((OddPrefix.fours q₁).append (OddPrefix.odds _)).append OddPrefix.hook).append
+      (OddPrefix.odds _)).append (OddPrefix.fours q₂), ?_⟩
   · intro t ht; simp at ht; rcases ht with rfl | rfl <;> first | (rw [hlen₁']; exact hl₁) | (rw [hlen₂']; exact hl₂)
   · change parFlat ([s₁'] ++ [s₂']) = P; rw [parFlat_append, hpf₁, hpf₂, hP]
   · simp [P, countPar_append, countPar_replicate, countPar_repWord, countPar]; omega
@@ -362,8 +391,8 @@ theorem niceEvenBlock_ord23_pair (s₁ s₂ : List Nat) (h₁ : IsOrd23 s₁) (h
       repWord q₂ [.e, .e, .e, .e]
   have hP : pw₁ ++ pw₂ = P := by dsimp [pw₁, pw₂, P]; simp [List.append_assoc]
   refine ⟨[s₁', s₂'], P, heq₁.append heq₂, ?_, ?_,
-    ((((nice_e4.rep q₁).append (nice_o.replicate_singleton _)).append nice_eeoeoeeooe).append
-      (nice_o.replicate_singleton _)).append (nice_e4.rep q₂), ?_⟩
+    ((((OddPrefix.fours q₁).append (OddPrefix.odds _)).append OddPrefix.ten).append
+      (OddPrefix.odds _)).append (OddPrefix.fours q₂), ?_⟩
   · intro t ht; simp at ht; rcases ht with rfl | rfl <;> first | (rw [hlen₁']; exact hl₁) | (rw [hlen₂']; exact hl₂)
   · change parFlat ([s₁'] ++ [s₂']) = P; rw [parFlat_append, hpf₁, hpf₂, hP]
   · simp [P, countPar_append, countPar_replicate, countPar_repWord, countPar]; omega
@@ -386,8 +415,8 @@ theorem niceEvenBlock_cross21_23 (s₁ s₂ : List Nat) (h₁ : IsOrd21 s₁) (h
       ([.e, .e] ++ List.replicate (2 * (countO s₂ / 2)) .o ++ [.e, .e]) ++ repWord q₂ [.e, .e, .e, .e]
   have hP : pw₁ ++ pw₂ = P := by dsimp [pw₁, pw₂, P]; simp [List.append_assoc]
   refine ⟨[s₁', s₂'], P, heq₁.append heq₂, ?_, ?_,
-    (((nice_e4.rep q₁).append (nice_o.replicate_singleton _)).append
-      (nice_ee_o2k_ee (countO s₂ / 2))).append (nice_e4.rep q₂), ?_⟩
+    (((OddPrefix.fours q₁).append (OddPrefix.odds _)).append
+      (OddPrefix.pairs (countO s₂ / 2))).append (OddPrefix.fours q₂), ?_⟩
   · intro t ht; simp at ht; rcases ht with rfl | rfl <;> first | (rw [hlen₁']; exact hl₁) | (rw [hlen₂']; exact hl₂)
   · change parFlat ([s₁'] ++ [s₂']) = P; rw [parFlat_append, hpf₁, hpf₂, hP]
   · simp [P, countPar_append, countPar_replicate, countPar_repWord, countPar]; omega
@@ -641,7 +670,7 @@ private theorem reduceOddCore (B : List (List Nat)) (hodd : ∀ s ∈ B, s.lengt
     (((hnb0.append hnb12).append hnb21).append hnb23).append hnb2g,
     hrem0, hrem12, hrem2g, hlpure⟩
 
-/-! ## 5. Constructive Lemma 2.1 (`oddBranches_lemma21`) -/
+/-! ## 5. Constructive Lemma 2.1 (`oddBranches_lemma21_blocks`) -/
 
 /-- Helper packing `P_nice ++ List.replicate m .e` into `(P_nice ++ repWord (m/4) e4, m % 4)`. -/
 private theorem packETail (B : List (List Nat)) (B' : List (List Nat))
@@ -649,29 +678,29 @@ private theorem packETail (B : List (List Nat)) (B' : List (List Nat))
     (heq : BranchEquiv B B')
     (hodd : ∀ s ∈ B', s.length % 2 = 1)
     (hpf : parFlat B' = P₀ ++ List.replicate m .e)
-    (hnc : NiceChain P₀)
+    (hnc : OddPrefix P₀)
     (hev : countPar .e P₀ % 2 = 0) :
     ∃ (B_out : List (List Nat)) (P : List StarParity) (r : Nat),
       BranchEquiv B B_out ∧
       (∀ s ∈ B_out, s.length % 2 = 1) ∧
       parFlat B_out = P ++ List.replicate r .e ∧
-      NiceChain P ∧ r < 4 ∧ countPar .e P % 2 = 0 := by
+      OddPrefix P ∧ r < 4 ∧ countPar .e P % 2 = 0 := by
   let P := P₀ ++ repWord (m / 4) [.e, .e, .e, .e]
-  refine ⟨B', P, m % 4, heq, hodd, ?_, hnc.append (nice_e4.rep (m / 4)),
+  refine ⟨B', P, m % 4, heq, hodd, ?_, hnc.append (OddPrefix.fours (m / 4)),
     Nat.mod_lt m (by decide), ?_⟩
   · rw [hpf, e_tail_decomp m]; dsimp [P]; simp [List.append_assoc]
   · dsimp [P]; rw [countPar_append, countPar_repWord]; dsimp [countPar]; omega
 
-/-- **Constructive Zero-Search Lemma 2.1 (`oddBranches_lemma21`)**:
+/-- **Constructive Zero-Search Lemma 2.1 (`oddBranches_lemma21_blocks`)**:
     Every list `B` of odd-length branches permutes (across branches and within stars) to `B'`
-    whose Stage-2 parity sequence is `P ++ List.replicate r .e` with `NiceChain P`, `r < 4`,
+    whose Stage-2 parity sequence is `P ++ List.replicate r .e` with `OddPrefix P`, `r < 4`,
     and `countPar .e P % 2 = 0`. -/
-theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length % 2 = 1) :
+theorem oddBranches_lemma21_blocks (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length % 2 = 1) :
     ∃ (B' : List (List Nat)) (P : List StarParity) (r : Nat),
       BranchEquiv B B' ∧
       (∀ s ∈ B', s.length % 2 = 1) ∧
       parFlat B' = P ++ List.replicate r .e ∧
-      NiceChain P ∧ r < 4 ∧ (countPar .e P) % 2 = 0 := by
+      OddPrefix P ∧ r < 4 ∧ (countPar .e P) % 2 = 0 := by
   obtain ⟨Bp, opt0, opt12, opt2g, lpure, hbe, _, hnb_p, hrem0, hrem12, hrem2g, hlpure⟩ :=
     reduceOddCore B hodd
   have hnb_0 : NiceEvenBlock opt0.toList := by
@@ -725,7 +754,7 @@ theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length 
               have hr2 : [StarParity.e, .e] ++ List.replicate Ep .e = List.replicate (2 + Ep) .e := by
                 rw [replicate_split]; rfl
               simp [List.append_assoc, ← hr2])
-            ((hnc_pre.append (nice_e4.rep q₁)).append nice_o)
+            ((hnc_pre.append (OddPrefix.fours q₁)).append OddPrefix.single)
             (by simp [countPar_append, countPar_repWord, countPar]; omega)
   | some s₂ =>
       have ⟨hl₂, hao₂, ha₂, hb₂⟩ := hrem2g s₂ (by simp)
@@ -752,7 +781,7 @@ theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length 
             (by
               rw [parFlat_append, parFlat_append, hpf_pre, hpf₂, hpf_pure, replicate_split]
               dsimp [pw₂]; simp [List.append_assoc])
-            (hnc_pre.append (nice_o.replicate_singleton _))
+            (hnc_pre.append (OddPrefix.odds _))
             (by simp [countPar_append, countPar_replicate]; exact hev_pre)
       | some s₁ =>
           have ⟨hl₁, ha₁, hb₁⟩ := hrem12 s₁ (by simp)
@@ -787,7 +816,7 @@ theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length 
                 rw [parFlat_append, parFlat_append, hsplit12, parFlat_append,
                     hpf_pre, hpf₁, hpf₂, hpf_pure, replicate_split]
                 dsimp [pw₁, pw₂]; simp [List.append_assoc])
-              (((hnc_pre.append (nice_e4.rep q₁)).append nice_o).append (nice_ee_o2k_ee _))
+              (((hnc_pre.append (OddPrefix.fours q₁)).append OddPrefix.single).append (OddPrefix.pairs _))
               (by simp [countPar_append, countPar_replicate, countPar_repWord, countPar]; omega)
           · -- `countE s₂ = 1`
             have hb2_1 : countE s₂ = 1 := by omega
@@ -832,7 +861,7 @@ theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length 
                     rw [parFlat_append, parFlat_append, hsplit12, parFlat_append,
                         hpf_pre, hpf₁, hpf₂, hpf_pure, hEp_split]
                     dsimp [pw₁, pw₂]; simp [List.append_assoc])
-                  (((hnc_pre.append (nice_e4.rep q₁)).append nice_o).append (nice_ee_o2k_ee _))
+                  (((hnc_pre.append (OddPrefix.fours q₁)).append OddPrefix.single).append (OddPrefix.pairs _))
                   (by simp [countPar_append, countPar_replicate, countPar_repWord, countPar]; omega)
             | nil =>
                 -- Subcase 3c: `b₂ = 1` and `lpure = []` (`s₂` BEFORE `s₁`!)
@@ -875,8 +904,17 @@ theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length 
                     dsimp [pw₂, pw₁]
                     simp only [List.append_assoc, List.cons_append, List.nil_append]
                     rw [he_comm'])
-                  (((hnc_pre.append (nice_o.replicate_singleton _)).append nice_eoooe).append (nice_e4.rep q₁))
+                  (((hnc_pre.append (OddPrefix.odds _)).append OddPrefix.hook).append (OddPrefix.fours q₁))
                   (by simp [countPar_append, countPar_replicate, countPar_repWord, countPar]; omega)
+
+theorem oddBranches_lemma21 (B : List (List Nat)) (hodd : ∀ s ∈ B, s.length % 2 = 1) :
+    ∃ (B' : List (List Nat)) (P : List StarParity) (r : Nat),
+      BranchEquiv B B' ∧
+      (∀ s ∈ B', s.length % 2 = 1) ∧
+      parFlat B' = P ++ List.replicate r .e ∧
+      NiceChain P ∧ r < 4 ∧ (countPar .e P) % 2 = 0 := by
+  obtain ⟨rows, word, rem, eq, odd, flat, blocks, small, even⟩ := oddBranches_lemma21_blocks B hodd
+  exact ⟨rows, word, rem, eq, odd, flat, blocks.nice, small, even⟩
 
 /-! ## 6. 330th Profile Even-`E` Odd-Branch Split (`oddBranches_split_330_even_E`) -/
 
@@ -1091,6 +1129,6 @@ theorem oddBranches_split_330_even_E (B : List (List Nat))
         rw [hassoc]
         exact ((nice_ee_o2k_ee k_star).append (nice_e4.rep q)).append_att (att_ee_o2k k_o2)
   exact ⟨B_pre, B_post, P_pre, .trans hbe_split ((BranchEquiv.refl B_pre).append hbe_R),
-    hodd_pre, hodd_post, hpf_pre, hnc_pre, hatt_post⟩
+    hodd_pre, hodd_post, hpf_pre, hnc_pre.nice, hatt_post⟩
 
 end GracefulDiam6

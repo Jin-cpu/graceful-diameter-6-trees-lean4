@@ -178,7 +178,7 @@ Comparing $\bigcup \mathbf{K}_i$ against all diameter-6 trees $T = (c; A_1,\dots
 22. **B. Dumitru & M. Nacu (Jul 2026)**, *Alternating Extremes in Graceful Labelings of Full Binary Trees and Spider Trees*, `arXiv:2607.12597v2` (unrefereed preprint).
 23. **Z. Xiong (Jul 2026)**, *Graceful Diameter-Six Trees with Matching Deficiency at Most One*, Zenodo `doi:10.5281/zenodo.21664820` (14 pp., unrefereed preprint).
 24. **M. Khalladi (Aug 2026)**, *Gap Extensions of Graceful Labelings: a Characterization, a Transformation Law, and Self-Replication*, Zenodo `doi:10.5281/zenodo.21959907` (7 pp., unrefereed preprint).
-25. **S. Fukuoka (Sep 2026)**, *Balanced $q=5$ Closure for a Subclass of Superdock's Conjecture 6.2 via Transfer Constructions*, Zenodo `doi:10.5281/zenodo.22850790` (3 pp., unrefereed AI-assisted preprint; strictly subsumed by Theorem Q₂).
+25. **S. Fukuoka (Sep 2026)**, *Balanced $q=5$ Closure for a Subclass of Superdock's Conjecture 6.2 via Transfer Constructions*, Zenodo `doi:10.5281/zenodo.22850790` (3 pp., unrefereed AI-assisted preprint; complete-tree subclass strictly subsumed by Theorem Q₂).
 26. **Z. Xiong (Oct 2026)**, *Graceful Diameter-Six Trees with Matching Deficiency at Most Two*, Zenodo `doi:10.5281/zenodo.23253875` (109 pp., unrefereed preprint).
 27. **O. Okechukwu (Oct 2026)**, *Graceful supertrees with at most $2m - \mathrm{diam}(T)$ edges*, `arXiv:2611.01340` (unrefereed preprint).
 28. **A. Younso / GPT-6 Astra / Codex (Nov 2026)**, *A finite certificate for graceful labelings of subcubic lobsters*, Zenodo `doi:10.5281/zenodo.23932907` / `hexagonmath.org` (unrefereed, Lean 4.33 + Mathlib; 3 `native_decide` checks).

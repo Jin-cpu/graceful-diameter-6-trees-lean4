@@ -1,4 +1,4 @@
-"""Exhaustive and randomized stress tests for Theorem Q (Superdock Conjecture 6.2 & T_6^{(4t, 2)}).
+"""Exhaustive and randomized stress tests for Theorem Q (Complete-Tree Case of Superdock Conjecture 6.2 & T_6^{(4t, 2)}).
 
 Verifies:
 1. AST anti-cheat gate (`audit_script_integrity`) on `proofs/superdock62.py` (0 findings).
@@ -6,7 +6,7 @@ Verifies:
 3. All 900 / 900 parity configurations of Ziyang Li's T_6^{(4, 2)} grid (D in {5, 7}),
    via BOTH `prefer_mode='4t2'` and `prefer_mode='conj62'`, plus `extended_labeling`.
 4. 400 T_6^{(4t, 2)} trees across t in {1, 2, 3, 4} (D = 5, 9, 13, 17, 19) with center leaves r >= 0.
-5. 3,960 Superdock Conjecture 6.2 trees covering all 330 irreducible 8-type profiles x all r in 0..3
+5. 3,960 complete-tree Superdock Conjecture 6.2 trees covering all 330 irreducible 8-type profiles x all r in 0..3
    x simultaneous 4-parent (oo, eeee) pumping, verified in both vertex-map and labeled-edge modes
    with center label == 0.
 """
@@ -102,7 +102,7 @@ def main() -> int:
             t4_count += 1
     print(f"4. Multi-block T_6^(4t,2) stress (t=1..4, up to D=21): PASS {t4_count} / {t4_count}!")
 
-    # 5. All 330 x 4 x 3 = 3,960 Superdock Conjecture 6.2 trees with simultaneous 4-parent (oo, eeee) pumping!
+    # 5. All 330 x 4 x 3 = 3,960 complete-tree Superdock Conjecture 6.2 trees with simultaneous 4-parent (oo, eeee) pumping!
     odd_templates_by_r = {
         0: [[(1,)], [(1, 1, 1), (1, 2, 2), (2, 1, 2)], [(1,), (1, 1, 2), (1, 1, 2)]],
         1: [[(2,)], [(1, 1, 2), (1, 1, 1), (1, 2, 2, 2, 2)], [(1, 1, 2), (1,), (1,)]],

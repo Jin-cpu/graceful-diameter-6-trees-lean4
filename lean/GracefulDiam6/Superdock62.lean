@@ -10,7 +10,7 @@ This module completes the zero-`sorry`, zero-Mathlib Lean 4 proofs of:
    `L_3` star sizes `s(w) ≥ 1`, and arbitrary center leaves `r_0 ≥ 0` has diameter 6 and
    admits a 0-centered graceful labeling.
 2. **`superdock_conjecture_6_2_zeroCentered`** (complete-tree case of Superdock 2013 Conjecture 6.2;
-   `arXiv:1403.1564`): Every complete diameter-6 tree with **4 arbitrary positive even-child**
+   `arXiv:1403.1564`, p. 80): Every complete diameter-6 tree with **4 arbitrary positive even-child**
    height-3 branches (`2k_1, 2k_2, 2k_3, 2k_4 ≥ 2`), `2u + 1` (`u ≥ 0`) odd-child height-3
    branches, arbitrary `L_3` star sizes `s(w) ≥ 1`, and arbitrary center leaves `r_0 ≥ 0`
    has diameter 6 and admits a 0-centered graceful labeling. -/
@@ -2043,7 +2043,9 @@ private theorem list_eq_four_of_len {α : Type} : (xs : List α) → xs.length =
     `centerLeaves ≥ 0`) with odd height-3 center degree `D = 4 + (2u + 1)` (`u ≥ 0`),
     where **exactly 4** branches have **arbitrary positive even** child counts
     `2k_1, 2k_2, 2k_3, 2k_4 ≥ 2` and the remaining `2u + 1` branches have arbitrary positive
-    odd child counts, has diameter 6 and admits a 0-centered graceful labeling. -/
+    odd child counts, has diameter 6 and admits a 0-centered graceful labeling.
+    Literal Conjecture 6.2 omits the complete-tree hypothesis (`starsB = []`, `p_i = 0`) and
+    does not exclude counting 0-child depth-1 root leaves toward the 4 even-child vertices. -/
 theorem superdock_conjecture_6_2_zeroCentered (T : Diam6Tree)
     (hB : T.toRootedH3Tree.starsB = [])
     (hp : ∀ b ∈ T.toRootedH3Tree.branchesA, b.p = 0)

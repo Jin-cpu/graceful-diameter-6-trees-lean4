@@ -37,7 +37,8 @@ abstract: >-
   complete-tree case of Superdock Conjecture 6.2 plus arbitrary center leaves r >= 0
   (Theorem Q, lifting Ziyang Li's 2026 2-child complete-tree restriction to arbitrary four
   positive even-child branches 2k_1, 2k_2, 2k_3, 2k_4 >= 2; general incomplete trees with
-  shallow stars or L_2-leaves remain open), unified interior
+  shallow stars, L_2-leaves, or 0-child L_1-leaves counting toward the 4 even-child
+  vertices remain open), unified interior
   (g,k)-cut and universal 7-site endpoint / two-anchor closures (Theorem R), universal
   diameter-<=4 zero-at-any-star, Zhao's theorem, multi-arm doubled-forest superposition,
   peel-corona, and three unconditional infinite sparse diameter-6 families (Theorem S),
@@ -57,7 +58,7 @@ abstract: >-
   all 3-mixed-arm trees with arbitrary pendants, shallow stars, and center leaves (Theorem O,
   374,400 classes), the zero-skip Stage-2 automaton, closed Layer-1 excursion, and
   Center-As-Tape-Owner constructions (Theorem P, 661 composable + 2,842 terminal tiles), the
-  330 Superdock 6.2 certificates, the 2,378 Two-Cursor rules, and the 2,438 TwoCursor-Stretch
+  330 complete-tree Superdock 6.2 certificates, the 2,378 Two-Cursor rules, and the 2,438 TwoCursor-Stretch
   4-symbol rules. Closes 1,179/1,179 (100.00%, 0 remaining residuals) on the adversarial
   suite up to n = 1053 without instance lookup tables, reaches 1,235,073/1,235,073 (100.00%,
   0 uncovered) across all non-isomorphic diameter-6 trees for n = 6..24, and clears 67/67 on

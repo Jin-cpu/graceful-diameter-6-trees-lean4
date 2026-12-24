@@ -1,4 +1,4 @@
-"""Closed-form extensions of Superdock 6.2 (`Q3`) and `D = 4, m = (2, 2, 2, 3)` bridges (`B1`, `B2`).
+"""Closed-form extensions of complete-tree Superdock 6.2 (`Q3`) and `D = 4, m = (2, 2, 2, 3)` bridges (`B1`, `B2`).
 
 Pure deterministic, zero-search, zero-backtracking, zero-recursion, zero-`while` constructors
 for 0-centered graceful labelings of complete diameter-6 trees (with arbitrary `r >= 0`
@@ -228,7 +228,7 @@ def _build_q3(even_bs: list[list[int]], odd_bs: list[list[int]], center_leaves: 
             stage1_steps.append((base_slot + u_loc - 1, dep))
         stage2_atoms.extend(reg_atoms)
 
-    # Close final 4 even branches + all 2u + 1 odd branches via Superdock 6.2
+    # Close final 4 even branches + all 2u + 1 odd branches via complete-tree Superdock 6.2
     rem_four = [item for nm in type_list for item in by_type[nm]]
     prof_last = tuple(sorted((x[0] for x in rem_four), key=lambda nm: s62.TYPE_ORDER[nm]))
     odd_indexed = [(i, list(st)) for i, st in enumerate(odd_bs)]

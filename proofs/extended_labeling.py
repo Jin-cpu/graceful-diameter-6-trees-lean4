@@ -9,9 +9,11 @@ from dataclasses import dataclass
 from typing import Hashable, Iterable
 
 if __package__:
+    from . import odd_degree, superdock62_one, superdock62_center
     from . import construct_labeling as base, pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure, doubled_forest, shift_reflect, two_cursor, superdock62_ext, shift_reflect_ext, two_cursor_stretch, alpha_glue
 else:
     import construct_labeling as base
+    import odd_degree, superdock62_one, superdock62_center
     import pendant, lobster, odd_arms, mixed_arms, alpha_rows, three_arms, pendant_loops, four_hubs, skip_tape, superdock62, kcut_closure, doubled_forest, shift_reflect, two_cursor, superdock62_ext, shift_reflect_ext, two_cursor_stretch, alpha_glue
 
 Branch = tuple[int, ...]   # child leaf counts, including internal zeros
@@ -1433,6 +1435,18 @@ def _select_with_skiptape(bs, r):
     ag = alpha_glue.select(tuple(bs), r)
     if ag is not None:
         return "alphaglue", ag, 0, 0
+    od = odd_degree.select(bs, r)
+    if od is not None:
+        return "odddegree", od, 0, 0
+    if r and len(bs) >= 6 and len(bs) % 2 == 0:
+        one = superdock62_one.plan([*bs, ()])
+        if one is not None:
+            one.restore += r-1
+            return "sd62one", ("three_even_rows", one), 0, 0
+    if r <= 4:
+        rows = [*bs]+[()]*r
+        if superdock62_center.hypothesis(rows) and all(0 not in row for row in bs):
+            return "sd62", ("positive", rows), 0, 0
     return None
 
 
@@ -1461,6 +1475,14 @@ def is_in_theorem_scope(edges: Iterable[Edge]) -> bool:
 
 def _construct_from_route(es: list[Edge], orig, bs, r, route) -> dict[Hashable,int]:
     kind, z, p, s = route
+    if kind == "sd62":
+        edges = superdock62_center.positive(z[1])
+        graph = {v: set() for v in range(len(edges)+1)}
+        for a, b in edges:
+            _edge(graph, a, b)
+        return base._map_labeled_adj_to_original(*orig, graph, 0)
+    if kind in ("odddegree", "sd62one"):
+        return base._map_labeled_adj_to_original(*orig,*odd_degree.build(z))
     if kind=="alphaglue":
         return base._map_labeled_adj_to_original(*orig,*alpha_glue.build(z))
     if kind=="twocursorstretch":

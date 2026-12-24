@@ -6,6 +6,8 @@ Deterministic zero-search constructors for 0-centered graceful labelings of:
    D = 4 + (2u + 1) of height-3 branches, where 4 branches have arbitrary positive even
    child counts 2k_1, 2k_2, 2k_3, 2k_4 >= 2, 2u + 1 branches have arbitrary positive odd
    child counts, and all L3-star sizes s(w) >= 1 are arbitrary positive integers.
+   (Literal Conjecture 6.2 omits the complete-tree hypothesis and does not exclude
+   counting 0-child depth-1 root leaves toward the 4 even-child vertices.)
 2. Theorem T_6^{(4t, 2)}:
    Every complete diameter-6 tree (plus r >= 0 center leaves) with odd center degree
    D = 4t + (2u + 1) of height-3 branches (t >= 1, u >= 0), where 4t branches have child

@@ -67,13 +67,14 @@ theorem new_weight
       split <;> omega
     rwa [eq] at hw
 
-theorem graceful_of_open_cut
+theorem hits_of_open_cut
     (size : T.numEdges = F.edges+m)
     (real : Realized F m f)
     (fill : Covers f (widen F m F.first) F.cut (F.cut+m-1)) :
-    HasGracefulLabeling T.numEdges T.toGraph := by
+    (∀ j, j ≤ T.numEdges → Hit f j) ∧
+    (∀ j, j ≤ T.numEdges → Hit (weight f) j) := by
   have hc := F.cut_le
-  apply graceful (f:=f)
+  constructor
   · intro j hj
     by_cases h : j < F.cut
     · have hh := (at_hits (real j (by omega))).1
@@ -91,5 +92,13 @@ theorem graceful_of_open_cut
     · exact new_weight F m f fill d (by omega) ht
     have hw := old_weights F m f real (d-m) (by omega)
     rwa [ite_eq_right (by omega),Nat.sub_add_cancel (by omega)] at hw
+
+theorem graceful_of_open_cut
+    (size : T.numEdges = F.edges+m)
+    (real : Realized F m f)
+    (fill : Covers f (widen F m F.first) F.cut (F.cut+m-1)) :
+    HasGracefulLabeling T.numEdges T.toGraph := by
+  obtain ⟨hv, hw⟩ := hits_of_open_cut F m f size real fill
+  exact graceful hv hw
 
 end GracefulDiam6.OpenCut

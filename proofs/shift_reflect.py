@@ -1,5 +1,8 @@
 """Deterministic zero-search Shift-Reflect Mod-2 and E1-E5 constructors.
 
+The last-arm and one-gap extensions for all-odd D = 4t + 2 are described
+in shift_reflect_pin.md. The former places the center at 1, the latter at 0.
+
 Implements the proved theorems from GracefulDiam6.ShiftReflectCore and
 GracefulDiam6.ShiftReflect (Lean 4.36.0):
   1. Closed-form Shift-Reflect Mod-2 partitions (`SRPart`) via the 7 elementary
@@ -592,6 +595,68 @@ def solve_sr_all_odd_D4t(arms: list[int]) -> tuple[list[int], list[int], list[li
     return a, b, A, B
 
 
+def _last_arm_slots(arms: list[int]) -> tuple[list[list[int]], list[list[int]]]:
+    """Remove one unit star on the shortest arm, keeping its root even if empty."""
+    sizes = sorted(arms, reverse=True)
+    t = len(sizes) // 4
+    q = 2 * t + 1
+    A: list[list[int]] = [[] for _ in range(q)]
+    B: list[list[int]] = [[] for _ in range(q)]
+    # Each nonempty layer is a prefix in B0,A0,B1,A1,... order.
+    # Scan its right boundary only once across all layers.
+    width = len(sizes)
+    m = sum(sizes) - 1
+    off = 0
+    for layer in range(1, sizes[0] // 2 + 1):
+        while sizes[width - 1] < 2 * layer + 1:
+            width -= 1
+        off = _shell_one_layer_delta0(width // 2, (width + 1) // 2, m, off, A, B)
+        m -= 2 * width
+    # Unit base of size 4t+1. A[2t] has no slot in this base.
+    for p in range(2 * t):
+        u = 4 * t + 1 - p if p < t else (t + 2 if p == t else 4 * t + 2 - p)
+        A[p].append(off + u)
+        B[p].append(off + p + (2 if p < t else 3))
+    B[-1].append(off + 1)
+    return A, B
+
+
+def _one_gap_slots(arms: list[int]) -> tuple[list[list[int]], list[list[int]]]:
+    """Use the center leaf as B0. The last real B row absorbs the residual interval."""
+    q = len(arms) // 2
+    A: list[list[int]] = [[] for _ in range(q)]
+    B: list[list[int]] = [[] for _ in range(q + 1)]
+    lo, hi = 1, sum(arms)
+    for i in range(q):
+        if i:
+            # At delta=1 peel the B pairs, then the two opposite endpoints.
+            for _ in range(arms[q + i - 1] // 2):
+                B[i].extend((lo, hi))
+                lo += 1
+                hi -= 1
+            B[i].append(lo)
+            lo += 1
+        # At i=0 the empty B row costs only the upper endpoint, in A0.
+        A[i].append(hi)
+        hi -= 1
+        for _ in range(arms[i] // 2):
+            A[i].extend((lo, hi))
+            lo += 1
+            hi -= 1
+    B[-1].extend(range(lo, hi + 1))
+    return A, B
+
+
+def all_odd_d4t2_edges(arms: list[int], r: int) -> list[LabeledEdge]:
+    """All positive odd unit-star quotas, D = 4t+2, any number of center leaves."""
+    if r < 0 or len(arms) % 4 != 2 or any(x < 1 or x % 2 == 0 for x in arms):
+        raise ValueError("Expected 4t+2 positive odd quotas and r >= 0")
+    if r:
+        return _attach_at_0(build_sr_edges(*_one_gap_slots(arms)), r - 1)
+    core = build_sr_edges(*_last_arm_slots(arms))
+    return kc.lift_at_max_edges(len(core), core, 0, 1)
+
+
 def solve_sr_pinned_2k_B0_1M(k: int) -> tuple[list[int], list[int], list[list[int]], list[list[int]]]:
     assert k >= 2
     A = [[2 * k, 4 * k - 1]] + [[2 * k - p_i, 4 * k - 1 - p_i] for p_i in range(1, k)]
@@ -828,6 +893,10 @@ def _verify_sr_plan(tag: str, tk: CanonKey, edges: list[LabeledEdge]) -> Plan | 
 
 def _solve_sr_routes(tk: CanonKey) -> Plan | None:
     r, branches = tk
+    if (r < 2 and len(branches) % 4 == 2
+            and all(len(br) % 2 == 1 and all(s == 1 for s in br) for br in branches)):
+        tag = "sr_one_gap" if r else "sr_last_arm"
+        return _verify_sr_plan(tag, tk, all_odd_d4t2_edges([len(br) for br in branches], r))
     shallows = sorted([len(br) for br in branches if not any(s > 0 for s in br)])
     deep = [
         (br.count(0), sorted([s for s in br if s > 0], reverse=True))

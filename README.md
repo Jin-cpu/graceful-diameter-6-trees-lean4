@@ -7,6 +7,53 @@
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+## Odd numbers of deep branches
+
+After removing any direct center leaves, suppose every leaf is at depth three.
+For **odd D ≥ 5** deep branches and an **even number of even-length rows**,
+there is a graceful labeling with the center labeled zero. A row lists the
+leaf counts at the second-level vertices of one branch. This includes the
+case of 4t+2 even rows with arbitrary positive star sizes.
+
+See [the Lean statement](lean/GracefulDiam6/OddDegreeEven.lean),
+[the 4t+2 proof](lean/GracefulDiam6/OddDegreeFull.lean),
+[the proof guide](proofs/odd_degree_zh.md) and
+[the constructor](proofs/odd_degree.py) (`even_rows`).
+Run `python -B audit/check_odd_degree_tails.py` to replay the finite rules
+and test the resulting labeled trees.
+
+## Superdock 6.2
+
+The [Lean entry point](lean/GracefulDiam6/Superdock62Unified.lean) proves **all cases
+without level-two leaves** (theorem `SD62.positive`). A leaf at the center is allowed.
+The theorem `SD62.target_iff_zero` reduces the full conjecture to trees with at least
+one level-two leaf, including trees with shallow branches. A
+[center-zero constructor](proofs/superdock62_center.py) implements the positive
+theorem and tries additional rules on inputs containing zeros.
+Run `python -B audit/check_sd62_center.py` to check all five direct-leaf counts.
+
+For trees with level-two leaves, [SD62Gap](lean/GracefulDiam6/SD62Gap.lean)
+provides two conditional transfer lemmas, `Gap.share` and `Gap.mirror`.
+They preserve the remaining labeling problem when a construction can reserve
+two suitable intervals. Finding such a layout in general remains open.
+Both Superdock 6.2 and the general diameter-six conjecture remain open.
+
+See the [scope, proofs and verification commands](proofs/superdock62_lean.md)
+and [five exact subgoals and their remaining cases](proofs/superdock62_status_zh.md).
+For one direct center leaf, [one_leaf](lean/GracefulDiam6/Superdock62Four.lean)
+covers all positive nonempty rows. Run `python -B audit/check_sd62_four.py` and
+`python -B audit/check_sd62_one.py` to check the [constructor](proofs/superdock62_four.py),
+including the four-branch case and the general paired reduction.
+For two direct center leaves, [two_leaves](lean/GracefulDiam6/Superdock62Two.lean)
+covers all positive nonempty rows, including the case of just three branches.
+Two explicit cuts handle the exceptional families. Run
+`python -B audit/check_sd62_two.py` to check the [constructor](proofs/superdock62_two.py).
+For three direct center leaves, [three_leaves](lean/GracefulDiam6/Superdock62Three.lean)
+covers all positive nonempty rows. Run `python -B audit/check_sd62_duo.py` and
+`python -B audit/check_sd62_recall.py` to check the [two-row case](proofs/superdock62_duo.py)
+and the [general construction](proofs/superdock62_recall.py).
+The full conjecture remains open. The release figures below describe the published version.
+
 ## Release `v7.0.1` — Theorems A–U & Option A Extensions
 
 Building on release **`v6.0.0`** (Theorems A–U: **Theorem Q** `Superdock62` proving $\mathcal{T}_6^{(4t, 2)}$ and **the complete-tree case of Superdock Conjecture 6.2** plus arbitrary center leaves $r \ge 0$, **Theorem R** `KCutClosure`, **Theorem S** `DoubledForest`, **Theorem T** `ShiftReflectCore` & `ShiftReflect` including Corollary **E2d** `sr_mix_evenD_graceful` from `ca34245`, and **Theorem U** `TwoCursor*` 14-state Zero-Gap `c = 0` $k$-Cut Two-Cursor Automaton **T1–T5**), `v7.0.1` includes four Option A extensions (+6 Lean modules, +4 Python modules, +91 exported theorems): **`Superdock62Ext`** (Theorems **Q3**, **B1/B2**), **`ShiftReflectExt`** (Theorem **S3**, **S5.1** parity wall, Lemma **S2.1**), **`AlphaGlue`** (Rosa $\alpha$-inversion center-gluing closing all $V_m$ and all even/odd $U_{2,m}$ for $m \ge 4$), and **`TwoCursorStretch*`** (4-symbol `2,438`-rule kernel-checked automaton **T6**, **T6b** closing all even $W_m$ for $m \ge 4$, **T7**, **T8**). Collaboratively developed by Jing Wang / `Jin-cpu` with Gemini and GPT-6.3 Astra Max, independently verified locally and via GitHub Actions CI. **The unrestricted Graceful Tree Conjecture for all diameter-6 trees remains OPEN, and these results have not yet undergone external peer review.** All `v1.0.1` (`ff1a0e8`) Lean modules, baseline constructors, and verifiers remain untouched; full Chinese research monographs and proof writeups live in [`docs/papers/`](docs/papers/) and [`proofs/`](proofs/).
@@ -18,7 +65,7 @@ Building on release **`v6.0.0`** (Theorems A–U: **Theorem Q** `Superdock62` pr
    - `AlphaRows` & `PairedFamily` (**Theorem K₁**): proves `HasDiameter6 ∧ HasGracefulLabeling` for any $D \ge 2$ repeated branches `(1,1,2k)` ($k \ge 1$), two shallow stars `[1, b]` ($b \ge 1$), and arbitrary center leaves $r \ge 0$ (non-extremal center).
    - `ParityWalk` & `BatchWalk`: formal structural parity obstruction (`no_even_high_exception`) and kernel-checked soundness (`graceful_of_deposits`) linking certified deposit walks directly to `HasGracefulLabeling`.
    - `SkipTape` (**Theorem P₁**): proves zero-deposit reflection coverage (`zero_turn_covers`), exact half-span deposit cost across arbitrary skipped zero-slots (`tape_revisit_half_span`), universal charges and unvisited zero-slots of the infinite pure-odd bridge family `(m+2) 0 1 0^{2m} 1 0 (m+2)` (`pureOddBridge_endpoints`, `pureOddBridge_skipped_zeros`), and universal `BatchWalk` invariants for the 5-even Stage-1 opening (`five_even_opening_state`) and 4-hub even-$M$ handover (`even_M_K4_handover_state`).
-   - `AttainableCalculus` & `Stage2Atoms` & `OddBranchCalculus` & `Stage1Bridge` & `Superdock62Certs` & `Superdock62` (**Theorem Q — $\mathcal{T}_6^{(4t,2)}$ & Complete-Tree Case of Superdock Conjecture 6.2**, +6 modules, +253 theorems): proves `HasDiameter6 ∧ HasZeroCenteredGraceful` end-to-end in Lean 4 for any odd-branch-count **complete** height-3 tree (`starsB = []`, $p_i = 0$, + arbitrary $r \ge 0$ center leaves) having either $4t$ ($t \ge 1$) two-child even branches (`theorem_T6_4t_2_zeroCentered`) or **four arbitrary positive even-child branches** $2k_1, 2k_2, 2k_3, 2k_4 \ge 2$ (`superdock_conjecture_6_2_zeroCentered`), settling the complete-tree case of Superdock's Conjecture 6.2 (`arXiv:1403.1564`, p. 80) and lifting Ziyang Li's 2026 $2k_i = 2$ complete-tree restriction (*Ars Combinatoria* 169, pp. 183–194); general incomplete trees of Conjecture 6.2 (`starsB ≠ []`, $p_i > 0$, or $0$-child $L_1$-leaves) remain open.
+   - `AttainableCalculus` & `Stage2Atoms` & `OddBranchCalculus` & `Stage1Bridge` & `Superdock62Certs` & `Superdock62` (**Theorem Q — $\mathcal{T}_6^{(4t,2)}$ & Complete-Tree Case of Superdock Conjecture 6.2**, +6 modules, +253 theorems): proves `HasDiameter6 ∧ HasZeroCenteredGraceful` end-to-end in Lean 4 for any odd-branch-count **complete** height-3 tree (`starsB = []`, $p_i = 0$, + arbitrary $r \ge 0$ center leaves) having either $4t$ ($t \ge 1$) two-child even branches (`theorem_T6_4t_2_zeroCentered`) or **four arbitrary positive even-child branches** $2k_1, 2k_2, 2k_3, 2k_4 \ge 2$ (`superdock_conjecture_6_2_zeroCentered`), settling the complete-tree case of Superdock's Conjecture 6.2 (`arXiv:1403.1564`, p. 80) and lifting Ziyang Li's 2026 $2k_i = 2$ complete-tree restriction (*Ars Combinatoria* 169, pp. 183–194); general incomplete trees of Conjecture 6.2 (`starsB ≠ []`, $p_i > 0$, or $0$-child $L_1$-leaves counting toward the 4 even-child vertices) remain open.
    - `KCutClosure` (**Theorem R**, +27 theorems, [`proofs/kcut_closure.md`](proofs/kcut_closure.md)): proves unified $(g, k)$-cut batch-leaf insertion (`LeafBatchExt.kCut_graceful`, `kCut_preserves_ends`), universal 7-site endpoint batch-leaf / star-lift / $\alpha$-wrapping closures (`LeafBatchExt.endpoint_graceful`, `lift_star_bRoot_end`, `lift_star_l1Leaf_end`, `alphaWrap_caterpillar_at_endpoint`, `alphaWrap_starB_at_endpoint`), and two-anchor compositions (`kCut_then_endpoint_graceful`, `kCut_then_endpointLift_graceful`, `atZero_then_kCut_graceful`, `atMax_then_kCut_graceful`).
    - `DoubledForest` (**Theorem S**, +26 theorems, [`proofs/doubled_forest.md`](proofs/doubled_forest.md)): proves the **Universal Diameter-$\le 4$ Zero/Max-at-Any-Star Theorem** (`diam4_zero_bRoot`, `diam4_max_bRoot`) and Zhao's theorem (`diam4_graceful`), master multi-arm doubled-forest superposition (`doubled_forest_graceful` via `ArmEdgeEmbed`), Broersma–Hoede & generalized Burzio–Ferrarese contree theorems (`bh_odd_contree_graceful`, `bh_even_contree_graceful`), inductive two-end peeling + shifted corona (`peel_corona_graceful`), and three unconditional infinite sparse diameter-6 families (`coronaDiam4_graceful`, `nearCoronaCenter_graceful`, `nearCoronaBRoot_graceful`).
    - `ShiftReflectCore` & `ShiftReflect` (**Theorem T**, +2 modules, +45 theorems incl. `ca34245` Corollary **E2d** `sr_e2_max_arm_lift_even/odd` & `sr_mix_evenD_graceful`, [`proofs/shift_reflect.md`](proofs/shift_reflect.md)): proves the zero-table Mod-2 Shift-Reflect transition calculus (`sr_even_shift_graceful`, `sr_odd_shift_graceful`, `sr_odd_shallow_graceful`), universal `[[1, 1]] * D` (`uniform11_graceful`), `pure_s1` families (`pure_s1_even_graceful`, `pure_s1_Ege1_b1..b4_graceful`, `pure_s1_D4t_graceful`), and boundary/rewrite Corollaries **E1–E5** (`sr_e1_b0_kcut_graceful`, `sr_e2_wrap_starB`, `sr_e2_wrap_caterpillar`, `sr_mix_evenD_graceful`, `sr_e3_family_graceful`, `sr_e4_family_graceful`, `sr_e5_uniform_kcut_graceful`), clearing all 10 remaining trees of $n \le 24$.
@@ -246,5 +293,5 @@ python audit/check_extension_lean.py
 
 - **明确边界**：一般直径 6 树的全局优雅性**仍未证完**，且成果未经外部同行评审；当前主线在不引入单实例查表的前提下保持对抗测试集 **1,179 / 1,179**（0 残余）、$n = 6..24$ 全部 **1,235,073 / 1,235,073（100.00%，0 棵未覆盖）**，`v5_unsolved_67` **67 / 67** 清零（`v6.0.0` 已解 `10` 棵 + 剩余 `57 / 57` 经 `extended_labeling` 验证通过：`48` `twocursorstretch`、`8` `alphaglue`、`1` `superdock62ext`），`torture` 压测集（429 棵，至 $n = 211$）此前未覆盖的 `14 / 14` 全部验证通过（结合未改动的既有路径 `415 / 429` 清零 **429 / 429**），4 个无界见证族（$T_m, W_m, V_m, U_{2,m}$）全部闭合（$m = 4..12$ 为 **20 / 20**，并直接验证了 $W_{100}$、$V_{100}$、$U_{2,100}$、$U_{2,101}$；$n \sim 20\text{k}$ 建议直接调用 `two_cursor_stretch` / `alpha_glue` 以避开 `kcut_closure.select` 开销）。仍开放的问题包括：Superdock 猜想 6.2 的一般非完全树情形（`starsB ≠ []`、$p_i > 0$ 或 $0$ 子根叶占用偶子数名额）、$s = 1$ 占比 $> 50\%$ 且与 $s \ge 2$ 及多臂 $p_i > 0$ 混合的一般情形（尚无统一完备性定理）、奇 $D$ 的 $E_A = 4t + 2$（尚无 Q 类完备性定理），以及 $r \in \{0, 1\}$ 时的纯 $s = 1$ 全奇 $E = 0, D = 4t + 2$。
 - **Lean 4.36.0 机器形式化（`lean/` 共 42 个 `.lean` 文件 [根文件 + 41 个子模块]，71,027 行，导出 871 条定理 [基线 260 + 29 个扩展模块 611]，零 `sorry`，零 Mathlib，仅依赖标准三公理 `[propext, Classical.choice, Quot.sound]`）**：除基线 7 组无穷族与 3 条障碍命题及此前 23 个扩展模块 520 条定理（含提交 `ca34245` 在 `ShiftReflect` 中新增的推论 E2d 3 条定理 `sr_e2_max_arm_lift_even/odd` 与 `sr_mix_evenD_graceful`，以及定理 Q/R/S/T/U 与 `IntervalCover`、`EndpointLift`、`ThreePairs`、`OpenCut`、`AlphaRows`、`PairedFamily` 定理 K₁、`ParityWalk`、`BatchWalk`、`SkipTape` 定理 P₁）外，新增 6 个扩展模块 91 条定理：`Superdock62Ext`（5 条：零新证书的完全树 [含任意 $r \ge 0$ 根叶] $E_A = 4t$ **定理 Q3** 与 $D = 4, m = (2,2,2,3)$ 一步 $L_2$-桥**定理 B1/B2**）、`ShiftReflectExt`（7 条 + `sr_all_odd_delta1_part`：全奇 $E = 0, D = 4t + 2, r \ge 2$ **定理 S3**、模 2 奇偶壁 **S5.1**、同步邻切**引理 S2.1**）、`AlphaGlue`（29 条：Rosa $\alpha$-反演、`+q` 膨胀、4 个内核校验常数规模 cap，无条件覆盖全部 $V_m$ [$m \ge 4$] 与全部奇偶 $U_{2,m}$ [$m \ge 4, q, r \ge 0$]；`Cap22`/`NearTwin`/`CapLK`/`Split1v2` 为纸面证明 + Python 确定性实现，尚未形式化至 Lean）与 `TwoCursorStretchCerts` / `TwoCursorStretch` / `TwoCursorStretchWm`（50 条：`T6` 交替序列闭包、`T6b` 无条件覆盖全部偶 $W_m$ [$m \ge 4$]、`T7` 4 符号 2,438 条内核校验证书正确性、`T8` `G8`/`G9`/`G10`）。
-- **纸面证明 + 无回溯 Python 构造与 11 套独立算术证书核验**：涵盖**全部直径 6 龙虾树**（定理 G，1,441,584 类主分类）、全部全偶完整树（定理 A）、全部星叶 ≥ 3 的全奇完整树（定理 H）、奇星心完整树（定理 I）、奇数支混星完整树（定理 J）、缩减至 ≤ 22 边核心（定理 L，覆盖 $n = 6..22$ 全部 413,676 棵树）、**全部三分支完整树**（定理 M，18,424 类）、奇支闭合往返挂叶（定理 N）、三混奇偶臂任意挂叶与浅星（定理 O，374,400 类）、跳零二阶纸带自动机与中心执带构造（定理 P，661 个可拼接块 + 2,842 个终止块）、`AlphaGlue` 参数化 cap（`Cap22`/`NearTwin`/`CapLK`/`Split1v2`）、Superdock 6.2 的 330 类四偶支一阶泵引理证书（定理 Q，已在 Lean 4 内核中验证）、双游标自动机 2,378 条证书（定理 U，已在 Lean 4 内核中验证）以及第 11 套 `TwoCursorStretch` 4 符号 2,438 条证书（`certificates/two_cursor_stretch.txt.z`，已在 Lean 4 内核中验证）。
+- **纸面证明 + 无回溯 Python 构造与 11 套独立算术证书核验**：涵盖**全部直径 6 龙虾树**（定理 G，1,441,584 类主分类）、全部全偶完整树（定理 A）、全部星叶 ≥ 3 的全奇完整树（定理 H）、奇星心完整树（定理 I）、奇数支混星完整树（定理 J）、缩减至 ≤ 22 边核心（定理 L，覆盖 $n = 6..22$ 全部 413,676 棵树）、**全部三分支完整树**（定理 M，18,424 类）、奇支闭合往返挂叶（定理 N）、三混奇偶臂任意挂叶与浅星（定理 O，374,400 类）、跳零二阶纸带自动机与中心执带构造（定理 P，661 个可拼接块 + 2,842 个终止块）、`AlphaGlue` 参数化 cap（`Cap22`/`NearTwin`/`CapLK`/`Split1v2`）、Superdock 6.2 完全树情形的 330 类四偶支一阶泵引理证书（定理 Q，已在 Lean 4 内核中验证）、双游标自动机 2,378 条证书（定理 U，已在 Lean 4 内核中验证）以及第 11 套 `TwoCursorStretch` 4 符号 2,438 条证书（`certificates/two_cursor_stretch.txt.z`，已在 Lean 4 内核中验证）。
 - **验证数据**：$n = 6..17$ 穷举 **21,667 / 21,667（100%）**，$n = 6..22$ 穷举 **413,676 / 413,676（100%）**，$n = 6..24$ 累计 **1,235,073 / 1,235,073（100.00%，0 棵未覆盖）**，对抗集（跨度至 $n = 1053$）达到 **1,179 / 1,179（100.00%，0 残余）**，`v5_unsolved_67` **67 / 67**，`torture` **429 / 429**（新增验证 14 / 14 + 未改动既有 415 / 429），11 套独立代数核验器与 13 套专项压测套件全部通过。
