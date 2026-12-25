@@ -1,0 +1,622 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Hyp}{\mathrm{Hyp}}
+\newcommand{\Res}{\mathrm{Result}}
+\newcommand{\HasZero}{\mathrm{HasZero}}
+\newcommand{\degc}{\deg(c)}
+\newcommand{\Filled}{\mathrm{Filled}}
+\newcommand{\Gap}{\mathrm{Gap}}
+\newcommand{\Room}{\mathrm{Room}}
+\newcommand{\Match}{\mathrm{Match}}
+\newcommand{\Deposit}{\mathrm{Deposit}}
+\newcommand{\bands}{\mathrm{bands}}
+\newcommand{\atHost}{\mathrm{atHost}}
+\newcommand{\toll}{\mathrm{toll}}
+\newcommand{\bit}{\mathrm{bit}}
+\newcommand{\pivot}{\mathrm{pivot}}
+\newcommand{\concat}{\mathbin{+\!\!+}}
+
+\title{All-Positive Resolution of Superdock's Conjecture~6.2,\\
+Shared-Leaf Interval Transfers, and Zero-Mathlib Lean~4 Verification}
+
+\author{Jing Wang\\
+\small Independent Researcher\\
+\small Repository: \url{https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Superdock's Conjecture~6.2 (2014) asks whether every diameter-$6$ tree whose center $c$ has odd degree and exactly four neighbors with an even number of children admits a $0$-centered graceful labeling. We resolve this conjecture completely for all trees without level-$2$ leaves---allowing arbitrary direct center leaves $r \in \{0,1,2,3,4\}$, arbitrary odd center degree, and arbitrary positive star sizes at level~$2$---and prove the exact equivalence reducing the remaining full conjecture to trees containing at least one level-$2$ leaf (\texttt{HasZero}). Along the way we prove an unconditional odd-degree theorem for any odd number $D \ge 5$ of deep branches with an even number of even-length rows, subsuming the $4t+2$ even-row regime with arbitrary positive star sizes.
+
+To address the open \texttt{HasZero} frontier without expanding finite rule tables, we introduce a self-contained, table-free shared-leaf interval transfer algebra (\texttt{SD62Slide}--\texttt{SD62Gap}) built on a lexicographic greedy matching invariant and a weight-exchanging band redistribution identity. We instantiate this algebra (\texttt{SD62GapLift}) into three unbounded \texttt{HasZero} families: $r=0$ trees with an even shallow branch and deep level-$2$ leaves, $r=1$ mixed-parity trees, and unbounded-degree ($D = 2q+7$, $r=3$) trees absorbing arbitrary even counts of level-$2$ leaves simultaneously across $q+3$ branches. Every theorem in this paper is machine-checked in pure Lean~4.36.0 with zero external dependencies (no Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, and only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), across 191 modules (126,273 lines, 6,301 exported theorems). Both the general \texttt{HasZero} case of Superdock's Conjecture~6.2 and the unrestricted diameter-$6$ Graceful Tree Conjecture remain open.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Graceful Tree Conjecture; diameter-$6$ trees; Superdock's Conjecture~6.2; zero-centered graceful labeling; interval transfers; Lean~4 formalization.
+
+\noindent\textbf{MSC 2020:} 05C78 (Primary); 05C05, 68V20 (Secondary).
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+A finite tree $T = (V, E)$ with $n = |E|$ edges ($|V| = n+1$ vertices) is \emph{graceful} (Rosa~\cite{Rosa1967}; Ringel--Kotzig~\cite{Ringel1963}) if there exists a bijection $f : V \to \{0,1,\dots,n\}$ such that the induced edge weights $\{|f(u)-f(v)| : uv \in E\}$ equal $\{1,2,\dots,n\}$. The Graceful Tree Conjecture (GTC) asserts that every finite tree is graceful; see Gallian's dynamic survey~\cite{GallianSurvey} for a comprehensive overview. Trees of diameter at most~$4$ were settled by Zhao~\cite{Zhao1989}, and trees of diameter~$5$ by Hrn\v{c}iar and Haviar~\cite{HrnciarHaviar2001}. Diameter~$6$ (equivalently, rooted height-$3$ trees with at least two depth-$3$ branches) remains open in general.
+
+In a systematic study of diameter-$6$ trees whose center $c$ is assigned label~$0$, Superdock~\cite{Superdock2014,Superdock2015} established several uniform-parity families and posed the following conjecture~\cite[Conjecture~6.2, p.~80]{Superdock2014}:
+
+\begin{conjecture}[Superdock~6.2~\cite{Superdock2014}]
+\label{conj:sd62}
+Let $T$ be a diameter-$6$ tree with center $c$ such that $\degc$ is odd and exactly four neighbors of $c$ have an even number of children (counting direct leaves of $c$ as neighbors with $0$ children). Then $T$ admits a graceful labeling with $f(c)=0$.
+\end{conjecture}
+
+Prior published progress on Conjecture~\ref{conj:sd62} has been restricted to highly constrained star sizes or small branch counts: notably, Li~\cite{Li2026} recently treated complete diameter-$6$ trees with $r=0$ center leaves and four even branches all of length $m_i = 2$. In contrast, allowing arbitrary positive star sizes, arbitrary branch lengths, and direct center leaves $r \in \{0,1,2,3,4\}$ requires handling mixed parity interactions across every level-$2$ star and non-contiguous cuts where standard contiguous two-column layouts fail.
+
+\subsection{Canonical Representation and Main Results}
+
+Every finite diameter-$6$ tree $T$ has a unique center $c$ at depth~$0$, and each neighbor $u$ of $c$ defines a \emph{row} listing the number of depth-$3$ leaf children of each depth-$2$ child of $u$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item a \emph{direct center leaf} ($r = \texttt{centerLeaves} \ge 0$ in total) is an empty row $[]$;
+  \item a \emph{shallow branch} ($t_j \in \texttt{starsB}$, $t_j \ge 1$) is an all-zero row $[0^{t_j}]$;
+  \item a \emph{deep branch} $b \in \texttt{branchesA}$ has $b.\texttt{p} \ge 0$ depth-$2$ leaf children (zeros) and a nonempty list $b.\texttt{stars}$ of positive integers $s \ge 1$ giving the depth-$3$ leaf counts of its depth-$2$ non-leaf children, forming the row $b.\texttt{stars} \concat [0^{b.\texttt{p}}]$.
+\end{itemize}
+Diameter~$6$ requires $|\texttt{branchesA}| \ge 2$. We call $T$ \emph{all-positive} if every nonempty row consists solely of positive entries, i.e., $\texttt{starsB} = []$ and $b.\texttt{p} = 0$ for all $b \in \texttt{branchesA}$ (direct center leaves $r \ge 0$ remain unrestricted). Let $\Hyp(T)$ assert that $\degc$ is odd and exactly four rows (including empty rows) have even length, and let $\Res(T)$ assert that $T$ has diameter~$6$ and admits a $0$-centered graceful labeling. Write $\HasZero(T)$ if at least one nonempty row of $T$ contains~$0$ (equivalently, $\texttt{starsB} \neq []$ or some $b.\texttt{p} > 0$).
+
+Our main results, all formally proved in Lean~4, are as follows.
+
+\begin{theorem}[All-Positive Resolution of Superdock~6.2; \texttt{SD62.positive}]
+\label{thm:positive}
+Let $T$ be any all-positive diameter-$6$ tree ($\texttt{starsB} = []$ and $b.\texttt{p} = 0$ for all $b \in \texttt{branchesA}$) satisfying $\Hyp(T)$. Then $\Res(T)$ holds, i.e., $T$ admits a $0$-centered graceful labeling.
+\end{theorem}
+
+\begin{corollary}[Exact Reduction to Level-$2$ Leaves; \texttt{SD62.target\_iff\_zero}]
+\label{cor:reduction}
+Conjecture~\ref{conj:sd62} holds for all diameter-$6$ trees if and only if it holds for all diameter-$6$ trees with at least one level-$2$ leaf:
+\[
+  (\forall T,\; \Hyp(T) \to \Res(T)) \;\Longleftrightarrow\; (\forall T,\; \Hyp(T) \to \HasZero(T) \to \Res(T)).
+\]
+\end{corollary}
+
+\begin{corollary}[Arbitrary Extra Direct Leaves; \texttt{SD62.positive\_extra\_leaves}]
+\label{cor:extra}
+Let $D$ be an all-positive diameter-$6$ tree and let $r \in \{0,1,2,3,4\}$ satisfy $r \le D.\texttt{centerLeaves}$, $|\mathrm{evenPart}(D)| + r = 4$, and $(|\texttt{branchesA}| + r) \equiv 1 \pmod 2$. Then $\Res(D)$ holds, even when $D.\texttt{centerLeaves} > r$ violates the four-even-row count of $\Hyp(D)$.
+\end{corollary}
+
+\begin{theorem}[Odd-Degree Even-Row Theorem; \texttt{OddDegreeEven.even\_rows}]
+\label{thm:odd-even}
+Let $T$ be an all-positive diameter-$6$ tree with an odd number $D \ge 5$ of deep branches, an even number of even-length rows (including $4t+2$ even rows), and arbitrary center leaves $r \ge 0$ and arbitrary positive star sizes. Then $T$ admits a $0$-centered graceful labeling.
+\end{theorem}
+
+\begin{theorem}[Table-Free Shared-Leaf Lifting into \texttt{HasZero}; \texttt{SD62GapLift}]
+\label{thm:gaplift}
+Via the table-free shared-leaf interval transfer lemma \texttt{Gap.share} (\texttt{SD62Gap}), the following three infinite mixed-parity \texttt{HasZero} families all satisfy $\Hyp(T) \to \Res(T)$ without finite rule tables:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Shallow-branch / $r \in \{0,1\}$ Arch lift (\texttt{arch\_zeros}):} rows $[0^{2s}],\, xs,\, ys \concat [0^{2z_1}],\, es \concat [0^{2z_2}],\, [w]$ with $|xs|=2a+2$, $|ys|=2b+2$ all odd, $|es|=4h+2$ all even, $w \ge 4$ even, and arbitrary $s, z_1, z_2 \ge 0$ (giving $r=0$ with even shallow branch $\texttt{starsB}=[2s]$ when $s>0$, and $r=1$ when $s=0$).
+  \item \emph{$r=3$ two-deep Duo lift (\texttt{duoEO\_zeros}):} rows $[],[],[],\, xs \concat [0^{2z_1}],\, ys \concat [0^{2z_2}]$ with $|xs| > 0$ even, all entries of $xs$ even and $\exists u \in xs$ with $u \ge 4$, $|ys|$ odd with all entries odd, and arbitrary $z_1, z_2 \ge 0$.
+  \item \emph{Unbounded-degree $r=3$ Relay lift (\texttt{relayEO\_zeros\_r3}):} center degree $D = 2q+7$ ($q \ge 0$), three empty rows, one even-star row $(u::xs) \concat [0^{2z_0}]$ ($|xs|=2a+1$, $u \ge 2q+6$ even), three odd-star rows $[w, 0^{2z_w}]$, $[s, 0^{2z_s}]$, $[t]$, plus $q$ odd-star rows $[b_i, 0^{2z'_i}]$ and $q$ singleton odd-star rows $[c_i]$, absorbing arbitrary even counts of level-$2$ leaves across $q+3$ branches simultaneously.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Honest Scope and Organization}
+
+We state explicitly that \emph{both the general $\HasZero$ case of Superdock's Conjecture~\ref{conj:sd62} and the full diameter-$6$ Graceful Tree Conjecture remain open}. No proof of $\Hyp(T) \to \mathrm{Covered}(T)$ is claimed for arbitrary $T$.
+
+Section~\ref{sec:partition} presents the exact formal model, the four-direction grid closure calculus, the five-way partition by direct center leaf count $r$, and the proofs of Corollaries~\ref{cor:reduction} and~\ref{cor:extra}. Section~\ref{sec:peel} proves the paired-peeling, prefix-phase, guard-selection, and conditional-recall reductions that eliminate the center degree as an unbounded parameter, and documents the exact decoupling from finite base-case rule tables. Section~\ref{sec:cuts} details the \texttt{Built.close} framework and the ten table-free \texttt{OpenCut} skeletons, giving a complete worked verification of \texttt{Arch.free}. Section~\ref{sec:gap} provides complete self-contained proofs of the lexicographic greedy matching lemma (\texttt{SD62Slide}), the band weight-exchange theorem (\texttt{SD62Transfer}), the invariant-coordinate gap transfer theorems (\texttt{SD62Gap}), and Theorem~\ref{thm:gaplift} (\texttt{SD62GapLift}), illustrated on two concrete Lean-verified witnesses. Section~\ref{sec:verify} reports the zero-Mathlib Lean~4.36.0 audit, reproducibility instructions, remaining open frontier, and AI-assistance disclosure.
+
+% ============================================================================
+\section{Formal Model, Grid Closure, and Five-Way Partition}
+\label{sec:partition}
+% ============================================================================
+
+\subsection{Trees, Interval Coverage, and the Four-Direction Grid Calculus}
+
+In \texttt{Basic.lean}, a \texttt{RootedH3Tree} $T$ consists of lists \texttt{branchesA}, \texttt{starsB} (all entries $\ge 1$), and \texttt{centerLeaves} $\in \N$, with edge count $n = T.\texttt{numEdges}$ and vertex set $V(T) = \texttt{H3Vertex}\;T$ of cardinality $n+1$. Every non-center vertex $v \in V(T) \setminus \{c\}$ has a unique parent $v.\texttt{parent}$, inducing a bijection between non-center vertices and edges of $T$. For any valuation $f : V(T) \to \N$, define the parent-edge weight function
+\[
+  w_f(v) := \begin{cases} 0 & \text{if } v = c, \\ |f(v) - f(v.\texttt{parent})| & \text{if } v \neq c. \end{cases}
+\]
+Because $|V(T)| = n+1$, a function $f : V(T) \to \N$ with $f(c)=0$ yields a $0$-centered graceful labeling (\texttt{Zero}\;$T$) whenever both $f$ and $w_f$ are surjective onto $\{0,1,\dots,n\}$ (\texttt{SD62.of\_hits}, proved by pigeonhole finiteness in \texttt{IntervalCover.lean}).
+
+\begin{definition}[Open Grid Interval; \texttt{SD62.Filled}]
+\label{def:filled}
+For $a, c, m \in \N$, write $\Filled(f, a, c, m)$ if every label $x \in [a, a+m)$ is attained by $f$ and every edge weight $d \in [c, c+m)$ is attained by $w_f$. Write $\mathrm{At}(f, u, v)$ if there exists $z \in V(T) \setminus \{c\}$ with $f(z) = v$ and $f(z.\texttt{parent}) = u$.
+\end{definition}
+
+\begin{lemma}[Four-Direction Grid Step and Closure; \texttt{SD62.step}, \texttt{close\_grid}]
+\label{lem:grid-step}
+Let $a, c, m, u \in \N$. Each of the following four attachments reduces $\Filled(f, a, c, m+1)$ to a size-$m$ subproblem:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt]
+  \item \emph{Right (\texttt{R}):} $\mathrm{At}(f, u, a)$ with $u = a + c + m$ and $\Filled(f, a+1, c, m)$;
+  \item \emph{Left (\texttt{L}):} $\mathrm{At}(f, u, a+m)$ with $u = a + c + m$ and $\Filled(f, a, c+1, m)$;
+  \item \emph{Up (\texttt{U}):} $\mathrm{At}(f, u, a+m)$ with $u + c = a$ and $\Filled(f, a, c, m)$;
+  \item \emph{Down (\texttt{D}):} $\mathrm{At}(f, u, a)$ with $u + c = a$ and $\Filled(f, a+1, c+1, m)$.
+\end{enumerate}
+Consequently, if $f(c)=0$, $f$ covers $\{0,\dots,n\} \setminus [a, a+m)$, $w_f$ covers $\{0,\dots,n\} \setminus [c, c+m)$, and $\Filled(f, a, c, m)$ holds, then $\texttt{Zero}\;T$ holds.
+\end{lemma}
+
+\begin{proof}
+In case~(i), $f$ hits the lower label endpoint $a$, and since $u = a + c + m \ge a$, the edge weight is $|a - u| = c + m$, hitting the upper weight endpoint; the remaining intervals are $[a+1, a+1+m)$ and $[c, c+m)$. In case~(ii), $f$ hits the upper label endpoint $a+m$ with weight $|(a+m) - (a+c+m)| = c$, hitting the lower weight endpoint. In case~(iii), $f$ hits $a+m$ with weight $|(a+m) - (a-c)| = c+m$ (since $a = u+c \ge c$), shrinking both intervals from the top. In case~(iv), $f$ hits $a$ with weight $|a - (a-c)| = c$, shrinking both intervals from the bottom. In all four cases, the union of the single newly covered label/weight with the size-$m$ induction hypothesis covers $[a, a+m+1)$ and $[c, c+m+1)$. Combining $\Filled(f, a, c, m)$ with external coverage yields surjectivity of $f$ and $w_f$ onto $\{0,\dots,n\}$, hence $\texttt{Zero}\;T$ by \texttt{of\_hits}.
+\end{proof}
+
+Notice that in Lemma~\ref{lem:grid-step}, the two host labels $u_{\mathrm{hi}} = a + c + m$ and $u_{\mathrm{lo}} = a - c$ depend only on the \emph{gap coordinates} $(x, y)$ defined by $x := a - c$ and $y := n - (a + c + m)$: indeed $u_{\mathrm{lo}} = x$ and $u_{\mathrm{hi}} = n - y$. Under the four transitions from size $m+1$ to size $m$, the gap coordinates update by unit lattice steps: \texttt{R} sends $(a,c,m+1)\mapsto(a+1,c,m)$ so $(x,y)\mapsto(x+1,y)$; \texttt{L} sends $(a,c,m+1)\mapsto(a,c+1,m)$ so $(x,y)\mapsto(x-1,y)$; \texttt{U} sends $(a,c,m+1)\mapsto(a,c,m)$ so $(x,y)\mapsto(x,y+1)$; and \texttt{D} sends $(a,c,m+1)\mapsto(a+1,c+1,m)$ so $(x,y)\mapsto(x,y-1)$. Thus \texttt{R}, \texttt{L}, \texttt{U}, \texttt{D} correspond literally to unit steps in the $(x, y)$ coordinate plane, and a Stage-$2$ walk $\mathrm{Reach}(n, x, y, ps)$ (\texttt{Superdock62Travel.lean}) realizes a multiset $ps$ of parent host labels on free leaves starting from $(x, y)$ and ending at an empty interval $m=0$.
+
+\begin{lemma}[Restoring Direct Center Leaves; \texttt{SD62.add\_leaves}, \texttt{TwoLane.restore}]
+\label{lem:add-leaves}
+If $\texttt{Zero}\;T$ holds for a \texttt{RootedH3Tree} $T$, then $\texttt{Zero}(T')$ holds for every tree $T'$ obtained by attaching $k \ge 0$ additional direct leaves to the center $c$.
+\end{lemma}
+
+\begin{proof}
+Let $f : V(T) \to \{0,\dots,n\}$ be a $0$-centered graceful labeling of $T$. In the language of \texttt{KCutClosure.lean}, the trivial top cut at threshold $n+1$ with gap $k$ shifts no existing vertex labels ($f(v) < n+1$ for all $v \in V(T)$) and attaches $k$ new leaves directly to $c$ (where $f(c)=0$) with labels $n+1, n+2, \dots, n+k$. Since $f(c)=0$, the $k$ new edges receive weights $n+1, \dots, n+k$, preserving bijectivity of both vertex labels and edge weights onto $\{0,\dots,n+k\}$ and preserving $f(c)=0$.
+\end{proof}
+
+\subsection{Five-Way Partition and Exact Reductions}
+
+In \texttt{Superdock62Partition.lean}, let $\mathrm{nonemptyRows}(T)$ be the concatenation of all shallow rows $[0^{t_j}]$ and deep rows $b.\texttt{stars} \concat [0^{b.\texttt{p}}]$, partitioned into even-length rows $\mathrm{even}(T)$ and odd-length rows $\mathrm{odd}(T)$. Define for each $r \in \N$:
+\[
+  \mathrm{Part}(D, r) \;\;:\Longleftrightarrow\;\; D.\texttt{centerLeaves} = r \;\wedge\; |\mathrm{even}(D)| + r = 4 \;\wedge\; |\mathrm{odd}(D)| \equiv 1 \pmod 2.
+\]
+
+\begin{proposition}[\texttt{Partition.part\_iff} and \texttt{Partition.target\_iff}]
+\label{prop:part}
+For every \texttt{Diam6Tree} $D$ and $r \in \N$, $\mathrm{Part}(D,r) \iff (\Hyp(D) \wedge D.\texttt{centerLeaves}=r)$. In particular $0 \le r \le 4$, and Conjecture~\ref{conj:sd62} is equivalent to the conjunction of the five disjoint subgoals $\mathrm{Goal}(r) := \forall D,\; \mathrm{Part}(D,r) \to \Res(D)$ for $r \in \{0,1,2,3,4\}$.
+\end{proposition}
+
+\begin{proof}
+Every row in $\mathrm{nonemptyRows}(D)$ has positive length (since $t_j \ge 1$ and $b.\texttt{stars} \neq []$). Partitioning $\mathrm{nonemptyRows}(D)$ by length parity gives $|\mathrm{even}(D)| + |\mathrm{odd}(D)| + D.\texttt{centerLeaves} = \degc$ and $|\mathrm{even}(D)| + D.\texttt{centerLeaves} = \mathrm{evenRows}(D)$. Assuming $D.\texttt{centerLeaves}=r$, the condition $\mathrm{evenRows}(D) = 4$ is identical to $|\mathrm{even}(D)| + r = 4$ (which forces $r \le 4$), and under this equality $\degc = 4 + |\mathrm{odd}(D)|$ is odd if and only if $|\mathrm{odd}(D)|$ is odd. Splitting an arbitrary $D$ satisfying $\Hyp(D)$ by its value $r = D.\texttt{centerLeaves} \in \{0,1,2,3,4\}$ yields \texttt{target\_iff}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:reduction} (\texttt{SD62.target\_iff\_zero}) from Theorem~\ref{thm:positive}]
+The forward direction is immediate. Conversely, suppose $\Hyp(T) \to \HasZero(T) \to \Res(T)$ for all $T$, and let $T$ satisfy $\Hyp(T)$. If $\HasZero(T)$ holds, we are done by assumption. Otherwise no nonempty row of $T$ contains $0$, so \texttt{Partition.positive\_iff} yields $T.\texttt{starsB} = []$ and $b.\texttt{p} = 0$ for all $b \in T.\texttt{branchesA}$. Theorem~\ref{thm:positive} then gives $\Res(T)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:extra} (\texttt{SD62.positive\_extra\_leaves}) from Theorem~\ref{thm:positive}]
+Let $S$ be the \texttt{Diam6Tree} obtained from $D$ by setting $S.\texttt{centerLeaves} := r$ while keeping \texttt{branchesA} and \texttt{starsB} unchanged. Because $D.\texttt{starsB} = []$ and $b.\texttt{p} = 0$ for all $b \in D.\texttt{branchesA}$, the nonempty rows of $S$ coincide with $\mathrm{deep}(D) = \{b.\texttt{stars} : b \in D.\texttt{branchesA}\}$, so $|\mathrm{even}(S)| = |\mathrm{evenPart}(D)|$. The hypotheses $|\mathrm{evenPart}(D)| + r = 4$ and $(|\texttt{branchesA}| + r) \equiv 1 \pmod 2$ therefore establish $\Hyp(S)$. Applying Theorem~\ref{thm:positive} to $S$ yields $\texttt{Zero}\;S$, and applying Lemma~\ref{lem:add-leaves} with $D.\texttt{centerLeaves} - r \ge 0$ restores all remaining direct leaves, yielding $\Res(D)$.
+\end{proof}
+
+Table~\ref{tab:partition} summarizes the exact Lean~4 resolution of all five all-positive subgoals and the main \texttt{HasZero} families currently verified inside \texttt{Superdock62Unified.Covered}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+$r$ & Exact row counts & All-positive Lean theorem & Selected verified \texttt{HasZero} families \\
+\midrule
+$0$ & $E=4,\; O$ odd & \texttt{complete} (\texttt{Superdock62}) & \texttt{nonempty}, \texttt{oddOdd}, \texttt{mixedSquare}, \texttt{gapLift.arch} \\
+$1$ & $E=3,\; O$ odd & \texttt{one\_leaf} (\texttt{Superdock62Four}) & \texttt{mixedSquare}, \texttt{gapLift.arch} \\
+$2$ & $E=2,\; O$ odd & \texttt{two\_leaves} (\texttt{Superdock62Two}) & \texttt{quadCutR2}, \texttt{shifted} \\
+$3$ & $E=1,\; O$ odd & \texttt{three\_leaves} (\texttt{Superdock62Three}) & \texttt{shifted}, \texttt{gapLift.duo}, \texttt{gapLift.relay} \\
+$4$ & $E=0,\; O \ge 3$ odd & \texttt{four\_complete} (\texttt{Superdock62Terminal}) & \texttt{four\_uniform}, \texttt{four\_even\_pivots}, \texttt{quadCutR4}, \dots \\
+\bottomrule
+\end{tabular}
+\caption{Exact five-way partition of Superdock's Conjecture~6.2 in \texttt{Superdock62Unified.lean}. Every all-positive case ($0 \le r \le 4$) is completely settled; arbitrary extra center leaves above $r$ follow from Corollary~\ref{cor:extra}.}
+\label{tab:partition}
+\end{table}
+
+% ============================================================================
+\section{Paired Peeling, Prefix Phase Invariant, and Conditional Recall}
+\label{sec:peel}
+% ============================================================================
+
+To eliminate the center degree $D$ as an unbounded parameter, the all-positive proofs operate in a two-lane interval-cover regime (\texttt{Superdock62TwoLane}, \texttt{OddDegreeFull}): roots occupy alternating extreme labels $n, 1, n-1, 2, \dots$; peeling two branches at a time removes two outer ranks and increments a rank shift $k \mapsto k+1$, while tracking a single binary entry phase $i \in \{\mathrm{false}, \mathrm{true}\}$, encoded numerically by $\bit(\mathrm{false}) = 0$ (normal entry) and $\bit(\mathrm{true}) = 2$ (displaced entry).
+
+For any list of positive star sizes $a$, write $o(a)$ for the count of odd entries and $e(a)$ for the count of even entries, so $|a| = o(a) + e(a)$. An \emph{odd row} (\texttt{OddRow}\;$a$) is a list of positive integers of odd length; hence exactly one of $o(a)$ and $e(a)$ is odd. Define the binary \emph{pivot parity} $\pivot(a) \in \{\mathrm{false},\mathrm{true}\}$ to be $\mathrm{true}$ if $o(a)$ is odd (so $e(a)$ is even) and $\mathrm{false}$ if $e(a)$ is odd (so $o(a)$ is even). For a list of rows $rs$, define its total even-star count $\toll(rs) := \sum_{a \in rs} e(a)$.
+
+\begin{lemma}[Pivot Parity and Prefix Phase Law; \texttt{Prefix.same}, \texttt{Prefix.phase}]
+\label{lem:phase}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item For any two odd rows $a, b$, $\pivot(a) = \pivot(b)$ if and only if $e(a) + e(b) \equiv 0 \pmod 2$.
+  \item Every valid paired-star transition $\mathrm{Pairs}(i, j, w)$ constructed from odd-star pairs (\texttt{oo}) and even-star pairs (\texttt{ee}) satisfies
+  \[
+    (\bit(i) + e(w)) \bmod 4 = \bit(j).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows directly from the definition of $\pivot$: since $|a| = o(a)+e(a)$ and $|b| = o(b)+e(b)$ are both odd, $\pivot(a)=\pivot(b)$ holds iff $e(a) \equiv e(b) \pmod 2$, i.e., $2 \mid (e(a)+e(b))$.
+
+For part~(b), we induct on the derivation of $\mathrm{Pairs}(i, j, w)$. For the empty word $w = []$, $j = i$ and $e([]) = 0$, so $(\bit(i) + 0) \bmod 4 = \bit(i)$. Prepending an odd-star pair $(x,y)$ (\texttt{oo}) leaves both $i$ and $e(w)$ unchanged. Prepending an even-star pair $(x,y)$ (\texttt{ee}) toggles $i \mapsto \neg i$ (switching $\bit$ between $0$ and $2$, i.e., adding $2 \pmod 4$) and increments $e(w)$ by $2$; hence $(\bit(i) + e(x::y::w)) \equiv (\bit(\neg i) + e(w)) \equiv \bit(j) \pmod 4$.
+\end{proof}
+
+\subsection{General Paired Peeling (\texttt{OddDegreeFull.reduce\_pairs})}
+
+Write $\mathrm{Dry}(rs)$ if every row in $rs$ contains no even stars ($e(a) = 0$ for all $a \in rs$). An entry phase $i$ is \emph{admissible} for fixed rows $F$ and odd-row pool $P$ (\texttt{Allowed}\;$i\;F\;P$) if whenever $i = \mathrm{true}$ and $\mathrm{Dry}(F)$ holds, we have $|P| \ge 3$ and $\neg \mathrm{Dry}(P)$ (that is, a displaced entry with all-odd fixed rows requires at least one even star remaining in the pool to absorb the phase shift).
+
+\begin{theorem}[General Paired Peeling; \texttt{OddDegreeFull.reduce\_pairs}]
+\label{thm:peel}
+Fix any list $F$ of rows (empty rows, shallow rows, and level-$2$ zeros are allowed) and an integer $n_0 \ge 3$. Suppose that for every pool $P_0$ of $n_0$ positive odd rows, every admissible phase $j$ (\texttt{Allowed}\;$j\;F\;P_0$), and every rank shift $l \ge 0$, the combined profile $F \concat P_0$ admits a two-lane solution $\mathrm{Solved}(l, j, F \concat P_0)$. Then for every pool $P$ of $n_0 + 2m$ ($m \ge 0$) positive odd rows, every admissible phase $i$, and every shift $k \ge 0$, $\mathrm{Solved}(k, i, F \concat P)$ holds.
+\end{theorem}
+
+\begin{proof}
+We induct on $m$ uniformly over $P$, $i$, and $k$. The base case $m = 0$ is the hypothesis. For $m+1$, $|P| = n_0 + 2m + 2 \ge 5$. By \texttt{keep\_pair}, we extract two rows $x, y \in P$ with $\pivot(x) = \pivot(y)$ leaving a remainder $t$ of length $n_0 + 2m$ such that \emph{if $\neg \mathrm{Dry}(P)$ then $\neg \mathrm{Dry}(t)$} (explicitly: if $P$ contains an even-star row, set one aside; among the remaining $\ge 4$ rows, pigeonhole on the two pivot classes selects two rows $x, y$ of equal pivot).
+
+Each odd row splits via \texttt{tip} into a single pivot star ($P_x$ or $Q_y$) of parity matching $\pivot(x) = \pivot(y)$ plus paired stars ($A$ and $B$). Pairing the two tips $(P_x, Q_y)$ with $A$ and $B$ produces a valid two-row prefix transition $\mathrm{Pairs}(i, j, A \concat [Q_y, P_x] \concat B)$ and geometric path \texttt{paired} at shift $k$, advancing the shift to $k+1$ and the phase to $j$. We verify $\mathrm{Allowed}(j, F, t)$: suppose $j = \mathrm{true}$ and $\mathrm{Dry}(F)$ holds. Then $|t| = n_0 + 2m \ge 3$. If $\mathrm{Dry}(t)$ held, the protection property of \texttt{keep\_pair} would force $\mathrm{Dry}(P)$ and hence $\mathrm{Dry}([x, y])$, so the prefix path contains only \texttt{oo} steps and leaves the phase invariant ($i = j = \mathrm{true}$); this contradicts $\mathrm{Allowed}(i, F, P)$. Thus $\neg \mathrm{Dry}(t)$, establishing $\mathrm{Allowed}(j, F, t)$. By induction hypothesis, $\mathrm{Solved}(k+1, j, F \concat t)$ holds; prepending the peeled pair $[x, y]$ via \texttt{Solved.prepend} and permuting rows yields $\mathrm{Solved}(k, i, F \concat P)$.
+\end{proof}
+
+Applying Theorem~\ref{thm:peel} with $n_0 = 3$ together with its four-even-row counterpart \texttt{reduce\_even} reduces:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item the $4t+2$ even-row regime of Theorem~\ref{thm:odd-even} to 5-row and 7-row narrow base tables (\texttt{OddDegreeFull.full\_4t2}, combined with \texttt{Superdock62} for $4t$ even rows to yield \texttt{OddDegreeEven.even\_rows});
+  \item the $r=1$, $D \ge 6$ regime (\texttt{sd62\_one\_leaf}) to $F$ = one empty row plus three positive even rows and $n_0 = 3$ odd rows;
+  \item the $r=2$, $D \ge 5$ regime directly to Theorem~\ref{thm:odd-even} plus Lemma~\ref{lem:add-leaves}.
+\end{itemize}
+
+\subsection{Prescribed Prefix Parity and Conditional Recall (\texttt{SD62Prefix}, \texttt{SD62Keep}, \texttt{SD62Recall})}
+
+For $r=3$ ($E=1$, $O = 2n+3$), a fixed two-column layout cannot absorb every displaced base of size $O=3$: exhaustive verification in \texttt{audit/check\_sd62\_columns.py} confirms that for $a \in \{1,2\}$, the $r=3$ trees with rows $[],[],[],[a,a],[3-a],[3-a],[3-a]$ admit no standard two-column completion with $z \in \{1,3\}$ retained center leaves (enumerating both starting directions and all $5^5$ slot assignments leaves only two candidate words \texttt{10143} and \texttt{10323}, none of whose four leaf-multiplicity sequences closes). Rather than enlarging the base uniformly to $O=5$, we separate the choice of peeled prefix from the choice of terminal block and recall a single pair only when the peeled prefix flips the entry phase.
+
+\begin{theorem}[Prescribed Prefix Lift; \texttt{SD62Prefix.lift}]
+\label{thm:prefix}
+Let $rs$ be a list of $2n$ positive odd rows with $\toll(rs) \equiv 0 \pmod 2$. For every shift $k \ge 0$ and entry phase $i$, there exists a phase $j$ satisfying $(\bit(i) + \toll(rs)) \bmod 4 = \bit(j)$ such that for every terminal block $t$, $\mathrm{Solved}(k+n, j, t) \implies \mathrm{Solved}(k, i, rs \concat t)$.
+\end{theorem}
+
+\begin{proof}
+We induct on $n$. For $n=0$, $rs = []$, $\toll([]) = 0$, and $j = i$. For $n+1$, $|rs| = 2n+2 \ge 2$. If $n=0$ ($|rs|=2$), the hypothesis $\toll(rs) \equiv 0 \pmod 2$ gives $2 \mid (e(a)+e(b))$, so Lemma~\ref{lem:phase}(a) yields $\pivot(a)=\pivot(b)$. If $n \ge 1$ ($|rs| \ge 3$), pigeonhole on the first three rows (\texttt{three\_pivots}) extracts two rows $x, y$ with $\pivot(x) = \pivot(y)$ and remainder $v$ of length $2n$. Since $2 \mid (e(x)+e(y))$ by Lemma~\ref{lem:phase}(a), we retain $2 \mid \toll(v)$. As in Theorem~\ref{thm:peel}, pairing $(x,y)$ produces a valid prefix transition to phase $u'$ with $(\bit(i) + e(x) + e(y)) \bmod 4 = \bit(u')$ by Lemma~\ref{lem:phase}(b) (since the transition word is a permutation of $x \concat y$). Applying the induction hypothesis to $v$ at shift $k+1$ and phase $u'$ gives a final phase $j$ with $(\bit(i) + \toll(rs)) \bmod 4 = \bit(j)$ and prepends $[x, y]$ via \texttt{Solved.prepend}.
+\end{proof}
+
+\begin{theorem}[Guard Selection and Conditional Pair Recall; \texttt{Recall.keep}, \texttt{flipPair}, \texttt{Finish.recall}]
+\label{thm:recall}
+Let $rs$ be a list of $2n+3$ positive odd rows.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Guard selection (\texttt{Recall.keep}):} There is a partition $rs \sim os \concat ps$ with $|os| = 3$, $|ps| = 2n$, $\toll(ps) \equiv 0 \pmod 2$, and the guard invariant $\mathrm{Guard}(os, ps)$: (i) if every row in $os$ is a single odd star, then every row in $ps$ is a single odd star; (ii) if every row in $os$ has $o(x)=0$ and at most one row in $os$ has length $>1$, then every row in $ps$ is a single even star.
+  \item \emph{Conditional pair recall (\texttt{Recall.flipPair}):} Whenever $\toll(ps) \equiv 2 \pmod 4$, there exist two rows $u, v \in ps$ and remainder $ts$ with $ps \sim u :: v :: ts$, $\toll(ts) \equiv 0 \pmod 4$, and $(e(u)\bmod 4,\, e(v)\bmod 4) \in \{(1,1),(3,3),(0,2)\}$ (up to swapping $u,v$).
+\end{enumerate}
+Consequently, any terminal configuration $os$ that solves normal entry ($i=0$) both for $os$ itself and for the three augmented 5-row bases $os \concat [(0,1,3),(0,1,3)]$, $os \concat [(0,3,3),(0,3,3)]$, and $os \concat [(1,0,3),(1,2,3)]$ solves $os \concat ps$ for every even-toll prefix $ps$ without requiring displaced entry ($i=2$).
+\end{theorem}
+
+\begin{proof}
+For part~(a), first check whether every row in $rs$ satisfies $o(x)=0$. If so, pick up to two rows of length $>1$ (\texttt{choose Plain}); otherwise pick one row with $o(x) > 0$, and then pick a second row that is not a single odd star if one exists (\texttt{choose Light}). Let $v$ be the remaining $2n+1$ rows. By induction on $n$ (\texttt{Recall.last}): if $n=0$, the single row $z \in v$ leaves $t=[]$ with $\toll([])=0$; if $n \ge 1$, \texttt{three\_pivots} removes an equal-pivot pair $(x,y)$ (whose even-star sum is even by Lemma~\ref{lem:phase}(a)) and induction on the remaining $2n-1$ rows extracts $z$ and $u$ with $2 \mid \toll(u)$, so setting $ps = x :: y :: u$ satisfies $2 \mid \toll(ps)$. Both guard clauses hold directly from the two \texttt{choose} selections.
+
+For part~(b), induct on $k = |ps|/2$ assuming $\toll(ps) \equiv 2 \pmod 4$ (so $k \ge 1$). Extract an equal-pivot pair $(x,y)$ (using \texttt{three\_pivots} if $k \ge 2$, or the sole pair if $k=1$), so $2 \mid (e(x)+e(y))$ and hence $e(x)+e(y) \equiv 0$ or $2 \pmod 4$. If $e(x)+e(y) \equiv 2 \pmod 4$, return $(x,y)$; otherwise $e(x)+e(y) \equiv 0 \pmod 4$, so the remainder $t$ still satisfies $\toll(t) \equiv 2 \pmod 4$ and induction finds $(u,v)$ inside $t$. Since $e(u)+e(v) \equiv 2 \pmod 4$, the unordered pair $\{e(u)\bmod 4, e(v)\bmod 4\}$ is necessarily $\{1,1\}$, $\{3,3\}$, or $\{0,2\}$, and removing $(u,v)$ leaves $\toll(ts) \equiv 2 - 2 \equiv 0 \pmod 4$.
+
+Finally, if $\toll(ps) \equiv 0 \pmod 4$, Theorem~\ref{thm:prefix} lifts the normal-entry ($i=0$) base solution for $os$ across all of $ps$. If $\toll(ps) \equiv 2 \pmod 4$, part~(b) moves $(u,v)$ into the base to match one of the three augmented normal-entry cases, and Theorem~\ref{thm:prefix} lifts that solution across the remaining prefix $ts$ (which now has $\toll(ts) \equiv 0 \pmod 4$, preserving $i=0$). Remaining center leaves up to $r=3$ are restored by Lemma~\ref{lem:add-leaves}.
+\end{proof}
+
+\subsection{Decoupling Conceptual Reductions from Finite Rule Tables}
+
+Every finite base-case rule table used in Theorem~\ref{thm:positive} and Theorem~\ref{thm:odd-even} is strictly separated from the unbounded reduction proofs above and stored as an auditable text certificate in \texttt{certificates/}, compiled to Lean proof terms via deterministic Python exporters and independently replayed by arithmetic verifiers (Table~\ref{tab:tables}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Subcase & Lean driver & Rules & Payments & Independent verifier \\
+\midrule
+$r=0$ complete ($4$ even) & \texttt{Superdock62} & 330 & --- & \texttt{check\_superdock62.py} \\
+Odd $D \ge 5$, $4t+2$ even & \texttt{OddDegreeFull} & 1,173 & 23 & \texttt{check\_odd\_degree\_tails.py} \\
+$r=1$, $D \ge 6$ & \texttt{Superdock62One} & 1,419 & 23 & \texttt{check\_sd62\_one.py} \\
+$r=1$, $D = 4$ & \texttt{Superdock62Four} & 153 & 17 & \texttt{check\_sd62\_four.py} \\
+$r=2$, $D = 3$ & \texttt{Superdock62Two} & 42 & 17 & \texttt{check\_sd62\_two.py} \\
+$r=3$, $D = 2$ & \texttt{Superdock62Duo} & 28 & 17 & \texttt{check\_sd62\_duo.py} \\
+$r=3$, $D \ge 4$ (recall) & \texttt{Superdock62Three} & 369 & 21 & \texttt{check\_sd62\_recall.py} \\
+\bottomrule
+\end{tabular}
+\caption{Finite base-case rule tables supporting Theorems~\ref{thm:positive} and~\ref{thm:odd-even}. All star sizes, branch lengths, and center degrees remain unbounded via structural pumping and Theorems~\ref{thm:peel}--\ref{thm:recall}; every table is kernel-checked in Lean~4 without \texttt{native\_decide}.}
+\label{tab:tables}
+\end{table}
+
+% ============================================================================
+\section{Explicit Table-Free \texttt{OpenCut} Skeletons}
+\label{sec:cuts}
+% ============================================================================
+
+When a residual family lies outside the two-column base tables---notably homogeneous-parity rows at $D \in \{2,3,4\}$ or unbounded single-star fans selected by \texttt{Guard} in Theorem~\ref{thm:recall}(a)---the modules \texttt{SD62Layout}--\texttt{SD62Strip} provide a general non-contiguous skeleton engine \texttt{Built.close}.
+
+A \texttt{Block} $p = (\texttt{size}, \texttt{edge}, \texttt{due})$ specifies a partial labeling of $p.\texttt{size}$ fixed non-root vertices (so $p.\texttt{size}+1$ vertices including $c=0$) with prescribed edge predicate $p.\texttt{edge} \subseteq \N \times \N$ and pending leaf-host multiset $p.\texttt{due}$. The predicate $\texttt{Built}(c, 0, V(T)\setminus\{c\}, p)$ certifies that $V(T)\setminus\{c\}$ splits into $p.\texttt{size}$ fixed vertices whose parent-child labels realize $p.\texttt{edge}$ and $|p.\texttt{due}|$ unlabelled leaf vertices whose parent labels equal $p.\texttt{due}$.
+
+\begin{proposition}[Skeleton Closure; \texttt{SD62Layout.Built.close}]
+\label{prop:built-close}
+Suppose $\texttt{Built}(c, 0, V(T)\setminus\{c\}, p)$ holds with $p.\texttt{size} + 1 = x + y + 2c$, such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=1pt]
+  \item every label $j \in (0, c+x) \cup (n-y-c, n]$ is realized by $p.\texttt{edge}$ (\texttt{Marked});
+  \item every edge weight $d \in (0, c) \cup (n-x-y-c, n]$ is realized by $p.\texttt{edge}$ (\texttt{Weighed});
+  \item there is a Stage-$2$ walk $\mathrm{Reach}(n, x, y, p.\texttt{due})$.
+\end{enumerate}
+Then $\texttt{Zero}\;T$ holds.
+\end{proposition}
+
+\begin{proof}[Proof idea]
+The remaining unlabelled leaves have cardinality $m = n - p.\texttt{size} = n + 1 - x - y - 2c$. Starting from $a = c + x$ and weight lower bound $c$, we have $a + m = n + 1 - y - c$ and $c + m = n + 1 - x - y - c$, matching the exact uncovered open intervals $[c+x,\, n-y-c]$ and $[c,\, n-x-y-c]$. Because every pending leaf's parent lies in the fixed set, \texttt{Reach.fill} assigns the $m$ free leaves to fill $\Filled(g, c+x, c, m)$ without modifying any fixed vertex label, and Lemma~\ref{lem:grid-step} (\texttt{close\_grid}) closes $\texttt{Zero}\;T$.
+\end{proof}
+
+Crucially, \texttt{Slots.perm} and \texttt{Forest.perm} handle arbitrary star permutations and row permutations, \texttt{Slots.strip} and \texttt{Forest.fan} lay out arbitrarily long runs of stars or single-star rows in consecutive outer intervals, and \texttt{Free.more} attaches arbitrary additional center leaves via Lemma~\ref{lem:add-leaves}. Table~\ref{tab:cuts} catalogs the ten explicit, table-free \texttt{OpenCut} skeletons proved in Lean~4; let $W := \texttt{RUDRURLU}$ denote the $4$-star even-pair cycle.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}p{2.9cm}p{3.6cm}p{3.4cm}p{4.3cm}@{}}
+\toprule
+Skeleton (module) & Row structure ($a,b,h,q \ge 0$) & Gap $(x,y,c)$ & Stage-2 walk \\
+\midrule
+\texttt{Twin.free} (\texttt{SD62Twin}) & $O^{2a+2},\; O^{2b+1},\; E^{4h+2}$ & $(1,\, 0,\, a+b+2h+4)$ & $(\texttt{RU})^{b+1} W^h \texttt{RRUU}(\texttt{RU})^a\texttt{R}$ \\
+\texttt{Pin.free} (\texttt{SD62Pin}) & $O^{2s},\; E^2,\; E^1$ ($s\ge 1$) & $(1,\, 0,\, s+3)$ & $\texttt{RRULU}(\texttt{RU})^s$ \\
+\texttt{Arch.free} (\texttt{SD62Arch}) & $O^{2a+2},\; O^{2b+2},\; E^{4h+2},\; E^1$ & $(2,\, 1,\, a+b+2h+5)$ & $\texttt{UURURRU}(\texttt{RU})^{a+b}\texttt{R}$ $(\texttt{URLURUDR})^h\texttt{UU}$ \\
+\texttt{Merge.free} (\texttt{SD62Merge}) & $E^{2a+2},\; E^{2b+2},\; O^2,\; O^1$ ($2\mid a+b$) & $(1,\, 2,\, a+b+4)$ & $\texttt{LURRURUDRU}\, W^{(a+b)/2}\texttt{RR}$ \\
+\texttt{Duo.eo} (\texttt{SD62DuoEO}) & $E^{4a+2+2d},\; O^{2b+1}$ ($d\in\{0,1\}$) & $(1,\, 0,\, 2a+b+2d+3)$ & $\texttt{UU}\, W^a \texttt{RR}(\texttt{UR})^b(\texttt{UURR})^d\texttt{U}$ \\
+\texttt{Duo.oe} (\texttt{SD62DuoOE}) & $O^{2b+2},\; E^{4a+3+2d}$ ($d\in\{0,1\}$) & $(0,\, 2,\, 2a+b+d+4)$ & $\texttt{URRURU}\, W^a \texttt{RR}(\texttt{UR})^b(\texttt{UURR})^d$ \\
+\texttt{Relay.eo} (\texttt{SD62RelayEO}) & $E^{2a+2},\; (O^1)^{2q+3}$ & $(q+2,\, q+2,\, q+a+3)$ & $\texttt{UURDRUU}\, W^{\lfloor a/2\rfloor}[\texttt{RUDR}]$ $(\texttt{UR}/\texttt{RU})^q$ \\
+\texttt{Relay.crossed} (\texttt{SD62RelayCross}) & $O^{2a+2},\; (E^1)^{4h+3}$ ($q=2h$) & $(q+1,\, q+2,\, q+a+4)$ & $\texttt{RRUU}\, W^h (\texttt{RU})^{a+1}\texttt{RR}$ \\
+\texttt{Relay.pinned} (\texttt{SD62RelayPin}) & $O^{2a+2},\; (E^1)^{4h+5}$ ($q=2h+1$) & $(q+2,\, q+1,\, q+a+3)$ & $W^h \texttt{RRULUURDRUU}(\texttt{RU})^a$ \\
+\texttt{Relay.triple} (\texttt{SD62RelayTriple}) & $O^{2a+2},\; E^1,\; E^1,\; E^3$ & $(2,\, 2,\, a+4)$ & $\texttt{RLUU}(\texttt{RU})^a\texttt{RURUDRUU}$ \\
+\bottomrule
+\end{tabular}
+\caption{Table-free \texttt{OpenCut} skeletons formalized in Lean~4 ($O^k$ denotes $k$ positive odd stars; $E^k$ denotes $k$ positive even stars; $(x,y,c)$ satisfies $p.\texttt{size}+1 = x+y+2c$). Every skeleton closes arbitrary independent star sizes without finite lookup tables.}
+\label{tab:cuts}
+\end{table}
+
+\begin{example}[Worked Blueprint: \texttt{Arch.free} in \texttt{SD62Arch.lean}]
+\label{ex:arch}
+Consider five rows $[],\, xs,\, ys,\, es,\, [w]$ with $xs = i::j::(al\concat ah)$ ($|al|=|ah|=a$, all odd), $ys = f::g::(bl\concat bh)$ ($|bl|=|bh|=b$, all odd), $es = u::v::(el\concat eh)$ ($|el|=|eh|=2h$, all even), and $w$ even. Set $c := a+b+2h+5$ and $(x,y) := (2, 1)$, so $p.\texttt{size} = 2c + 2 = 2a + 2b + 4h + 12$ fixed non-root vertices:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item The empty row $[]$ places its direct leaf at $n-2$ (center edge weight $n-2$).
+  \item Row $xs$ is rooted at $1$ with stars $i, j$ at $n-3,\, n-(5+a+b)$ and strips $al$ on $[6,\, 6+a)$ and $ah$ on $(n-5-a,\, n-5]$.
+  \item Row $ys$ is rooted at $n$ with stars $f, g$ at $3, 5$ and strips $bl$ on $[6+a,\, 6+a+b)$ and $bh$ on $(n-5-a-b,\, n-5-a]$.
+  \item Row $es$ is rooted at $n-1$ with stars $u, v$ at $n-4,\, 6+a+b+2h$ and strips $el$ on $[6+a+b,\, 6+a+b+2h)$ and $eh$ on $(n-5-a-b-2h,\, n-5-a-b]$.
+  \item Row $[w]$ is rooted at $4$ with its sole star $w$ at label $2$ (note that the root $4$ and child $2$ exchange their usual order, producing center edge weight $4$ and child edge weight $2$).
+\end{itemize}
+Direct interval arithmetic shows that the fixed labels cover $(0,\, c+2) \cup (n-1-c,\, n]$ and the fixed edge weights cover $(0,\, c) \cup (n-3-c,\, n]$. Starting from $(x,y)=(2,1)$, the Stage-$2$ walk \texttt{Arch.pay} consumes $w$ at $2$ (\texttt{UU}), then $i$ at $n-3$ (\texttt{R}), $f$ at $3$ (\texttt{U}), $u$ at $n-4$ (\texttt{RR}), $g$ at $5$ (\texttt{U}), the odd pairs $(al, ah)$ and $(bl, bh)$ via \texttt{RU} runs, $j$ at $n-(5+a+b)$ (\texttt{R}), the even pairs $(el, eh)$ via $h$ cycles of \texttt{URLURUDR}, and finally $v$ at $6+a+b+2h$ (\texttt{UU}). Crucially for Section~\ref{sec:gap}, the star $w$ sits directly at $x=2$, while the three roots $n-2,\, n-1,\, n$ all lie within distance $1$ of $n-y = n-1$.
+\end{example}
+
+% ============================================================================
+\section{Table-Free Shared-Leaf Interval Transfer Algebra}
+\label{sec:gap}
+% ============================================================================
+
+By Corollary~\ref{cor:reduction}, closing Conjecture~\ref{conj:sd62} reduces entirely to the $\HasZero$ frontier. Observe that appending $2z$ level-$2$ leaves (\texttt{Slots.zeros}\;$q\;(2z)$) to a deep branch rooted at host label $q$, or replacing a direct center leaf $[]$ (\texttt{Slots.nil}\;$q$) by an even shallow branch $[0^{2s}]$ (\texttt{Slots.zeros}\;$q\;(2s)$), leaves $p.\texttt{size}$, $p.\texttt{edge}$, \texttt{Marked}, and \texttt{Weighed} \emph{strictly unchanged}---it merely inserts $2z$ (or $2s$) copies of $q$ into $p.\texttt{due}$.
+
+In this section we give complete, self-contained proofs of the shared-leaf transfer algebra (\texttt{SD62Slide}--\texttt{SD62Gap}) and its concrete instantiation into three unbounded $\HasZero$ families (\texttt{SD62GapLift}, Theorem~\ref{thm:gaplift}).
+
+\subsection{Lexicographic Greedy Matching (\texttt{SD62Slide.lean})}
+
+\begin{definition}[Available Room and Matching; \texttt{Slide.Room}, \texttt{Slide.Match}]
+For $p, q, h \in \N$ and lists $X, Y$ of natural numbers, write $\Room(p, q, h; X, Y)$ if there exists a duplicate-free list $S$ with $|S| \ge h$ such that for every $a \in S$, $a \in X$ and there exists $b \in Y$ satisfying $p + a = q + b$. For a multiset (list) of receiver hosts $qs$, write $\Match(p, qs, X, Y)$ if there exist triples $cs = [(q_k, x_k, y_k)]_k$ and leftover lists $L, R$ such that $(q_k)_k \sim qs$, $(x_k)_k \concat L \sim X$, $(y_k)_k \concat R \sim Y$, and $p + x_k = q_k + y_k$ for all $k$.
+\end{definition}
+
+\begin{lemma}[Initial Room and Lexicographic Drop; \texttt{Room.initial}, \texttt{Room.drop}]
+\label{lem:room}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item If $p \le q + d$ and $q \le p + d$, then for every $h \in \N$, $\Room(p, q, h;\, [0, h+d),\, [0, h+d))$ holds.
+  \item Suppose $\Room(p, u, h+1; X, Y)$ holds, $p + x = q + y$, and $(x, y)$ is lexicographically minimal with respect to $u$, i.e., for all $a \in X$ and $b \in Y$ with $p + a = u + b$, we have $x \le a$ and $(x = a \implies y \le b)$. Then $\Room(p, u, h;\, X \setminus \{x\},\, Y \setminus \{y\})$ holds (erasing one copy of $x$ from $X$ and one copy of $y$ from $Y$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(a), let $x_0 := \max(q - p, 0)$ and $y_0 := \max(p - q, 0)$, so $p + x_0 = q + y_0$ and $x_0, y_0 \le d$. Set $S := \{x_0 + i : 0 \le i < h\}$. Then $S$ is duplicate-free of size $h$, every $a = x_0 + i \in S$ satisfies $a < h + d$, and its partner $b = y_0 + i$ satisfies $b < h + d$ and $p + a = q + b$.
+
+For part~(b), let $S$ witness $\Room(p, u, h+1; X, Y)$, and define the single forbidden coordinate
+\[
+  t := x + \max(u - q, 0).
+\]
+Erasing at most one element $t$ from the duplicate-free list $S$ leaves $S' := S \setminus \{t\}$ duplicate-free of length $|S'| \ge |S| - 1 \ge h$. Fix any $a \in S'$; then $a \in X$, $a \neq t$, and there exists $b \in Y$ with $p + a = u + b$. By lexicographic minimality, $x \le a$ and $(x = a \implies y \le b)$. We verify that $a \neq x$ and $b \neq y$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item \emph{$a \neq x$:} If $u \le q$, then $\max(u-q,0)=0$, so $t = x$ and $a \neq t$ immediately gives $a \neq x$. If $u > q$ and $a = x$, then $u + b = p + x = q + y$, whence $b = y - (u - q) < y$, contradicting $y \le b$.
+  \item \emph{$b \neq y$:} If $b = y$, then $p + a = u + y = p + x + (u - q)$ (using $p+x = q+y$). Since $a \ge x$, we must have $u \ge q$, so $a = x + (u - q) = t$, contradicting $a \neq t$.
+\end{itemize}
+Because $a \in X$ with $a \neq x$ implies $a \in X \setminus \{x\}$ and $b \in Y$ with $b \neq y$ implies $b \in Y \setminus \{y\}$, $S'$ witnesses $\Room(p, u, h;\, X \setminus \{x\},\, Y \setminus \{y\})$.
+\end{proof}
+
+\begin{theorem}[Shared-Reserve Greedy Matching; \texttt{Slide.greedy}, \texttt{Slide.shared}]
+\label{thm:greedy}
+Let $p, d \in \N$ and let $qs$ be any list of natural numbers such that $|q - p| \le d$ for every $q \in qs$. Then $\Match(p, qs, [0, |qs|+d), [0, |qs|+d))$ holds.
+\end{theorem}
+
+\begin{proof}
+More generally, we prove by induction on $h = |qs|$ that if $\Room(p, q, h; X, Y)$ holds for every $q \in qs$, then $\Match(p, qs, X, Y)$ holds. For $h = 0$, $qs = []$ and $cs = [], L = X, R = Y$ suffices. For $h + 1$, pick any $q_0 \in qs$; its nonempty witness set gives at least one valid triple $(q_0, x_0, y_0)$ with $x_0 \in X$, $y_0 \in Y$, and $p + x_0 = q_0 + y_0$. By well-ordering of $\N$, choose the globally lexicographically minimal pair $(x, y) \in X \times Y$ for which there exists $q \in qs$ with $p + x = q + y$. For every remaining $u \in qs \setminus \{q\}$, global lexicographic minimality of $(x, y)$ implies the hypothesis of Lemma~\ref{lem:room}(b), so $\Room(p, u, h;\, X \setminus \{x\},\, Y \setminus \{y\})$ holds. By induction, $\Match(p, qs \setminus \{q\}, X \setminus \{x\}, Y \setminus \{y\})$ produces triples $cs$ and leftovers $L, R$; prepending $(q, x, y)$ to $cs$ yields $\Match(p, qs, X, Y)$. Applying Lemma~\ref{lem:room}(a) with $h = |qs|$ completes the proof.
+\end{proof}
+
+\subsection{Band Redistribution and Invariant-Coordinate Gap Transfers (\texttt{SD62Transfer}, \texttt{SD62Gap})}
+
+For lists of parents $qs$, child labels $vs$, and edge weights $ws$, write $\Deposit(qs, vs, ws)$ if there is a list of pairs (edges) $es \subseteq \N \times \N$ whose first projections permute to $qs$, whose second projections permute to $vs$, and whose absolute differences $|e_2 - e_1|$ permute to $ws$. Write $\atHost(b, vs) := [|v - b| : v \in vs]$ and, for $l, r, m \in \N$, define the symmetric double band
+\[
+  \bands(l, r, m) := [l,\, l+1,\, \dots,\, l+m-1] \concat [r,\, r-1,\, \dots,\, r-m+1].
+\]
+
+\begin{lemma}[Weight-Exchange Band Transfer; \texttt{Slide.exchange}, \texttt{Slide.transfer}]
+\label{lem:transfer}
+Let $p, b, l, r, d \in \N$ satisfy $l + r = p + b$, $l + 2(|qs|+d) \le r + 1$, and $|q - p| \le d$ for every $q \in qs$. Setting $m := |qs| + d$, we have
+\[
+  \Deposit\bigl(qs \concat qs \concat [b^{2d}],\; \bands(l, r, m),\; \atHost(b, \bands(l, r, m))\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Observe first the elementary exchange identity (\texttt{Slide.exchange}): for any $a, c, q, b \in \N$,
+\[
+  a + c = q + b \implies |a - q| = |c - b| \;\;\text{and}\;\; |c - q| = |a - b|,
+\]
+since $a - q = b - c$ in $\Z$.
+
+Apply Theorem~\ref{thm:greedy} to obtain $\Match(p, qs, [0, m), [0, m))$ with triples $cs = [(q_k, x_k, y_k)]_k$ and leftovers $L, R$ of combined length $|L| + |R| = 2m - 2|qs| = 2d$. Define $f(i) := l + i$ and $g(j) := r - j$. Since $l + 2m \le r + 1$, $j < m$ implies $j \le r$, so $g(j) = r - j$ involves no truncation. For every triple $(q_k, x_k, y_k) \in cs$, we have $p + x_k = q_k + y_k$, hence
+\[
+  f(x_k) + g(y_k) = (l + x_k) + (r - y_k) = (l + r) + x_k - y_k = (p + b) + (q_k - p) = q_k + b.
+\]
+Assign the two edges $(q_k, f(x_k))$ and $(q_k, g(y_k))$ for each $(q_k, x_k, y_k) \in cs$, and attach all leftover labels $f(L) \concat g(R)$ directly to the reserve host $b$. By the exchange identity, the edge weights of $(q_k, f(x_k))$ and $(q_k, g(y_k))$ equal $|g(y_k) - b|$ and $|f(x_k) - b|$, respectively---an exact transposition of their weights at host $b$. Together with the $2d$ edges $(b, v)$ for $v \in f(L) \concat g(R)$, the parent list permutes to $qs \concat qs \concat [b^{2d}]$, the child labels permute to $f([0, m)) \concat g([0, m)) = \bands(l, r, m)$, and the edge weights permute to $\atHost(b, \bands(l, r, m))$.
+\end{proof}
+
+Now define a \emph{gap state} $\Gap(T, x, y, c, ps)$ (\texttt{SD62Gap.lean}) to assert the existence of a \texttt{Block} $p$ with $\texttt{Built}(c, 0, V(T)\setminus\{c\}, p)$, $p.\texttt{due} \sim ps$, $p.\texttt{size} + 1 = x + y + 2c$, and the external label/weight coverage conditions~(i)--(ii) of Proposition~\ref{prop:built-close}.
+
+\begin{theorem}[Shared-Leaf Interval Transfer; \texttt{SD62Gap.Gap.share}, \texttt{Gap.mirror}, \texttt{GapLift.Gap.shareAuto}]
+\label{thm:gap-share}
+Let $T$ be a \texttt{RootedH3Tree} with $n = |E(T)|$ edges, and let $x, y, c, d \in \N$ with $c > 0$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=2pt]
+  \item \emph{Automatic capacity (\texttt{Gap.room\_of\_due}):} Every $\Gap(T, x, y, c, ps)$ satisfies the exact vertex-count identity $x + y + 2c + |ps| = n + 1$.
+  \item \emph{High-side absorption (\texttt{Gap.share} / \texttt{shareAuto}):} If $|q - (n - y)| \le d$ for every $q \in qs$, then
+  \[
+    \Gap\bigl(T,\, x,\, y,\, c,\, qs \concat qs \concat [x^{2d}] \concat ps\bigr)
+    \;\Longrightarrow\;
+    \Gap\bigl(T,\, x,\, y,\, c + |qs| + d,\, ps\bigr).
+  \]
+  \item \emph{Low-side absorption (\texttt{Gap.mirror} / \texttt{mirrorAuto}):} Symmetrically, if $|q - x| \le d$ for every $q \in qs$, then
+  \[
+    \Gap\bigl(T,\, x,\, y,\, c,\, qs \concat qs \concat [(n-y)^{2d}] \concat ps\bigr)
+    \;\Longrightarrow\;
+    \Gap\bigl(T,\, x,\, y,\, c + |qs| + d,\, ps\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(a), the underlying \texttt{Built} vertex bijection partitions the $n$ non-root vertices of $T$ into $p.\texttt{size}$ fixed vertices and $t$ unlabelled leaves. Constructing an agreeing valuation $f$ on the fixed vertices (which have no duplicates and exclude $c$) forces $|t| = |p.\texttt{due}| = |ps|$; substituting $p.\texttt{size} + 1 = x + y + 2c$ gives $x + y + 2c + |ps| = n + 1$.
+
+For part~(b), set $m := |qs| + d$, $b := x$, $p := n - y$, $l := c + x$, and $r := n - y - c$. By part~(a) applied to $qs \concat qs \concat [x^{2d}] \concat ps$, we have $x + y + 2c + 2m \le n + 1$, which gives $l + 2m \le r + 1$ and $c \le n - y$; also $l + r = (c + x) + (n - y - c) = p + b$. Lemma~\ref{lem:transfer} therefore yields
+\[
+  \Deposit\bigl(qs \concat qs \concat [x^{2d}],\; \bands(c+x, n-y-c, m),\; \atHost(x, \bands(c+x, n-y-c, m))\bigr).
+\]
+For every $0 \le i < m$, $c + x + i \ge x$ gives $|(c+x+i) - x| = c + i$, and $n - y - c - i \ge x$ (from $l + 2m \le r + 1$ and $c > 0$) gives $|(n-y-c-i) - x| = (n - x - y - c) - i$. Hence
+\[
+  \atHost\bigl(x,\, \bands(c+x, n-y-c, m)\bigr) = \bands(c,\, n-x-y-c,\, m).
+\]
+Installing the $2m$ edges of this deposit onto actual free leaves via \texttt{Built.install} (\texttt{SD62Install.lean}) augments the fixed vertex set by $2m$, covers the exact newly annexed label bands $[c+x, c+x+m) \cup (n-y-c-m, n-y-c]$ and weight bands $[c, c+m) \cup (n-x-y-c-m, n-x-y-c]$, leaves $(x, y)$ strictly unchanged, advances $c \mapsto c + m$, and leaves remaining due list $ps$.
+
+Part~(c) is completely symmetric with $b := n - y$ and $p := x$: here $|(c+x+i) - (n-y)| = (n-x-y-c) - i$ and $|(n-y-c-i) - (n-y)| = c + i$, which transposes the two weight bands and hence permutes identically to $\bands(c, n-x-y-c, m)$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:gaplift} (\texttt{SD62GapLift.lean}) and Concrete Witnesses}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gaplift}]
+For any \texttt{Forest} layout meeting the size, label, and weight bounds of Proposition~\ref{prop:built-close}, \texttt{GapLift.ofForest} packages the layout as $\Gap(T, x, y, c, p.\texttt{due})$. In each of the three families below, we append \texttt{Slots.zeros} blocks to the underlying table-free skeleton from Table~\ref{tab:cuts}, apply Theorem~\ref{thm:gap-share}(b) (\texttt{Gap.shareAuto}) using a single even star of size $\ge 2d+2$ at label $x$ (splitting $[x^w] = [x^{2d}] \concat [x^{w-2d}]$ so the residual star size $w - 2d \ge 2$ remains positive even), and close the resulting $\Gap(T, x, y, c + |qs| + d, \mathrm{baseDue})$ with the \emph{exact same} Stage-$2$ walk via \texttt{Gap.close}.
+
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=3pt]
+  \item \textbf{\texttt{arch\_zeros}:} Start from the skeleton of Example~\ref{ex:arch} with $(x,y,c) = (2, 1, a+b+2h+5)$ and $n - y = n - 1$. Replace \texttt{Slots.nil}\;$(n-2)$ by \texttt{Slots.zeros}\;$(n-2)\;(2s)$, append \texttt{Slots.zeros}\;$n\;(2z_1)$ to row $ys$, and append \texttt{Slots.zeros}\;$(n-1)\;(2z_2)$ to row $es$. Fixed edges and $(x,y,c)$ are unaltered; the extra due multiset is $qs \concat qs$ where $qs = [(n-2)^s] \concat [n^{z_1}] \concat [(n-1)^{z_2}]$. Every $q \in qs$ satisfies $|q - (n-1)| \le 1$, so Theorem~\ref{thm:gap-share}(b) with $d=1$ consumes $2$ reserve leaves from the anchor star $w \ge 4$ at label $x=2$ (leaving $w - 2 \ge 2$ even) and \texttt{Arch.pay} closes $\texttt{Zero}\;T$.
+  \item \textbf{\texttt{duoEO\_zeros}:} Start from \texttt{Duo.eo} ($|xs| \equiv 2$ or $4 \pmod 4$) with $(x,y) = (1, 0)$, $n - y = n$, and $c = 2a + b + 2d' + 3 > 0$. By hypothesis $\exists u \in xs$ with $u \ge 4$; using \texttt{Slots.perm}, move $u$ to the anchor position at label $x = 1$. Append \texttt{Slots.zeros}\;$(n-1)\;(2z_1)$ to row $xs$ and \texttt{Slots.zeros}\;$n\;(2z_2)$ to row $ys$. Then $qs = [(n-1)^{z_1}] \concat [n^{z_2}]$ satisfies $|q - n| \le 1$, so Theorem~\ref{thm:gap-share}(b) with $d=1$ donates $2$ reserve leaves from $u \ge 4$ (leaving $u-2 \ge 2$ even), and \texttt{Duo.body} closes $\texttt{Zero}\;T$ (applying \texttt{Free.more} twice when $|xs| \equiv 2 \pmod 4$ to restore the three center leaves).
+  \item \textbf{\texttt{relayEO\_zeros\_r3}:} Start from \texttt{Relay.eo} with $(x,y,c) = (q+2,\, q+2,\, q+a+3)$ and $n - y = n - (q+2)$. The anchor star $u \ge 2q+6$ sits at label $x = q+2$. Append \texttt{Slots.zeros} of sizes $2z_0, 2z_w, 2z_s$ to the three main rows rooted at $n-2, n, n-1$. For the high-side odd-star fan (\texttt{Forest.fan} with \texttt{s = true} and root offset $\mathrm{straight}\;3$, which assigns its $q$ branch roots to $n - (3 + i)$ for $0 \le i < q$), prove by induction on $bl$ (\texttt{forest\_fanWithZeros}) that replacing each singleton row $[b_i]$ with $[b_i, 0^{2z'_i}]$ preserves both the exact block size $2q$ and fixed edge predicate of \texttt{fan}, while appending $qs_{\mathrm{fan}} \concat qs_{\mathrm{fan}}$ to \texttt{due} where every $r \in qs_{\mathrm{fan}}$ equals $n - (3 + i)$ for some $0 \le i < q$. Let
+  \[
+    qs := [(n-2)^{z_0}] \concat [n^{z_w}] \concat [(n-1)^{z_s}] \concat qs_{\mathrm{fan}}.
+  \]
+  Taking $d := q + 2$, we have $2d + 2 = 2q + 6 \le u$, and every $r \in qs$ lies in $[n - (q+2),\, n]$: indeed $n - 2, n - 1, n \in [n - (q+2),\, n]$ and for $0 \le i < q$, $n - (q+2) \le n - (3+i) \le n$. Since $n - y = n - (q+2)$, every $r \in qs$ satisfies $0 \le r - (n-y) \le q+2 = d$. Theorem~\ref{thm:gap-share}(b) therefore absorbs all $2|qs|$ level-$2$ leaves across all $q+3$ branches simultaneously using $2(q+2)$ reserve leaves from $u$, leaving $u - 2(q+2) \ge 2$ even; \texttt{Relay.eoStart} and \texttt{Relay.runs} close $\texttt{Zero}\;T$. Finally, three applications of \texttt{Free.more} attach the three empty rows, yielding the $r=3$ Superdock~6.2 family of center degree $D = 2q + 7$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{example}[Two Kernel-Checked Concrete \texttt{HasZero} Witnesses]
+Both instances below are formally proved to satisfy $\Hyp(D) \wedge \HasZero(D) \wedge \Res(D)$ in \texttt{audit/superdock62\_mixed\_witnesses.lean}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \texttt{gapLiftArchR0Tree} ($r=0$, $D=5$, $n=50$): $\texttt{starsB} = [4]$ ($s=2$), deep rows $[1,3]$, $[5,7,0,0]$ ($z_1=1$), $[2,4,0,0,0,0]$ ($z_2=2$), $[6]$ ($w=6$). Here $(x,y,c)=(2,1,5)$, $d=1$, $n-y=49$, and $qs = [48,48,50,49,49]$ ($|qs|=5$), so all hosts in $qs$ lie in $[48,50] = [n-y-1,\, n-y+1]$. Donating $2$ reserve leaves from $w=6$ shifts $c$ from $5$ to $11$, leaving $w-2=4$ for \texttt{Arch.pay}.
+  \item \texttt{gapLiftRelayR3Tree} ($r=3$, $q=2$, $D=11$, $n=79$; core $n_0=76$ prior to the three \texttt{Free.more} center leaves): deep rows $[10,2,0,0]$ ($u=10, z_0=1$), $[1,0,0,0,0]$ ($z_w=2$), $[3,0,0]$ ($z_s=1$), $[5]$, $[3,0,0,0,0]$, $[5,0,0]$ ($bl=[(3,2),(5,1)]$), $[7]$, $[9]$ ($bh=[7,9]$). On the $76$-edge core, $(x,y,c)=(4,4,5)$, $d=4$, $n_0-y=72$, and the five zero-bearing roots are $74, 76, 75, 73, 72 \in [72, 76] \subseteq [n_0-y-4,\, n_0-y+4]$. Donating $2d=8$ reserve leaves from $u=10$ absorbs all $14$ level-$2$ leaves ($|qs|=7$) across five branches simultaneously, advancing $c$ from $5$ to $16$ and leaving $u-8=2$ for \texttt{Relay.eoStart}, after which three applications of \texttt{Free.more} attach the three center leaves to reach $n=79$.
+\end{enumerate}
+\end{example}
+
+% ============================================================================
+\section{Zero-Mathlib Lean~4 Verification, Open Frontier, and Disclosure}
+\label{sec:verify}
+% ============================================================================
+
+\subsection{Lean~4 Kernel Audit and Independent Reproducibility}
+
+The formalization targets pure \textbf{Lean~4.36.0} with \texttt{lakefile.toml} declaring zero external dependencies (no Mathlib). Every module in the repository is audited by \texttt{audit/audit\_lean.py} under a hard 2.5\,GB per-process memory cap (\texttt{lean/safe\_lean.py} on Windows), verifying: (i) zero occurrences of banned tokens (\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{native\_decide}, \texttt{extern}); (ii) clean compilation with \texttt{lake build}; and (iii) exact parsing of \texttt{\#print axioms} (including multi-line wrapped reports) for every exported theorem.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Verification metric & Audited result \\
+\midrule
+Lean toolchain & \texttt{leanprover/lean4:v4.36.0} (zero Mathlib) \\
+Audited Lean modules & 191 modules (including \texttt{SD62GapLift}) \\
+Total Lean source lines & 126,273 lines \\
+Exported theorems checked by \texttt{\#print axioms} & 6,301 / 6,301 clean \\
+Distinct axioms observed & \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} \\
+\texttt{sorry} / \texttt{native\_decide} / disallowed axioms & 0 / 0 / 0 \\
+Independent Python regression suites (\texttt{check\_sd62\_*}, \texttt{check\_odd\_degree\_tails}) & 9 / 9 PASS \\
+Concrete \texttt{HasZero} kernel witnesses (\texttt{gapLiftArchR0}, \texttt{gapLiftRelayR3}) & PASS (standard axioms only) \\
+\bottomrule
+\end{tabular}
+\caption{Zero-trust audit summary reproduced by \texttt{python -B audit/audit\_lean.py --max-mb 2560 --timeout 180} and the Python regression suite.}
+\label{tab:audit}
+\end{table}
+
+To reproduce all checks from the repository root:
+\begin{verbatim}
+python -B audit/audit_lean.py --max-mb 2560 --timeout 180
+python -B audit/check_sd62_center.py
+python -B audit/check_odd_degree_tails.py
+\end{verbatim}
+
+\subsection{Explicit Remaining Open Frontier}
+
+By Corollary~\ref{cor:reduction}, the full Superdock Conjecture~\ref{conj:sd62} now reduces cleanly to $\forall T,\; \Hyp(T) \to \HasZero(T) \to \Res(T)$. Two concrete structural bottlenecks characterize the remaining open cases:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Small-star and odd-zero obstructions:} Theorem~\ref{thm:gap-share} requires an even anchor star of size $\ge 2d+2$ and absorbs level-$2$ leaves in even pairs. Minimal stress examples outside the current two-lane layouts include $[0],[0,0],[0,0],[0,1],[1,1]$ ($r=0$, $17$ edges), $[],[0],[0,1]^3$ ($r=1$, $15$ edges), $[],[],[0,0],[1],[1,1]$ ($r=2$, $13$ edges), and $[],[],[],[0,0,1],[0,1]$ ($r=3$, $12$ edges). Every one of these trees has a verified ad-hoc $0$-centered labeling (\texttt{audit/check\_sd62\_boundaries.py}), so they are not counterexamples, but extending \texttt{Gap.share} to unit stars and odd counts of level-$2$ leaves remains open.
+  \item \emph{Mixed-parity $r=4$ with odd $q$:} For $r=4$, trees with mixed star parities, level-$2$ leaves, and an odd number $q$ of rows having an even number of odd stars and at least one even star (minimal stress example: $30$ edges, $[]^4,[2]^2,[1,0,0]^2,[1,1,2]$) remain open in general.
+\end{enumerate}
+
+\subsection{AI-Assistance Disclosure}
+
+In accordance with transparent reporting standards for computer-assisted and formalized mathematics, we disclose that large language models (Gemini and GPT family agents) were used under the author's direction to assist with proof search, Lean~4 tactic engineering, refactoring, and manuscript drafting. All mathematical claims reported as proved theorems are unconditionally verified by the independent Lean~4.36.0 kernel (Table~\ref{tab:audit}) with zero \texttt{sorry} and only standard axioms; no LLM output was trusted without kernel verification.
+
+\begin{thebibliography}{9}
+
+\bibitem{GallianSurvey}
+J.~A.~Gallian,
+\emph{A dynamic survey of graph labeling},
+Electron.\ J.\ Combin., Dynamic Survey DS6 (regularly updated).
+
+\bibitem{HrnciarHaviar2001}
+P.~Hrn\v{c}iar and A.~Haviar,
+\emph{All trees of diameter five are graceful},
+Discrete Math.\ \textbf{233} (2001), 133--150.
+
+\bibitem{Li2026}
+Z.~Li,
+\emph{Graceful labelings of a class of diameter-$6$ trees},
+Ars Combin.\ \textbf{169} (2026), 183--194.
+
+\bibitem{Ringel1963}
+G.~Ringel,
+\emph{Problem~25},
+in: Theory of Graphs and Its Applications (Proc.\ Sympos.\ Smolenice, 1963),
+Publ.\ House Czechoslovak Acad.\ Sci., Prague (1964), p.~162.
+
+\bibitem{Rosa1967}
+A.~Rosa,
+\emph{On certain valuations of the vertices of a graph},
+in: Theory of Graphs (Internat.\ Sympos., Rome, July 1966),
+Gordon and Breach, New York (1967), pp.~349--355.
+
+\bibitem{Superdock2014}
+M.~Superdock,
+\emph{Trees of diameter~$6$ are graceful},
+Senior Thesis, Princeton University (2014),
+\href{https://arxiv.org/abs/1403.1564}{arXiv:1403.1564}.
+
+\bibitem{Superdock2015}
+M.~Superdock,
+\emph{A new class of graceful trees of diameter~$6$},
+preprint (2014/2015),
+\href{https://arxiv.org/abs/1402.6570}{arXiv:1402.6570}.
+
+\bibitem{Zhao1989}
+S.~L.~Zhao,
+\emph{All trees of diameter four are graceful},
+Ann.\ New York Acad.\ Sci.\ \textbf{576} (1989), 700--706.
+
+\end{thebibliography}
+
+\end{document}

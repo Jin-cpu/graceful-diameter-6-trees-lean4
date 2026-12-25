@@ -892,4 +892,76 @@ theorem wideVerified : Hyp wideTree ∧ Result wideTree := by
 #print axioms MixedTriple.zero
 #print axioms MixedRow.zero
 
+/-- Concrete `r = 0` `HasZero` tree with an even shallow branch `starsB = [4]` and
+    even level-2 leaves `b.p ∈ {2, 4}` on two deep branches, solved by `SD62GapLift.arch_zeros`. -/
+def gapLiftArchR0Tree : Diam6Tree where
+  branchesA := [
+    ⟨0, [1, 3], by decide, by decide⟩,
+    ⟨2, [5, 7], by decide, by decide⟩,
+    ⟨4, [2, 4], by decide, by decide⟩,
+    ⟨0, [6], by decide, by decide⟩]
+  starsB := [4]
+  starsB_pos := by decide
+  centerLeaves := 0
+  m_ge_two := by decide
+
+theorem gapLiftArchR0Verified :
+    Hyp gapLiftArchR0Tree ∧ HasZero gapLiftArchR0Tree ∧ Result gapLiftArchR0Tree := by
+  have h : Hyp gapLiftArchR0Tree := by unfold Hyp; decide +kernel
+  have hz : HasZero gapLiftArchR0Tree :=
+    ⟨[0, 0, 0, 0], by decide +kernel, by decide +kernel⟩
+  have hw : Flex.GapLift.Witness gapLiftArchR0Tree.toRootedH3Tree :=
+    .arch (a := 0) (b := 0) (h := 0) (w := 6) (s := 2) (z₁ := 1) (z₂ := 2)
+      (xs := [1, 3]) (ys := [5, 7]) (es := [2, 4])
+      rfl rfl rfl
+      (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> rfl)
+      (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> rfl)
+      (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> exact ⟨by omega, by omega⟩)
+      ⟨by omega, by omega⟩ (by omega)
+      (List.Perm.refl _)
+  have res := superdock62 (.gapLift h hw)
+  exact ⟨res.1, hz, res.2⟩
+
+/-- Concrete `r = 3`, `q = 2` (center degree `D = 11`) `HasZero` tree with even level-2 leaves
+    across 5 branches simultaneously, solved by `SD62GapLift.relayEO_zeros_r3`. -/
+def gapLiftRelayR3Tree : Diam6Tree where
+  branchesA := [
+    ⟨2, [10, 2], by decide, by decide⟩,
+    ⟨4, [1], by decide, by decide⟩,
+    ⟨2, [3], by decide, by decide⟩,
+    ⟨0, [5], by decide, by decide⟩,
+    ⟨4, [3], by decide, by decide⟩,
+    ⟨2, [5], by decide, by decide⟩,
+    ⟨0, [7], by decide, by decide⟩,
+    ⟨0, [9], by decide, by decide⟩]
+  starsB := []
+  starsB_pos := by simp
+  centerLeaves := 3
+  m_ge_two := by decide
+
+theorem gapLiftRelayR3Verified :
+    Hyp gapLiftRelayR3Tree ∧ HasZero gapLiftRelayR3Tree ∧ Result gapLiftRelayR3Tree := by
+  have h : Hyp gapLiftRelayR3Tree := by unfold Hyp; decide +kernel
+  have hz : HasZero gapLiftRelayR3Tree :=
+    ⟨[10, 2, 0, 0], by decide +kernel, by decide +kernel⟩
+  have hw : Flex.GapLift.Witness gapLiftRelayR3Tree.toRootedH3Tree :=
+    .relay (a := 0) (q := 2) (u := 10) (w := 1) (s := 3) (t := 5) (z₀ := 1) (zw := 2) (zs := 1)
+      (xs := [2]) (bl := [(3, 2), (5, 1)]) (bh := [7, 9])
+      rfl rfl rfl ⟨by omega, by omega⟩ (by omega)
+      (by intro x hx; simp at hx; subst hx; exact ⟨by omega, by omega⟩)
+      rfl rfl rfl
+      (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> rfl)
+      (by intro x hx; simp at hx; rcases hx with rfl | rfl <;> rfl)
+      (List.Perm.refl _)
+  have res := superdock62 (.gapLift h hw)
+  exact ⟨res.1, hz, res.2⟩
+
+#print axioms gapLiftArchR0Verified
+#print axioms gapLiftRelayR3Verified
+#print axioms positive
+#print axioms positive_extra_leaves
+#print axioms Flex.GapLift.arch_zeros
+#print axioms Flex.GapLift.duoEO_zeros
+#print axioms Flex.GapLift.relayEO_zeros_r3
+
 end GracefulDiam6.SD62.MixedWitnesses

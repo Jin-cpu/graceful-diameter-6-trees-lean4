@@ -21,6 +21,16 @@ Thumbs.db
 *.tmp
 *.log
 
-# Internal scratch / temporary audit files
+# Internal scratch / temporary audit & build files
 audit/_lean_axiom_audit.lean
 proofs/progress_checkpoint.md
+output/
+tmp/
+
+# LaTeX build artifacts
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

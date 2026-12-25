@@ -12,11 +12,11 @@
 
 | $r$ | 必要且充分的行数条件（附固定 $r$） | 已有一般结果，均有 Lean 定理 | 仍需推出 `Result` 的范围 | 最小压力例，见下方口径 |
 | --- | --- | --- | --- | --- |
-| 0 | $E=4$，$O=1,3,\ldots$ | `complete` 覆盖全正，另有 `nonempty`、`oddOdd`、`mixedSquare` 等充分条件 | 有零项且现有条件未覆盖的四条偶长行及任意多奇长行 | 17 边，$K=8$，`[0],[0,0]×2,[0,1],[1,1]` |
-| 1 | $E=3$，$O=1,3,\ldots$ | `onePositive` 覆盖全部全正行，另有 `mixedSquare` 等构造 | 只剩含零项且现有条件未覆盖的情形 | 15 边，$K=7$，`[],[0],[0,1]×3` |
+| 0 | $E=4$，$O=1,3,\ldots$ | `complete` 覆盖全正，另有 `nonempty`、`oddOdd`、`mixedSquare` 及 `gapLift`（`arch_zeros` 含偶浅枝 `starsB=[2s]` 与二层叶）等 | 有零项且现有条件未覆盖的四条偶长行及任意多奇长行 | 17 边，$K=8$，`[0],[0,0]×2,[0,1],[1,1]` |
+| 1 | $E=3$，$O=1,3,\ldots$ | `onePositive` 覆盖全部全正行，另有 `mixedSquare`、`gapLift`（`arch_zeros`）等构造 | 只剩含零项且现有条件未覆盖的情形 | 15 边，$K=7$，`[],[0],[0,1]×3` |
 | 2 | $E=2$，$O=1,3,\ldots$ | `twoPositive` 覆盖全部全正行，`quadCutR2` 另处理特定含零族 | 只剩含零项且现有条件未覆盖的情形 | 13 边，$K=6$，`[]×2,[0,0],[1],[1,1]` |
-| 3 | $E=1$，$O=1,3,\ldots$ | `threePositive` 覆盖全部全正行，另有 `shifted` 等构造 | 只剩含零项且现有条件未覆盖的情形 | 12 边，$K=4$，`[]×3,[0,0,1],[0,1]` |
-| 4 | $E=0$，$O=3,5,\ldots$ | `fourComplete`、`four_uniform`、`four_even_pivots` 等 | 含零项，正项奇偶混合，$q$ 奇且不满足现有充分条件 | 30 边，$K=12$，`[]×4,[2]×2,[1,0,0]×2,[1,1,2]` |
+| 3 | $E=1$，$O=1,3,\ldots$ | `threePositive` 覆盖全部全正行，另有 `shifted` 及 `gapLift`（`duoEO_zeros`、`relayEO_zeros_r3` 无界度 $D=2q+7$ 跨 $q+3$ 枝吸零）等 | 只剩含零项且现有条件未覆盖的情形 | 12 边，$K=4$，`[]×3,[0,0,1],[0,1]` |
+| 4 | $E=0$，$O=3,5,\ldots$ | `fourComplete`、`four_uniform`、`four_even_pivots`、`quadCutR4` 等 | 含零项，正项奇偶混合，$q$ 奇且不满足现有充分条件 | 30 边，$K=12$，`[]×4,[2]×2,[1,0,0]×2,[1,1,2]` |
 
 这里 $q$ 数正奇星个数为偶数且有正偶星的行。详见[各项定理与假设](superdock62_lean.md)。$r=4$ 时 $O=1$ 被两条深枝的要求排除。
 
@@ -111,13 +111,15 @@
 
 [Lean 结尾证明](../lean/GracefulDiam6/SDRecallComplete.lean) 通过 [369 条规则](../certificates/sd62_recall.txt) 和 21 种支付完成可扩张类。运行 `python -B audit/export_sd62_recall.py` 和 `python -B audit/check_sd62_recall.py`，逐字比对生成模块，重建决策树并独立复核 [构造器](superdock62_recall.py)。1,107 次指定末段、11,310 棵不同参数和行序的实际树、100 次专门切割均通过，最大 38,292 边。入口检查另含两枝和非法输入。
 
-### 统一结论与边界
+### 统一结论、共享叶转移与边界
 
-[SD62.positive 和 target_iff_zero](../lean/GracefulDiam6/Superdock62Unified.lean) 现已证明全部全正情形。`HasZero T` 在非空行中寻找一个零项。若没有，`Partition.positive_iff` 给出浅枝表为空且每条深枝的二层叶数为零。所以还需证明且只需证明
+[SD62.positive 和 target_iff_zero](../lean/GracefulDiam6/Superdock62Unified.lean) 现已证明全部全正情形；`SD62.positive_extra_leaves` 把三处重复的 `TwoLane.restore` 证明统一推广至任意 $0\le r\le 4$ 及任意额外中心叶 `r ≤ D.centerLeaves`。`HasZero T` 在非空行中寻找一个零项。若没有，`Partition.positive_iff` 给出浅枝表为空且每条深枝的二层叶数为零。所以还需证明且只需证明
 
 ~~~lean
 ∀ T : Diam6Tree, SD62.Hyp T → SD62.HasZero T → SD62.Result T
 ~~~
+
+在含零前沿上，[SD62Gap](../lean/GracefulDiam6/SD62Gap.lean) 形式化了无表的共享叶区间转移 `Gap.share` 与 `Gap.mirror`，而 [SD62GapLift](../lean/GracefulDiam6/SD62GapLift.lean) 将其实例化为三族无界且无查表的 `HasZero` 定理（并接入 `Covered.gapLift`，具体实例见 [superdock62_mixed_witnesses.lean](../audit/superdock62_mixed_witnesses.lean)）：`arch_zeros`（同时涵盖 $r=0$ 含偶浅枝 `starsB=[2s]` 与 $r=1$ 含两枝二层叶）、`duoEO_zeros`（$r=3$ 双深枝吸零）以及 `relayEO_zeros_r3`（无界中心度 $D=2q+7$，同时在 $q+3$ 条枝上吸收任意偶数个二层叶）。全库（含 191 模块、126,273 行、6,301 条导出定理）经 `python -B audit/audit_lean.py` 复核 `PASS`（0 `sorry`，仅标准公理）。论文稿见 [superdock62_positive_and_gap.tex](../docs/papers/superdock62_positive_and_gap.tex)。
 
 [统一构造](superdock62_center.py) 的 `positive(rows)` 对原假设下任意全正树给出中心零边表。`build(rows)` 还会尝试已有含零构造。`outside` 表示输入不在原命题范围，`miss` 表示已有构造未返回标号。运行 `python -B audit/check_sd62_center.py` 复核五个分区共 10,076 个全正组合、5 个不平衡大例、中心度五且至多 18 边的全部 1,559 棵树以及改名前后的分派。有限回归只检验实现。一般结论由 Lean 内核检查，同一模型的自审仍需外部复核。
 

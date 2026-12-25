@@ -19,7 +19,10 @@ theorem superdock62 {T : Diam6Tree} (proof : Covered T) : Hyp T ∧ Result T
 
 Theorem `positive` proves the implication for **every tree with no level-two leaves**.
 Direct leaves at the center are allowed. Its two additional assumptions are
-`T.starsB = []` and `∀ b ∈ T.branchesA, b.p = 0`. Theorem `target_iff_zero`
+`T.starsB = []` and `∀ b ∈ T.branchesA, b.p = 0`. Theorem `positive_extra_leaves`
+generalizes `three_even_rows`, `three_even_positive`, and `one_even_positive` to
+any `0 ≤ r ≤ 4` with `r ≤ D.centerLeaves`, restoring arbitrary extra direct leaves
+even beyond the four-even-row hypothesis. Theorem `target_iff_zero`
 proves the following exact reduction.
 
 ~~~lean
@@ -76,6 +79,7 @@ full implication into five goals by the number of direct leaves. See the
 | Two-lane shifted frame (`r = 2, 3`) | Two or three direct leaves. Displaced staircase + arbitrary `O/I/J/S` odd rows via two-lane transducer (`Shifted.Family.witness` gives unbounded `D = 2k + 5` mixed families) | [Shifted.sound](../lean/GracefulDiam6/Superdock62Shifted.lean) via Covered.shifted ([notes](superdock62_two_lane.md)) |
 | Four-quadrant `OpenCut` (`r = 2` wall) | Two direct leaves. General `OpenCut` realization engine `QuadCut.realize` + unconditional 5-parameter family `[[0^{2z+1}],[2o_1+1,2o_2+1],[2e_1+2,2e_2+2],[],[]]` lifting the 16-edge contiguous-grid obstruction | [quadCut_r2_obstruction_family](../lean/GracefulDiam6/Superdock62QuadCut.lean) via Covered.quadCutR2 |
 | Four-quadrant `OpenCut` (`r = 4` unbounded `D`) | Four direct leaves. General `t = w + 1` frame pumping `QuadR4.pump`/`pumpN`, unbounded `stage1U`/`stage1D` families, and unconditional unbounded-degree (`D = 4m + 7`) mixed-parity family: `4m + 1` odd pivot rows (`z = 0`, arbitrary positive even stars) + two `(1, 0, 2)` rows (arbitrary odd stars & even zero counts) | [QuadR4.unbounded_family](../lean/GracefulDiam6/Superdock62QuadR4.lean) via Covered.quadCutR4 |
+| Shared-leaf `Gap.share` lift (`r = 0, 1, 3` `HasZero`) | Table-free lifting of `Arch`, `Duo.eo`, and unbounded-degree `Relay.eo` (`D = 2q + 7`) via [SD62Gap](../lean/GracefulDiam6/SD62Gap.lean). Covers `r = 0` with even shallow branch `starsB = [2s]`, `r = 1`, and `r = 3` absorbing arbitrary even level-2 leaves across `q + 3` branches simultaneously (concrete witnesses in [superdock62_mixed_witnesses.lean](../audit/superdock62_mixed_witnesses.lean)) | [GapLift.Witness.zero](../lean/GracefulDiam6/SD62GapLift.lean) via Covered.gapLift |
 
 The uniform cases allow arbitrary multiplicities of odd-length rows, including
 shallow rows. With all sizes odd, any number of rows of the form (1,1,0) is

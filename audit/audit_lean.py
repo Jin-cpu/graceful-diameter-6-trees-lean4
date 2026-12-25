@@ -301,26 +301,23 @@ def main() -> int:
                 f"{aproc.stdout[:400]} {aproc.stderr[:400]}"
             )
         else:
-            for line in aproc.stdout.splitlines():
+            raw_out = aproc.stdout
+            for line in raw_out.splitlines():
                 s = line.strip()
-                if not s:
-                    continue
-                if re.match(r"^'([^']+)' does not depend on any axioms$", s):
-                    mod_checked += 1
-                    continue
-                m_dep = re.match(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", s)
-                if m_dep:
-                    mod_checked += 1
-                    thm_name = m_dep.group(1)
-                    axs = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
-                    for a in axs:
-                        mod_axioms.add(a)
-                        used_axioms.add(a)
-                        if a not in ALLOWED_AXIOMS:
-                            axiom_errors.append(f"DISALLOWED AXIOM '{a}' in '{thm_name}' ({mod_name})")
-                    continue
                 if "error:" in s.lower() or "warning:" in s.lower():
                     axiom_errors.append(f"{mod_name} unexpected output: {s}")
+            # Parse both single-line and Lean pretty-printed multi-line `#print axioms` reports
+            for m_none in re.finditer(r"'([^']+)'\s+does not depend on any axioms", raw_out):
+                mod_checked += 1
+            for m_dep in re.finditer(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", raw_out, re.S):
+                mod_checked += 1
+                thm_name = m_dep.group(1)
+                axs = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
+                for a in axs:
+                    mod_axioms.add(a)
+                    used_axioms.add(a)
+                    if a not in ALLOWED_AXIOMS:
+                        axiom_errors.append(f"DISALLOWED AXIOM '{a}' in '{thm_name}' ({mod_name})")
             if mod_checked != len(thms):
                 axiom_errors.append(
                     f"{mod_name}: parsed {mod_checked}/{len(thms)} theorem axiom reports"

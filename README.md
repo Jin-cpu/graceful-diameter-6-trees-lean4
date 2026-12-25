@@ -25,7 +25,9 @@ and test the resulting labeled trees.
 ## Superdock 6.2
 
 The [Lean entry point](lean/GracefulDiam6/Superdock62Unified.lean) proves **all cases
-without level-two leaves** (theorem `SD62.positive`). A leaf at the center is allowed.
+without level-two leaves** (theorem `SD62.positive`, plus `SD62.positive_extra_leaves`
+for restoring arbitrary extra direct leaves above any base count `0 ≤ r ≤ 4`). A leaf
+at the center is allowed.
 The theorem `SD62.target_iff_zero` reduces the full conjecture to trees with at least
 one level-two leaf, including trees with shallow branches. A
 [center-zero constructor](proofs/superdock62_center.py) implements the positive
@@ -35,8 +37,21 @@ Run `python -B audit/check_sd62_center.py` to check all five direct-leaf counts.
 For trees with level-two leaves, [SD62Gap](lean/GracefulDiam6/SD62Gap.lean)
 provides two conditional transfer lemmas, `Gap.share` and `Gap.mirror`.
 They preserve the remaining labeling problem when a construction can reserve
-two suitable intervals. Finding such a layout in general remains open.
-Both Superdock 6.2 and the general diameter-six conjecture remain open.
+two suitable intervals. [SD62GapLift](lean/GracefulDiam6/SD62GapLift.lean)
+instantiates `Gap.share` into three unconditional, table-free `HasZero` families
+wired into `Covered.gapLift`: `arch_zeros` (`r = 0` with even shallow branch
+`starsB = [2s]` or `r = 1`, plus even level-2 leaves on two deep rows), `duoEO_zeros`
+(`r = 3` with even level-2 leaves on both deep rows), and `relayEO_zeros_r3`
+(unbounded center degree `D = 2q + 7`, absorbing arbitrary even level-2 leaves across
+`q + 3` branches simultaneously). Finding such layouts for all `HasZero` trees remains
+open. Both Superdock 6.2 and the general diameter-six conjecture remain open.
+
+A publication-ready LaTeX manuscript draft covering the all-positive Superdock 6.2
+closure, odd-degree even-row theorem, and `SD62Gap`/`SD62GapLift` transfer algebra is
+in [docs/papers/superdock62_positive_and_gap.tex](docs/papers/superdock62_positive_and_gap.tex).
+Full zero-trust Lean 4.36.0 audit (`python -B audit/audit_lean.py`) currently passes
+across **191 modules, 126,273 lines, and 6,301 exported theorems** (0 `sorry`, 0
+`native_decide`, standard axioms `[Classical.choice, Quot.sound, propext]` only).
 
 See the [scope, proofs and verification commands](proofs/superdock62_lean.md)
 and [five exact subgoals and their remaining cases](proofs/superdock62_status_zh.md).

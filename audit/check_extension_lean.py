@@ -54,7 +54,7 @@ MODULES = [
     'SD62RelayPin', 'SD62RelayTriple', 'SD62Keep', 'SD62Recall', 'SDRecallSplit',
     'SDRecallGuard', 'SDRecallSpecial', 'SDRecallSegments',
     *(f'SDRecallCases{k}' for k in range(3)), 'SDRecallNodes', 'SDRecallComplete',
-    'Superdock62Three', 'SD62Slide', 'SD62Transfer', 'SD62Install', 'SD62Gap',
+    'Superdock62Three', 'SD62Slide', 'SD62Transfer', 'SD62Install', 'SD62Gap', 'SD62GapLift',
     'Superdock62Unified',
 ]
 

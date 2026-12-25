@@ -55,6 +55,16 @@ jobs:
           python audit/stress_alpha_glue.py
           python audit/stress_two_cursor_stretch.py
 
+      - name: Run Superdock 6.2 & odd-degree positive-case regression suites
+        run: |
+          python -B audit/check_sd62_center.py
+          python -B audit/check_sd62_one.py
+          python -B audit/check_sd62_two.py
+          python -B audit/check_sd62_four.py
+          python -B audit/check_sd62_duo.py
+          python -B audit/check_sd62_recall.py
+          python -B audit/check_odd_degree_tails.py
+
       - name: Run extended coverage audit (21,667/21,667 exhaustive + 1,179/1,179 adversarial, 0 residuals)
         run: |
           python audit/audit_extensions.py --residuals /tmp/repro_residuals.jsonl
@@ -89,7 +99,11 @@ jobs:
 
           hits = []
           scan_files = [p for p in sorted(Path("lean").rglob("*.lean")) if ".lake" not in p.parts]
-          scan_files.extend([Path("audit/_lean_nonvacuity_test.lean"), Path("audit/extension_witnesses.lean")])
+          scan_files.extend([
+              Path("audit/_lean_nonvacuity_test.lean"),
+              Path("audit/extension_witnesses.lean"),
+              Path("audit/superdock62_mixed_witnesses.lean"),
+          ])
           for p in scan_files:
               cleaned = strip_lean_comments_and_strings(p.read_text(encoding="utf-8"))
               for pat, label in BANNED_PATTERNS:
@@ -232,6 +246,16 @@ jobs:
               "GracefulDiam6.TwoCursor.t6_eq_sound",
               "GracefulDiam6.TwoCursor.t6_diff1_cleanR_sound",
               "GracefulDiam6.TwoCursor.twocursor_stretch_Wm_graceful",
+              "GracefulDiam6.SD62.TwoLane.OddDegree.even_rows",
+              "GracefulDiam6.SD62.positive",
+              "GracefulDiam6.SD62.positive_extra_leaves",
+              "GracefulDiam6.SD62.target_iff_zero",
+              "GracefulDiam6.SD62.superdock62",
+              "GracefulDiam6.SD62.Flex.Gap.share",
+              "GracefulDiam6.SD62.Flex.Gap.mirror",
+              "GracefulDiam6.SD62.Flex.GapLift.arch_zeros",
+              "GracefulDiam6.SD62.Flex.GapLift.duoEO_zeros",
+              "GracefulDiam6.SD62.Flex.GapLift.relayEO_zeros_r3",
           ]
           src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
           res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)
@@ -241,7 +265,8 @@ jobs:
           if res.returncode != 0:
               sys.exit(res.returncode)
           seen = 0
-          for line in res.stdout.splitlines():
+          normalized = re.sub(r",\r?\n[ \t]+(?=[\w.]+[,\]])", ", ", res.stdout)
+          for line in normalized.splitlines():
               m = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]$", line.strip())
               if m:
                   seen += 1

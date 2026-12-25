@@ -26,6 +26,7 @@ import GracefulDiam6.Superdock62One
 import GracefulDiam6.Superdock62Two
 import GracefulDiam6.Superdock62Four
 import GracefulDiam6.Superdock62Three
+import GracefulDiam6.SD62GapLift
 
 /-! Unified entry point for the proved cases of Superdock 6.2.
     The hypothesis counts every neighbor of the center, including direct leaves. -/
@@ -134,6 +135,8 @@ inductive Covered : Diam6Tree → Prop where
   | evenZero {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
       (rows : let S := {T.toRootedH3Tree with centerLeaves := 0}
               ∀ x ∈ Ranks.roots S, MixedFold.Shell.Local x) : Covered T
+  | gapLift {T : Diam6Tree} (h : Hyp T)
+      (w : Flex.GapLift.Witness T.toRootedH3Tree) : Covered T
   | checked {T : Diam6Tree} (e : Labels) (ok : check62 T e = true) : Covered T
 
 /-- For this family the original hypothesis and per-branch tests suffice.
@@ -266,6 +269,7 @@ theorem superdock62 {T : Diam6Tree} (proof : Covered T) : Hyp T ∧ Result T := 
   | wideGap h hc plan => exact ⟨h, four_wide_gap _ h hc plan⟩
   | shell h hc plan => exact ⟨h, four_shell _ h hc plan⟩
   | evenZero h hc rows => exact ⟨h, four_even_zero _ h hc rows⟩
+  | gapLift h w => exact ⟨h, T.hasDiameter6, w.zero⟩
   | checked _ ok => exact check62_sound ok
 
 /-- All nonempty rows positive. An empty row is allowed and counts as
@@ -286,6 +290,14 @@ theorem Covered.positive {T : Diam6Tree} (h : Hyp T) (hb : T.starsB = [])
 theorem positive (T : Diam6Tree) (h : Hyp T) (hb : T.starsB = [])
     (hp : ∀ b ∈ T.branchesA, b.p = 0) : Result T :=
   (superdock62 (.positive h hb hp)).2
+
+/-- All-positive trees with `4 - r` even deep branches and at least `r` direct leaves
+    (for any `0 ≤ r ≤ 4`), even when extra direct leaves exceed the four-even-row count. -/
+theorem positive_extra_leaves (D : Diam6Tree) {r : Nat}
+    (hc : r ≤ D.centerLeaves) (hb : D.starsB = []) (hp : ∀ b ∈ D.branchesA, b.p = 0)
+    (count : (TwoLane.OddDegree.evenPart D).length + r = 4) (par : (D.branchesA.length + r) % 2 = 1) :
+    Result D :=
+  restore_positive hc hb hp count par (fun h => positive _ h hb hp)
 
 def HasZero (T : Diam6Tree) :=
   ∃ r ∈ Partition.nonemptyRows T.toRootedH3Tree, 0 ∈ r

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "7.0.1"
+version: "8.0.0"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
@@ -11,7 +11,7 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24780102"
     description: "Zenodo Version DOI (v1.0.1 baseline)"
-date-released: "2026-12-18"
+date-released: "2026-12-25"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
@@ -22,49 +22,23 @@ authors:
     given-names: "Jing"
     email: "48656357az@gmail.com"
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 71,027 lines, 42 files, 871 exported
-  theorems, zero sorry, standard axioms [propext, Classical.choice, Quot.sound] only)
-  formalization, deterministic zero-search constructive algorithms, and independently
-  verified computer-assisted classifications for graceful labelings of diameter-6 trees
-  (Ringel-Kotzig Conjecture). Preserving the v1.0.1 baseline untouched, the repository
-  incorporates Theorems A-U and the v7.0.1 extensions across 29 extension Lean 4 modules
-  (+611 theorems: IntervalCover, EndpointLift, ThreePairs, OpenCut, AlphaRows, PairedFamily,
-  ParityWalk, BatchWalk, SkipTape, AttainableCalculus, Stage2Atoms, OddBranchCalculus,
-  Stage1Bridge, Superdock62Certs, Superdock62, KCutClosure, DoubledForest,
-  ShiftReflectCore, ShiftReflect, TwoCursorCerts, TwoCursorWalk, TwoCursorStage2, TwoCursor,
-  Superdock62Ext, ShiftReflectExt, AlphaGlue, TwoCursorStretchCerts, TwoCursorStretch,
-  TwoCursorStretchWm) — including end-to-end Lean 4 proofs of Theorem T_6^(4t,2) and the
-  complete-tree case of Superdock Conjecture 6.2 plus arbitrary center leaves r >= 0
-  (Theorem Q, lifting Ziyang Li's 2026 2-child complete-tree restriction to arbitrary four
-  positive even-child branches 2k_1, 2k_2, 2k_3, 2k_4 >= 2; general incomplete trees with
-  shallow stars, L_2-leaves, or 0-child L_1-leaves counting toward the 4 even-child
-  vertices remain open), unified interior
-  (g,k)-cut and universal 7-site endpoint / two-anchor closures (Theorem R), universal
-  diameter-<=4 zero-at-any-star, Zhao's theorem, multi-arm doubled-forest superposition,
-  peel-corona, and three unconditional infinite sparse diameter-6 families (Theorem S),
-  zero-table Mod-2 Shift-Reflect calculus and Corollaries E1-E5 plus E2d for F_mix_evenD
-  (Theorem T), the 14-state Zero-Gap c=0 k-Cut Two-Cursor Automaton T1-T5 (Theorem U, 2,378
-  kernel-verified rules), Theorem Q3 (complete trees + r >= 0 center leaves with E_A = 4t,
-  t >= 1, arbitrary positive even-child branches, zero new certificates) and Theorems B1/B2, Shift-Reflect Theorem S3 (all-odd
-  E = 0, D = 4t + 2, r >= 2), S5.1 mod-2 parity wall, and Lemma S2.1 simultaneous
-  adjacent-cut, AlphaGlue (Rosa alpha-inversion center-gluing with +q inflation and 4
-  kernel-checked threshold alpha-caps closing all V_m and all even+odd U_{2,m} for m >= 4),
-  and TwoCursor-Stretch T6-T8 (2,438 kernel-verified 4-symbol rules closing all even W_m for
-  m >= 4, plus G8/G9/G10) — together with direct infinite families (Theorems A, F, H, N) and
-  eleven independently verified algebraic certificate suites covering ALL diameter-6 lobsters
-  (Theorem G, 1,441,584 primary classes), all odd-star-count complete trees (Theorem I), all
-  odd-arm mixed-star complete trees (Theorem J), parity-reduced <= 22-edge cores (Theorem L,
-  413,676/413,676 trees for n <= 22), all 3-arm complete trees (Theorem M, 18,424 classes),
-  all 3-mixed-arm trees with arbitrary pendants, shallow stars, and center leaves (Theorem O,
-  374,400 classes), the zero-skip Stage-2 automaton, closed Layer-1 excursion, and
-  Center-As-Tape-Owner constructions (Theorem P, 661 composable + 2,842 terminal tiles), the
-  330 complete-tree Superdock 6.2 certificates, the 2,378 Two-Cursor rules, and the 2,438 TwoCursor-Stretch
-  4-symbol rules. Closes 1,179/1,179 (100.00%, 0 remaining residuals) on the adversarial
-  suite up to n = 1053 without instance lookup tables, reaches 1,235,073/1,235,073 (100.00%,
-  0 uncovered) across all non-isomorphic diameter-6 trees for n = 6..24, and clears 67/67 on
-  v5_unsolved_67, 429/429 on torture (n <= 211), and 20/20 unbounded witness instances (T_m,
-  W_m, V_m, U_{2,m}, m = 4..12).
-  Explicitly scoped: the unrestricted diameter-6 graceful tree conjecture remains open.
+  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 191 modules, 126,273 lines, 6,301 exported
+  theorems, zero sorry, zero native_decide, standard axioms [propext, Classical.choice,
+  Quot.sound] only) formalization, deterministic zero-search constructive algorithms, and
+  independently verified computer-assisted classifications for graceful labelings of
+  diameter-6 trees (Ringel-Kotzig Conjecture). Highlights include the complete all-positive
+  resolution of Superdock's Conjecture 6.2 across all five direct center leaf counts
+  r in {0,1,2,3,4} (SD62.positive, SD62.positive_extra_leaves), the exact reduction
+  SD62.target_iff_zero to trees with level-2 leaves (HasZero), the unconditional odd-degree
+  even-row theorem (OddDegreeEven.even_rows for odd D >= 5 including 4t+2 even rows with
+  arbitrary positive star sizes), and the table-free shared-leaf interval transfer algebra
+  (SD62Slide, SD62Transfer, SD62Install, SD62Gap) lifted into three unbounded HasZero
+  families (SD62GapLift: arch_zeros for r in {0,1} including even shallow branches,
+  duoEO_zeros for r=3, and relayEO_zeros_r3 for unbounded degree D = 2q+7 absorbing even
+  level-2 leaves across q+3 branches simultaneously), together with the untouched v1.0.1
+  baseline, Theorems A-U, v7.0.1 extensions, and eleven independently verified symbolic
+  certificate suites. Explicitly scoped: both the general HasZero case of Superdock's
+  Conjecture 6.2 and the unrestricted diameter-6 graceful tree conjecture remain open.
 keywords:
   - graceful tree conjecture
   - Ringel-Kotzig conjecture

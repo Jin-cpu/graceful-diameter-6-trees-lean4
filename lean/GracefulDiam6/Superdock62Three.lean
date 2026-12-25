@@ -1,5 +1,6 @@
 import GracefulDiam6.Superdock62Duo
 import GracefulDiam6.SDRecallComplete
+import GracefulDiam6.Superdock62One
 
 /-! The last outstanding positive case. There is one nonempty even row
 and any odd number of odd rows. Empty rows count in the hypothesis. -/
@@ -32,23 +33,8 @@ theorem three_leaves (D : Diam6Tree) (h : Hyp D) (hc : D.centerLeaves = 3)
 theorem one_even_positive (D : Diam6Tree) (hc : 3 ≤ D.centerLeaves)
     (hb : D.starsB = []) (hp : ∀ b ∈ D.branchesA, b.p = 0)
     (count : (evenPart D).length = 1) (par : D.branchesA.length % 2 = 0) :
-    Result D := by
-  let S := { D with centerLeaves := 3 }
-  have h : Hyp S := by
-    have eq : Partition.nonemptyRows S.toRootedH3Tree = deep D := by
-      simp only [Partition.nonemptyRows,S,hb,map_nil,nil_append,deep]
-      apply map_congr_left
-      intro b m
-      simp only [hp b m,replicate_zero,append_nil]
-    have len : (Partition.even S.toRootedH3Tree).length = 1 := by
-      rw [Partition.even,eq]
-      exact count
-    have q : degree S.toRootedH3Tree % 2 = 1 := by
-      simp only [degree,S,hb,length_nil]
-      omega
-    exact ⟨q,by rw [← Partition.count_even,len]; rfl⟩
-  have zero := (three_leaves S h rfl hb hp).2
-  apply TwoLane.restore (tree := S.toRootedH3Tree) (count := D.centerLeaves-3) _ zero
-  simp only [KCutClosure.addCenterLeaves,S,Nat.add_sub_of_le hc]
+    Result D :=
+  restore_positive (r := 3) hc hb hp (by omega) (by omega)
+    (fun h => three_leaves _ h rfl hb hp)
 
 end GracefulDiam6.SD62
