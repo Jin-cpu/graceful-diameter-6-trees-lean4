@@ -20,7 +20,8 @@ authors:
     name-particle: ""
     family-names: "Wang"
     given-names: "Jing"
-    email: "48656357az@gmail.com"
+    email: "220261020419@ncepu.edu.cn"
+    affiliation: "North China Electric Power University"
 abstract: >-
   Machine-checked Lean 4 (v4.36.0, zero Mathlib, 191 modules, 126,273 lines, 6,301 exported
   theorems, zero sorry, zero native_decide, standard axioms [propext, Classical.choice,
