@@ -1,10 +1,9 @@
-"""Independent, zero-trust Lean 4 formal verification auditor for @verifier.
+"""Build the Lean library and check its exported theorems and witness suites.
 
-Owned exclusively by @verifier (writes scratch axiom-check files ONLY inside `audit/`).
-Strictly complies with the 2.5 GB Windows Kernel JobObject safety guard:
-  - EVERY `lean` / `lake` call goes through `python lean/safe_lean.py --max-mb 2560 --timeout 180 -- ...`
+  - On Windows, guard every Lean/Lake call with safe_lean.py (JobObject).
+  - On other platforms, use the installed toolchain with a per-call timeout.
   - Single-module `lake build <Mod>` checks (never washes `.olean` cache, never runs `lake clean`)
-  - Per-module `#print axioms` audit via `lake env lean -M 2048 -j 1` to keep peak RAM low
+  - Feed `#print axioms` directly to Lean via stdin.
   - Comment-aware lexical scan for banned escape hatches (`sorry`, `admit`, `axiom`,
     `native_decide`, `unsafe`, `implemented_by`, `extern`, `partial`, `ofReduceBool`,
     `trustCompiler`, `dbg_trace`, linter/warning weakening)
@@ -13,6 +12,7 @@ Strictly complies with the 2.5 GB Windows Kernel JobObject safety guard:
 from __future__ import annotations
 
 import argparse
+from graphlib import TopologicalSorter
 import hashlib
 from pathlib import Path
 import re
@@ -102,21 +102,18 @@ def run_safe_lean(
     *,
     max_mb: int = 2560,
     timeout: int = 180,
+    source: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    """Run any lean/lake command strictly inside `safe_lean.py` JobObject guard."""
-    if not SAFE_LEAN.exists():
-        raise RuntimeError(f"Mandatory JobObject guard missing: {SAFE_LEAN}")
-    full_cmd = [
-        sys.executable,
-        str(SAFE_LEAN),
-        "--max-mb",
-        str(max_mb),
-        "--timeout",
-        str(timeout),
-        "--",
-    ] + cmd
+    windows = sys.platform == 'win32'
+    if windows:
+        if not SAFE_LEAN.exists():
+            raise RuntimeError(f"Mandatory JobObject guard missing: {SAFE_LEAN}")
+        cmd = [sys.executable, str(SAFE_LEAN), '--max-mb', str(max_mb),
+               '--timeout', str(timeout), '--', *cmd]
     return subprocess.run(
-        full_cmd,
+        cmd,
+        timeout=None if windows else timeout,
+        input=source,
         cwd=str(LEAN_DIR),
         capture_output=True,
         text=True,
@@ -187,20 +184,20 @@ def extract_peak_mem(stderr: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Independent JobObject-guarded Lean 4 verifier audit")
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--modules", nargs="*", default=None, help="Specific module names to audit")
-    parser.add_argument("--max-mb", type=int, default=2560, help="Hard JobObject RAM limit in MB")
+    parser.add_argument("--max-mb", type=int, default=2560, help="Windows JobObject RAM limit in MB")
     parser.add_argument("--timeout", type=int, default=180, help="Hard timeout in seconds per call")
     args = parser.parse_args()
 
     print("=" * 78)
-    print(f"INDEPENDENT ZERO-TRUST LEAN 4 AUDIT (JobObject cap={args.max_mb} MB, timeout={args.timeout}s)")
+    print(f"LEAN 4 AUDIT (platform={sys.platform}, timeout={args.timeout}s per call)")
     print("=" * 78)
 
     vproc = run_safe_lean(["lean", "--version"], max_mb=args.max_mb, timeout=30)
     print(f"Toolchain: {vproc.stdout.strip()}")
     if vproc.returncode != 0:
-        print("ERROR running lean --version via safe_lean.py:", vproc.stderr)
+        print("ERROR running lean --version:", vproc.stderr)
         return 2
 
     # 1. File inventory & SHA-256
@@ -231,7 +228,9 @@ def main() -> int:
     # 2. Banned token scan
     print("\n[2/4] Comment-Aware Banned Escape-Hatch Scan:")
     total_banned = 0
-    for mod_name, path, _ in mod_theorems:
+    witnesses = [] if args.modules else [AUDIT_DIR / name for name in (
+        '_lean_nonvacuity_test.lean', 'extension_witnesses.lean', 'superdock62_mixed_witnesses.lean')]
+    for mod_name, path in modules + [(p.name, p) for p in witnesses]:
         hits = scan_banned_tokens(path)
         status = "CLEAN" if not hits else f"FAILED ({len(hits)} hits)"
         print(f"  {mod_name:40s}: {status}")
@@ -239,18 +238,20 @@ def main() -> int:
             print(f"    [ERROR] L{ln}: {lbl} -> {snip}")
             total_banned += 1
 
-    # 3. Single-module `lake build <Mod>` verification (strictly via safe_lean.py)
-    print("\n[3/4] Independent Single-Module `lake build` Verification (via safe_lean.py):")
+    # Build dependencies first to avoid large parallel builds on a fresh checkout.
+    print("\n[3/4] Single-module `lake build` verification:")
     build_fail = 0
     build_warn_total = 0
-    # Put root `GracefulDiam6` last so leaf modules verify first
-    ordered_mods = [m for m in mod_theorems if m[0] != "GracefulDiam6"] + [
-        m for m in mod_theorems if m[0] == "GracefulDiam6"
-    ]
+    by_name = {m[0]: m for m in mod_theorems}
+    graph = TopologicalSorter()
+    for name, path in modules:
+        imports = re.findall(r'^import\s+([\w.]+)', path.read_text(encoding='utf-8'), re.M)
+        graph.add(name, *(dep for dep in imports if dep in by_name))
+    ordered_mods = [by_name[name] for name in graph.static_order()]
     for mod_name, _, _ in ordered_mods:
         bproc = run_safe_lean(["lake", "build", mod_name], max_mb=args.max_mb, timeout=args.timeout)
         combined = (bproc.stdout + "\n" + bproc.stderr).strip()
-        warns = [ln for ln in combined.splitlines() if "warning:" in ln.lower()]
+        warns = [ln for ln in combined.splitlines() if ln.lower().startswith("warning:")]
         errs = [ln for ln in combined.splitlines() if "error:" in ln.lower()]
         peak = extract_peak_mem(bproc.stderr)
         status = "OK" if (bproc.returncode == 0 and not errs) else "FAIL"
@@ -263,67 +264,44 @@ def main() -> int:
             for w in warns[:5]:
                 print(f"    [WARN] {w}")
 
-    # 4. Per-module `#print axioms` audit via `lake env lean -M 2048 -j 1` (strictly via safe_lean.py)
-    print(f"\n[4/4] Independent Per-Module `#print axioms` Audit ({total_theorems} exported theorems):")
+    for path in witnesses:
+        proc = run_safe_lean(['lake', 'env', 'lean', '-M', '2048', '-j', '1', str(path)],
+                             max_mb=args.max_mb, timeout=args.timeout)
+        print(f"  {path.name}: exit={proc.returncode}")
+        print(proc.stdout)
+        if proc.returncode:
+            print(proc.stderr)
+            build_fail += 1
+
+    print(f"\n[4/4] `#print axioms` audit ({total_theorems} exported theorems):")
     axiom_errors: list[str] = []
     checked_total = 0
     used_axioms: set[str] = set()
-    check_file = AUDIT_DIR / "_lean_axiom_audit.lean"
-
-    for mod_name, _, thms in ordered_mods:
-        if not thms:
-            # Still verify module imports cleanly if it's root aggregator like GracefulDiam6
-            check_file.write_text(f"import {mod_name}\n", encoding="utf-8")
-            aproc = run_safe_lean(
-                ["lake", "env", "lean", "-M", "2048", "-j", "1", str(check_file)],
-                max_mb=args.max_mb,
-                timeout=args.timeout,
-            )
-            peak = extract_peak_mem(aproc.stderr)
-            print(f"  {mod_name:40s}: import check exit={aproc.returncode} (0 own thms)  {peak}")
-            if aproc.returncode != 0:
-                axiom_errors.append(f"Import check failed for {mod_name}: {aproc.stdout[:400]} {aproc.stderr[:400]}")
+    names = [t for _, _, thms in ordered_mods for t in thms]
+    imports = list(by_name) if args.modules else ['GracefulDiam6']
+    source = ''.join(f'import {name}\n' for name in imports)
+    source += ''.join(f'#print axioms {name}\n' for name in names)
+    aproc = run_safe_lean(['lake', 'env', 'lean', '-M', '2048', '-j', '1', '--stdin'],
+                          source=source, max_mb=args.max_mb, timeout=args.timeout)
+    if aproc.returncode:
+        axiom_errors.append(f'Lean failed ({aproc.returncode}): {aproc.stderr[:500]}')
+    seen = set()
+    # Long lists wrap after commas in Lean's pretty printer.
+    output = re.sub(r',\s*\n\s*(?=[\w.]+[,\]])', ', ', aproc.stdout)
+    for line in output.splitlines():
+        match = re.fullmatch(r"'(.+)' (?:does not depend on any axioms|depends on axioms: \[(.*)\])", line.strip())
+        if not match:
+            axiom_errors.append(f'Unexpected output: {line}')
             continue
-
-        lines = [f"import {mod_name}", ""] + [f"#print axioms {t}" for t in thms]
-        check_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        aproc = run_safe_lean(
-            ["lake", "env", "lean", "-M", "2048", "-j", "1", str(check_file)],
-            max_mb=args.max_mb,
-            timeout=args.timeout,
-        )
-        peak = extract_peak_mem(aproc.stderr)
-        mod_checked = 0
-        mod_axioms: set[str] = set()
-        if aproc.returncode != 0:
-            axiom_errors.append(
-                f"{mod_name}: lake env lean failed (exit={aproc.returncode}): "
-                f"{aproc.stdout[:400]} {aproc.stderr[:400]}"
-            )
-        else:
-            raw_out = aproc.stdout
-            for line in raw_out.splitlines():
-                s = line.strip()
-                if "error:" in s.lower() or "warning:" in s.lower():
-                    axiom_errors.append(f"{mod_name} unexpected output: {s}")
-            # Parse both single-line and Lean pretty-printed multi-line `#print axioms` reports
-            for m_none in re.finditer(r"'([^']+)'\s+does not depend on any axioms", raw_out):
-                mod_checked += 1
-            for m_dep in re.finditer(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", raw_out, re.S):
-                mod_checked += 1
-                thm_name = m_dep.group(1)
-                axs = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
-                for a in axs:
-                    mod_axioms.add(a)
-                    used_axioms.add(a)
-                    if a not in ALLOWED_AXIOMS:
-                        axiom_errors.append(f"DISALLOWED AXIOM '{a}' in '{thm_name}' ({mod_name})")
-            if mod_checked != len(thms):
-                axiom_errors.append(
-                    f"{mod_name}: parsed {mod_checked}/{len(thms)} theorem axiom reports"
-                )
-        checked_total += mod_checked
-        print(f"  {mod_name:40s}: {mod_checked:3d}/{len(thms):3d} clean | axioms={sorted(mod_axioms)}  {peak}")
+        checked_total += 1
+        name, deps = match.groups()
+        seen.add(name)
+        axioms = {a.strip() for a in (deps or '').split(',') if a.strip()}
+        used_axioms.update(axioms)
+        if axioms - ALLOWED_AXIOMS:
+            axiom_errors.append(f'{name}: disallowed axioms {axioms - ALLOWED_AXIOMS}')
+    if seen != set(names) or len(seen) != total_theorems or checked_total != total_theorems:
+        axiom_errors.append(f'Missing, unexpected or duplicate reports: {sorted(seen ^ set(names))[:10]}')
 
     print(f"\n  TOTAL axiom reports parsed : {checked_total}/{total_theorems}")
     print(f"  Distinct axioms observed   : {sorted(used_axioms)}")

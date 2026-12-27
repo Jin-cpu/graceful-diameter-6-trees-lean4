@@ -58,6 +58,8 @@ jobs:
       - name: Run Superdock 6.2 & odd-degree positive-case regression suites
         run: |
           python -B audit/check_sd62_center.py
+          python -B audit/check_sd62_columns.py
+          python -B audit/check_sd62_boundaries.py
           python -B audit/check_sd62_one.py
           python -B audit/check_sd62_two.py
           python -B audit/check_sd62_four.py
@@ -74,7 +76,7 @@ jobs:
   lean4-verify:
     name: Lean 4.36.0 Formal Proof, Zero-Sorry & Axiom Audit
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -89,201 +91,10 @@ jobs:
           lean --version
           lake --version
 
-      - name: Lexical anti-cheat scan (0 sorry / admit / axiom / native_decide / unsafe)
+      - name: Build all modules, check every exported theorem and compile all witnesses
+        run: python3 -B audit/audit_lean.py --timeout 600
+
+      - name: Check audit leaves no generated sources or tracked changes
         run: |
-          python3 - <<'EOF'
-          from pathlib import Path
-          import re, sys
-          sys.path.insert(0, "audit")
-          from audit_lean import strip_lean_comments_and_strings, BANNED_PATTERNS
-
-          hits = []
-          scan_files = [p for p in sorted(Path("lean").rglob("*.lean")) if ".lake" not in p.parts]
-          scan_files.extend([
-              Path("audit/_lean_nonvacuity_test.lean"),
-              Path("audit/extension_witnesses.lean"),
-              Path("audit/superdock62_mixed_witnesses.lean"),
-          ])
-          for p in scan_files:
-              cleaned = strip_lean_comments_and_strings(p.read_text(encoding="utf-8"))
-              for pat, label in BANNED_PATTERNS:
-                  for m in re.finditer(pat, cleaned):
-                      line_no = cleaned[:m.start()].count("\n") + 1
-                      hits.append(f"{p}:{line_no}: banned token `{label}`")
-          if hits:
-              print("\n".join(hits))
-              sys.exit(1)
-          print("Lexical anti-cheat scan PASSED (0 banned tokens across all .lean files).")
-          EOF
-
-      - name: Build Lean 4 modules sequentially (low-memory safe order)
-        working-directory: lean
-        run: |
-          for mod in Basic TransferAlgebra Obstructions Stage2 Theorems1 Theorems1B Automaton Theorems2A Theorems2BHelpers Theorems2BFinish Theorems2 Theorems2CD IntervalCover EndpointLift ThreePairs OpenCut AlphaRows PairedFamily ParityWalk BatchWalk SkipTape AttainableCalculus Stage2Atoms OddBranchCalculus Stage1Bridge Superdock62Certs Superdock62 KCutClosure DoubledForest ShiftReflectCore ShiftReflect TwoCursorCerts TwoCursorWalk TwoCursorStage2 TwoCursor ShiftReflectExt Superdock62Ext AlphaGlue TwoCursorStretchCerts TwoCursorStretch TwoCursorStretchWm; do
-            echo "=== Building GracefulDiam6.$mod ==="
-            lake build "GracefulDiam6.$mod"
-          done
-          echo "=== Building root GracefulDiam6 ==="
-          lake build GracefulDiam6
-
-      - name: Verify standard axioms only on all headline theorems
-        working-directory: lean
-        run: |
-          python3 - <<'EOF'
-          import re, subprocess, sys
-
-          ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-          THEOREMS = [
-              "GracefulDiam6.Diam6Tree.hasDiameter6",
-              "GracefulDiam6.lemma2_free_leaf_peeling",
-              "GracefulDiam6.lemma3_alpha_wrap_caterpillar",
-              "GracefulDiam6.lemma3_alpha_wrap_starB",
-              "GracefulDiam6.proposition1_no_alpha_labeling",
-              "GracefulDiam6.prop1MinimalTree_no_alpha",
-              "GracefulDiam6.proposition2_depth2_alpha_iff",
-              "GracefulDiam6.proposition2_single_branch_alpha_iff",
-              "GracefulDiam6.proposition3_contiguous_stage1_balance",
-              "GracefulDiam6.lemma5d_k1_s2_exact",
-              "GracefulDiam6.lemma6_single_branch",
-              "GracefulDiam6.prop31_odd_block_all_even_s",
-              "GracefulDiam6.theorem1A_odd_m_all_even_s",
-              "GracefulDiam6.theorem1A_diam6",
-              "GracefulDiam6.theorem1B_B_stars_all_even_s",
-              "GracefulDiam6.theorem1C_even_m_all_even_s",
-              "GracefulDiam6.lemma7_runGroup",
-              "GracefulDiam6.theorem2A_odd_s_even_pair",
-              "GracefulDiam6.theorem2B_mixed_parity_automaton",
-              "GracefulDiam6.theorem2C_mirror_split",
-              "GracefulDiam6.corollary2C1_uniform_mirror_split",
-              "GracefulDiam6.corollary2C2_non_alpha_deg2",
-              "GracefulDiam6.theorem2D_alpha_wrap_caterpillar",
-              "GracefulDiam6.theorem2D_alpha_wrap_starB",
-              "GracefulDiam6.corollary2D_mixed_lobster",
-              "GracefulDiam6.theorem_T6_4t_2_zeroCentered",
-              "GracefulDiam6.superdock_conjecture_6_2_zeroCentered",
-              "GracefulDiam6.KCutClosure.LeafBatchExt.kCut_graceful",
-              "GracefulDiam6.KCutClosure.LeafBatchExt.kCut_preserves_ends",
-              "GracefulDiam6.KCutClosure.LeafBatchExt.endpoint_graceful",
-              "GracefulDiam6.KCutClosure.alphaWrap_caterpillar_at_endpoint",
-              "GracefulDiam6.KCutClosure.alphaWrap_starB_at_endpoint",
-              "GracefulDiam6.KCutClosure.lift_star_bRoot_end",
-              "GracefulDiam6.KCutClosure.lift_star_l1Leaf_end",
-              "GracefulDiam6.KCutClosure.kCut_then_endpoint_graceful",
-              "GracefulDiam6.KCutClosure.kCut_then_endpointLift_graceful",
-              "GracefulDiam6.KCutClosure.kCut_then_liftBRoot_graceful",
-              "GracefulDiam6.KCutClosure.kCut_then_liftL1Leaf_graceful",
-              "GracefulDiam6.KCutClosure.kCut_then_alphaWrap_caterpillar",
-              "GracefulDiam6.KCutClosure.kCut_then_alphaWrap_starB",
-              "GracefulDiam6.KCutClosure.atZero_then_kCut_graceful",
-              "GracefulDiam6.KCutClosure.atMax_then_kCut_graceful",
-              "GracefulDiam6.DoubledForest.diam4_odd_sorted",
-              "GracefulDiam6.DoubledForest.diam4_zero_center",
-              "GracefulDiam6.DoubledForest.diam4_zero_bRoot",
-              "GracefulDiam6.DoubledForest.diam4_max_bRoot",
-              "GracefulDiam6.DoubledForest.diam4_graceful",
-              "GracefulDiam6.DoubledForest.doubled_forest_graceful",
-              "GracefulDiam6.DoubledForest.bh_odd_contree_graceful",
-              "GracefulDiam6.DoubledForest.bh_even_contree_graceful",
-              "GracefulDiam6.DoubledForest.peel_corona_sound",
-              "GracefulDiam6.DoubledForest.peel_corona_graceful",
-              "GracefulDiam6.DoubledForest.coronaDiam4_graceful",
-              "GracefulDiam6.DoubledForest.nearCoronaCenter_graceful",
-              "GracefulDiam6.DoubledForest.nearCoronaBRoot_graceful",
-              "GracefulDiam6.ShiftReflect.sr_even_shift_graceful",
-              "GracefulDiam6.ShiftReflect.sr_odd_shift_graceful",
-              "GracefulDiam6.ShiftReflect.sr_odd_shallow_graceful",
-              "GracefulDiam6.ShiftReflect.uniform11_graceful",
-              "GracefulDiam6.ShiftReflect.pure_s1_even_graceful",
-              "GracefulDiam6.ShiftReflect.pure_s1_Ege1_b1_graceful",
-              "GracefulDiam6.ShiftReflect.pure_s1_Ege1_b2_graceful",
-              "GracefulDiam6.ShiftReflect.pure_s1_Ege1_b3_graceful",
-              "GracefulDiam6.ShiftReflect.pure_s1_Ege1_b4_graceful",
-              "GracefulDiam6.ShiftReflect.pure_s1_D4t_graceful",
-              "GracefulDiam6.ShiftReflect.sr_e1_b0_kcut_graceful",
-              "GracefulDiam6.ShiftReflect.sr_e2_wrap_starB",
-              "GracefulDiam6.ShiftReflect.sr_e2_wrap_caterpillar",
-              "GracefulDiam6.ShiftReflect.sr_e3_family_graceful",
-              "GracefulDiam6.ShiftReflect.sr_e4_family_graceful",
-              "GracefulDiam6.ShiftReflect.sr_e5_uniform_kcut_graceful",
-              "GracefulDiam6.TwoCursor.stage2_zero_gap_sound",
-              "GracefulDiam6.TwoCursor.twocursor_adj_swap_exists",
-              "GracefulDiam6.TwoCursor.twocursor_T1b_graceful",
-              "GracefulDiam6.TwoCursor.twocursor_T1_syntactic",
-              "GracefulDiam6.TwoCursor.twocursor_T3_shallow",
-              "GracefulDiam6.TwoCursor.twocursor_T3_syntactic",
-              "GracefulDiam6.TwoCursor.twocursor_T2_graceful",
-              "GracefulDiam6.TwoCursor.twocursor_T2_syntactic",
-              "GracefulDiam6.TwoCursor.twocursor_T4_shallow",
-              "GracefulDiam6.TwoCursor.twocursor_T4_syntactic",
-              "GracefulDiam6.TwoCursor.twocursor_T5_prefix",
-              "GracefulDiam6.ShiftReflect.sr_delta1_shift_graceful",
-              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_p0_graceful",
-              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_graceful",
-              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_wrap_starB",
-              "GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_wrap_cat",
-              "GracefulDiam6.ShiftReflect.sr_S5_parity_wall",
-              "GracefulDiam6.ShiftReflect.sr_S2_adjacent_cut_graceful",
-              "GracefulDiam6.theorem_Q3_superdock_4t_zeroCentered",
-              "GracefulDiam6.theorem_B1_d4_2223_zeroCentered",
-              "GracefulDiam6.theorem_B1_d4_2223_equiv_zeroCentered",
-              "GracefulDiam6.theorem_B2_d4_2223_zeroCentered",
-              "GracefulDiam6.theorem_B2_d4_2223_equiv_zeroCentered",
-              "GracefulDiam6.AlphaGlue.rosaInvert_isThresholdAlpha",
-              "GracefulDiam6.AlphaGlue.alphaGlue_center_graceful",
-              "GracefulDiam6.AlphaGlue.inflateHead_isThresholdAlpha",
-              "GracefulDiam6.AlphaGlue.alphaGlue_shiftReflect_cap_graceful",
-              "GracefulDiam6.AlphaGlue.staircaseCore_zeroCentered",
-              "GracefulDiam6.AlphaGlue.alphaGlue_Vm_graceful",
-              "GracefulDiam6.AlphaGlue.alphaGlue_U2m_graceful",
-              "GracefulDiam6.AlphaGlue.alphaGlue_U2_3cap_graceful",
-              "GracefulDiam6.AlphaGlue.alphaGlue_VcapEq4_graceful",
-              "GracefulDiam6.TwoCursor.stretchTransAll_valid",
-              "GracefulDiam6.TwoCursor.stretchEndsAll_valid",
-              "GracefulDiam6.TwoCursor.twocursor_stretch_L2_bridge",
-              "GracefulDiam6.TwoCursor.g9_D4_2223_graceful",
-              "GracefulDiam6.TwoCursor.g10_D4_2222_graceful",
-              "GracefulDiam6.TwoCursor.g8_all_odd_r1_graceful",
-              "GracefulDiam6.TwoCursor.t6_eq_sound",
-              "GracefulDiam6.TwoCursor.t6_diff1_cleanR_sound",
-              "GracefulDiam6.TwoCursor.twocursor_stretch_Wm_graceful",
-              "GracefulDiam6.SD62.TwoLane.OddDegree.even_rows",
-              "GracefulDiam6.SD62.positive",
-              "GracefulDiam6.SD62.positive_extra_leaves",
-              "GracefulDiam6.SD62.target_iff_zero",
-              "GracefulDiam6.SD62.superdock62",
-              "GracefulDiam6.SD62.Flex.Gap.share",
-              "GracefulDiam6.SD62.Flex.Gap.mirror",
-              "GracefulDiam6.SD62.Flex.GapLift.arch_zeros",
-              "GracefulDiam6.SD62.Flex.GapLift.duoEO_zeros",
-              "GracefulDiam6.SD62.Flex.GapLift.relayEO_zeros_r3",
-          ]
-          src = "import GracefulDiam6\n" + "\n".join(f"#print axioms {t}" for t in THEOREMS) + "\n"
-          res = subprocess.run(["lake", "env", "lean", "-M", "3072", "-j", "1", "--stdin"], input=src, text=True, capture_output=True)
-          print(res.stdout)
-          if res.stderr:
-              print(res.stderr, file=sys.stderr)
-          if res.returncode != 0:
-              sys.exit(res.returncode)
-          seen = 0
-          normalized = re.sub(r",\r?\n[ \t]+(?=[\w.]+[,\]])", ", ", res.stdout)
-          for line in normalized.splitlines():
-              m = re.match(r"^'([^']+)' depends on axioms: \[(.*)\]$", line.strip())
-              if m:
-                  seen += 1
-                  axs = {a.strip() for a in m.group(2).split(",") if a.strip()}
-                  bad = axs - ALLOWED
-                  if bad:
-                      print(f"DISALLOWED AXIOMS in {m.group(1)}: {bad}", file=sys.stderr)
-                      sys.exit(1)
-              elif "does not depend on any axioms" in line:
-                  seen += 1
-          if seen != len(THEOREMS):
-              print(f"Expected {len(THEOREMS)} axiom reports, parsed {seen}", file=sys.stderr)
-              sys.exit(1)
-          print(f"All {seen}/{len(THEOREMS)} headline theorems depend ONLY on standard Lean axioms.")
-          EOF
-
-      - name: Compile standalone Lean 4 non-vacuity witness suites & audit all extension theorems
-        run: |
-          (cd lean && lake env lean -M 3072 -j 1 ../audit/_lean_nonvacuity_test.lean)
-          python3 audit/check_extension_lean.py
+          test ! -e audit/_lean_axiom_audit.lean
+          test -z "$(git status --porcelain)"

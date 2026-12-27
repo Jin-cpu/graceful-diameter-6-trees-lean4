@@ -2,44 +2,37 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "8.0.1"
+version: "8.1.0"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24780101"
     description: "Zenodo Concept DOI (all versions)"
-  - type: doi
-    value: "10.5281/zenodo.24780102"
-    description: "Zenodo Version DOI (v1.0.1 baseline)"
-date-released: "2026-12-26"
+date-released: "2026-12-27"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 authors:
   - alias: "Jin-cpu"
-    name-particle: ""
     family-names: "Wang"
     given-names: "Jing"
     email: "220261020419@ncepu.edu.cn"
     affiliation: "North China Electric Power University"
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0, zero Mathlib, 191 modules, 126,273 lines, 6,301 exported
-  theorems, zero sorry, zero native_decide, standard axioms [propext, Classical.choice,
-  Quot.sound] only) formalization, deterministic zero-search constructive algorithms, and
-  independently verified computer-assisted classifications for graceful labelings of
-  diameter-6 trees (Ringel-Kotzig Conjecture). Highlights include the complete all-positive
-  resolution of Superdock's Conjecture 6.2 across all five direct center leaf counts
-  r in {0,1,2,3,4} (SD62.positive, SD62.positive_extra_leaves), the exact reduction
-  SD62.target_iff_zero to trees with level-2 leaves (HasZero), the unconditional odd-degree
-  even-row theorem (OddDegreeEven.even_rows for odd D >= 5 including 4t+2 even rows with
-  arbitrary positive star sizes), and the table-free shared-leaf interval transfer algebra
-  (SD62Slide, SD62Transfer, SD62Install, SD62Gap) lifted into three unbounded HasZero
-  families (SD62GapLift: arch_zeros for r in {0,1} including even shallow branches,
-  duoEO_zeros for r=3, and relayEO_zeros_r3 for unbounded degree D = 2q+7 absorbing even
-  level-2 leaves across q+3 branches simultaneously), together with the untouched v1.0.1
-  baseline, Theorems A-U, v7.0.1 extensions, and eleven independently verified symbolic
-  certificate suites. Explicitly scoped: both the general HasZero case of Superdock's
-  Conjecture 6.2 and the unrestricted diameter-6 graceful tree conjecture remain open.
+  Lean 4.36.0 proofs and constructive algorithms for graceful labelings of
+  diameter-six trees. The 191 modules contain 126,273 lines and 6,301 exported
+  theorems, with no external dependencies. The accompanying 29-page manuscript
+  proves Superdock's Conjecture 6.2 for all trees without level-two leaves,
+  including all five possible counts r of direct center leaves (SD62.positive).
+  SD62.target_iff_zero reduces the conjecture to the remaining HasZero case.
+  For odd D >= 5 deep branches without level-two leaves, SD62.TwoLane.OddDegree.even_rows
+  covers any even number of even-length deep rows, including 4t+2, with arbitrary
+  positive star sizes and arbitrary r. Shared-leaf interval transfers yield three
+  families allowing level-two leaves (SD62GapLift). In the Relay family there are
+  D = 2q+4 deep branches, r = 3 direct leaves and no shallow branches, so the center
+  degree is deg(c) = D+r = 2q+7. Lean verifies the results on canonical trees;
+  the converse representation argument is given in the manuscript. The general
+  HasZero case and the unrestricted diameter-six conjecture remain open.
 keywords:
   - graceful tree conjecture
   - Ringel-Kotzig conjecture

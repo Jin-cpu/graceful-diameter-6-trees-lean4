@@ -3,11 +3,12 @@ import argparse
 from collections import defaultdict, deque
 import json
 from pathlib import Path
-import subprocess
+from functools import cache
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from audit.audit_lean import run_safe_lean
 from audit.check_superdock62_return import check
 from proofs.superdock62_return import mixed_edges, small_core_edges, two_deep_edges
 from proofs.superdock62_seam import (bridge_edges, four_leaf_edges, mixed_fold_edges,
@@ -152,21 +153,22 @@ def source(rows, method="small", edges=None, *, negative_test=False):
     return "\n".join(lines + ["#print axioms verified", "end GracefulDiam6.SD62.Exported", ""])
 
 
+@cache
+def _build_import():
+    proc = run_safe_lean(['lake', 'build', 'GracefulDiam6.Superdock62Unified'])
+    if proc.returncode:
+        print(proc.stdout, proc.stderr, file=sys.stderr)
+        proc.check_returncode()
+
+
 def verify(code):
-    """Use a fresh source file. Leave the ordinary Lake cache intact."""
-    lean = ROOT / "lean"
-    module = "SD62GeneratedCheck"
-    path = lean / "GracefulDiam6" / (module + ".lean")
-    data = code.encode("utf-8")
-    with path.open("xb") as f:
-        f.write(data)
-    try:
-        subprocess.run([sys.executable, "safe_lean.py", "--max-mb", "2560",
-                        "--timeout", "180", "--", "lake", "build",
-                        "GracefulDiam6." + module], cwd=lean, check=True)
-    finally:
-        if path.exists() and path.read_bytes() == data:
-            path.unlink()
+    """Keep generated proofs outside the module tree, even during concurrent audits."""
+    _build_import()
+    proc = run_safe_lean(['lake', 'env', 'lean', '-M', '2048', '-j', '1', '--stdin'], source=code)
+    print(proc.stdout, end='')
+    if proc.returncode:
+        print(proc.stderr, file=sys.stderr)
+        proc.check_returncode()
 
 
 def main():
