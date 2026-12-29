@@ -1,0 +1,92 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  axis/.style={line width=0.5pt, black},
+  main/.style={line width=0.85pt, black},
+  dashline/.style={line width=0.55pt, black, dashed},
+  dot/.style={circle, fill=black, inner sep=1.15pt},
+  hdot/.style={circle, draw=black, fill=white, line width=0.55pt, inner sep=1.25pt},
+  sdot/.style={rectangle, fill=black, inner sep=1.4pt}
+]
+  % Main label axis
+  \draw[axis] (0.55, 0) -- (12.6, 0);
+
+  % Reserve host b = x (label placed cleanly to the left of B)
+  \node[sdot] (B) at (0.85, 0) {};
+  \node[left=4pt, font=\scriptsize] at (0.62, 0) {$b{=}x$};
+
+  % Low annexed band [l, l+m)
+  \draw[main] (2.1, 0) -- (4.8, 0);
+  \draw[axis] (2.1, -0.09) -- (2.1, 0.09);
+  \draw[axis] (4.8, -0.09) -- (4.8, 0.09);
+  \node[below=4pt, font=\scriptsize] at (2.1, 0) {$l{=}\gamma{+}x$};
+  \node[below=4pt, font=\scriptsize] at (4.8, 0) {$l{+}m$};
+
+  % Matched & leftover vertices in low band
+  \node[dot]  (Fx) at (3.20, 0) {};
+  \node[hdot] (FL) at (4.15, 0) {};
+  \node[below=14pt, font=\scriptsize] at (Fx) {$f(x_k)$};
+  \node[above=3pt, font=\scriptsize] at (FL) {$f(L)$};
+
+  % Interior remaining open window break
+  \draw[axis] (5.92, -0.12) -- (6.00, 0.12);
+  \draw[axis] (6.02, -0.12) -- (6.10, 0.12);
+  \node[above=4pt, font=\scriptsize] at (6.0, 0.05) {$\gamma \mapsto \gamma{+}m$};
+
+  % High annexed band (r-m, r]
+  \draw[main] (7.2, 0) -- (9.9, 0);
+  \draw[axis] (7.2, -0.09) -- (7.2, 0.09);
+  \draw[axis] (9.9, -0.09) -- (9.9, 0.09);
+  \node[below=4pt, font=\scriptsize] at (7.2, 0) {$r{-}m$};
+  \node[below=4pt, font=\scriptsize] at (9.9, 0) {$r{=}n{-}y{-}\gamma$};
+
+  % Matched & leftover vertices in high band
+  \node[hdot] (GR) at (7.85, 0) {};
+  \node[dot]  (Gy) at (8.90, 0) {};
+  \node[above=3pt, font=\scriptsize] at (GR) {$g(R)$};
+  \node[below=14pt, font=\scriptsize] at (Gy) {$g(y_k)$};
+
+  % Target neighborhood [p-d, p+d] around p = n - y (brace placed BELOW axis)
+  \draw[axis] (10.95, -0.09) -- (10.95, 0.09);
+  \draw[axis] (12.35, -0.09) -- (12.35, 0.09);
+  \node[sdot] (P) at (11.55, 0) {};
+  \node[dot]  (Qk) at (12.02, 0) {};
+  \node[below=4pt, font=\scriptsize] at (P) {$p$};
+  \node[below=4pt, font=\scriptsize] at (Qk) {$q_k$};
+  \draw[axis, decorate, decoration={brace, mirror, amplitude=3.5pt, raise=16pt}]
+    (10.95, -0.04) -- (12.35, -0.04)
+    node[midway, below=21pt, font=\scriptsize] {$|q_k{-}p| \leq d$};
+  \node[below=33pt, font=\scriptsize] at (11.65, -0.04) {$(p = n{-}y)$};
+
+  % Solid arcs from q_k to f(x_k) and g(y_k) (steep outer arch clears inner label completely)
+  \draw[main, ->, shorten >=2.5pt, shorten <=2.5pt]
+    (Qk) .. controls (11.8, 2.85) and (5.0, 2.85) .. (Fx)
+    node[pos=0.48, above=2pt, font=\scriptsize] {$|f(x_k)-q_k| = |g(y_k)-b|$};
+  \draw[main, ->, shorten >=2.5pt, shorten <=2.5pt]
+    (Qk) .. controls (11.2, 0.88) and (9.7, 0.88) .. (Gy);
+  \node[font=\scriptsize] at (9.80, 0.96) {$|g(y_k)-q_k| = |f(x_k)-b|$};
+
+  % Dashed arcs from b = x to f(x_k) and g(y_k) (reference weights at host b)
+  \draw[dashline, ->, shorten >=2.5pt, shorten <=2.5pt]
+    (B) .. controls (1.35, 0.92) and (2.65, 0.92) .. (Fx);
+  \draw[dashline, ->, shorten >=2.5pt, shorten <=2.5pt]
+    (B) .. controls (2.5, 2.30) and (7.2, 2.30) .. (Gy);
+
+  % Bottom solid arcs routed cleanly below all labels
+  \draw[main, ->, shorten >=2.5pt, shorten <=2.5pt]
+    (B) .. controls (1.15, -1.62) and (3.85, -1.62) .. (FL);
+  \draw[main, ->, shorten >=2.5pt, shorten <=2.5pt]
+    (B) .. controls (1.55, -2.28) and (7.05, -2.28) .. (GR)
+    node[pos=0.52, below=2pt, font=\scriptsize] {$[b^{2d}] \to f(L) \cup g(R)$};
+
+  % Unboxed terse legend in bottom-right open whitespace
+  \draw[main] (8.8, -1.80) -- (9.35, -1.80);
+  \node[right=3pt, font=\scriptsize] at (9.4, -1.80) {installed edge};
+  \draw[dashline] (8.8, -2.17) -- (9.35, -2.17);
+  \node[right=3pt, font=\scriptsize] at (9.4, -2.17) {$\mathrm{atHost}(b,\cdot)$ weight};
+\end{tikzpicture}
+\end{document}

@@ -75,7 +75,7 @@ def _lean_env():
     return env
 
 
-def _run_lean(cmd, cwd, max_mb=2560, timeout=180, input_text=None, capture=False):
+def _run_lean(cmd, cwd, max_mb=4096, timeout=180, input_text=None, capture=False):
     full_cmd = cmd
     if os.name == 'nt' and SAFE_LEAN.is_file():
         full_cmd = [
@@ -96,8 +96,8 @@ def _run_lean(cmd, cwd, max_mb=2560, timeout=180, input_text=None, capture=False
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staged', type=Path, help='Already-built copy from staged_lean.py')
-    parser.add_argument('--max-mb', type=int, default=2560,
-                        help='Windows JobObject memory limit in MB via safe_lean.py (default: 2560)')
+    parser.add_argument('--max-mb', type=int, default=4096,
+                        help='Windows JobObject memory limit in MB via safe_lean.py (default: 4096)')
     opt = parser.parse_args()
     orig = ROOT/'lean'
     folder = orig/'GracefulDiam6'
@@ -119,6 +119,7 @@ def main():
         witness_hits = scan_banned_tokens(ROOT/'audit'/witness)
         if witness_hits:
             raise ValueError(('audit/'+witness, witness_hits))
+    lean_mem = str(max(2048, opt.max_mb - 512))
     if opt.staged:
         print('Original-layout sources scanned', len(files), 'banned tokens 0')
     else:
@@ -126,18 +127,18 @@ def main():
             res = _run_lean(['lake', 'build', 'GracefulDiam6.'+stem], cwd=lean, max_mb=opt.max_mb)
             res.check_returncode()
         res = _run_lean(
-            ['lake', 'env', 'lean', '-M', '2048', '-j', '1', '../audit/extension_witnesses.lean'],
+            ['lake', 'env', 'lean', '-M', lean_mem, '-j', '1', '../audit/extension_witnesses.lean'],
             cwd=lean, max_mb=opt.max_mb,
         )
         res.check_returncode()
         res = _run_lean(
-            ['lake', 'env', 'lean', '-M', '2048', '-j', '1', '../audit/superdock62_mixed_witnesses.lean'],
+            ['lake', 'env', 'lean', '-M', lean_mem, '-j', '1', '../audit/superdock62_mixed_witnesses.lean'],
             cwd=lean, max_mb=opt.max_mb,
         )
         res.check_returncode()
     source += ''.join('#print axioms '+name+'\n' for name in names)
     result = _run_lean(
-        ['lake', 'env', 'lean', '-M', '2048', '-j', '1', '--stdin'],
+        ['lake', 'env', 'lean', '-M', lean_mem, '-j', '1', '--stdin'],
         cwd=lean, max_mb=opt.max_mb, input_text=source, capture=True,
     )
     seen, used = set(), set()

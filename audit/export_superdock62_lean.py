@@ -164,7 +164,7 @@ def _build_import():
 def verify(code):
     """Keep generated proofs outside the module tree, even during concurrent audits."""
     _build_import()
-    proc = run_safe_lean(['lake', 'env', 'lean', '-M', '2048', '-j', '1', '--stdin'], source=code)
+    proc = run_safe_lean(['lake', 'env', 'lean', '-M', '3584', '-j', '1', '--stdin'], source=code)
     print(proc.stdout, end='')
     if proc.returncode:
         print(proc.stderr, file=sys.stderr)

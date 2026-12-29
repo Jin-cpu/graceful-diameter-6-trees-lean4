@@ -1,0 +1,116 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  axis/.style={line width=0.5pt, black},
+  main/.style={line width=0.85pt, black},
+  dashline/.style={line width=0.55pt, black, dashed},
+  guide/.style={line width=0.4pt, black!55, densely dotted},
+  dot/.style={circle, fill=black, inner sep=1.15pt},
+  hdot/.style={circle, draw=black, fill=white, line width=0.55pt, inner sep=1.25pt},
+  sdot/.style={rectangle, fill=black, inner sep=1.4pt}
+]
+  % Main label axis [0, n] with central open window break
+  \draw[axis] (0.0, 0) -- (5.55, 0);
+  \draw[dashline] (5.55, 0) -- (7.45, 0);
+  \draw[axis] (7.45, 0) -- (13.0, 0);
+
+  % Break slashes in open window
+  \draw[axis] (6.42, -0.14) -- (6.52, 0.14);
+  \draw[axis] (6.54, -0.14) -- (6.64, 0.14);
+  \node[above=3pt, font=\scriptsize] at (6.5, 0.08) {$[\gamma{+}2,\, n{-}\gamma)$};
+
+  % ===== Low fixed band: 0, 1, 2, 3, 4, 5, strips al, bl, el, v =====
+  \node[sdot] (L0) at (0.0, 0) {};
+  \node[sdot] (L1) at (0.65, 0) {};
+  \node[hdot] (L2) at (1.30, 0) {};
+  \node[dot]  (L3) at (1.95, 0) {};
+  \node[sdot] (L4) at (2.60, 0) {};
+  \node[dot]  (L5) at (3.25, 0) {};
+
+  \node[below=3pt, font=\scriptsize] at (L0) {$0$};
+  \node[below=3pt, font=\scriptsize] at (L1) {$1$};
+  \node[below=3pt, font=\scriptsize] at (L2) {$2$};
+  \node[below=3pt, font=\scriptsize] at (L3) {$3$};
+  \node[below=3pt, font=\scriptsize] at (L4) {$4$};
+  \node[below=3pt, font=\scriptsize] at (L5) {$5$};
+
+  \node[below=13pt, font=\scriptsize] at (L0) {$c$};
+  \node[below=13pt, font=\scriptsize] at (L1) {$xs$};
+  \node[below=13pt, font=\scriptsize] at (L2) {$w$};
+  \node[below=13pt, font=\scriptsize] at (L3) {$f$};
+  \node[below=13pt, font=\scriptsize] at (L4) {$[w]$};
+  \node[below=13pt, font=\scriptsize] at (L5) {$g$};
+
+  % Low strips: al, bl, el, v
+  \draw[main] (3.65, 0) -- (4.20, 0);
+  \draw[main] (4.30, 0) -- (4.85, 0);
+  \draw[main] (4.95, 0) -- (5.35, 0);
+  \node[dot] (Lv) at (5.52, 0) {};
+  \foreach \x in {3.65,4.20,4.30,4.85,4.95,5.35} {
+    \draw[axis] (\x, -0.07) -- (\x, 0.07);
+  }
+  \node[above=3pt, font=\scriptsize] at (3.925, 0.03) {$al$};
+  \node[above=3pt, font=\scriptsize] at (4.575, 0.03) {$bl$};
+  \node[above=3pt, font=\scriptsize] at (5.15, 0.03) {$el$};
+  \node[above=3pt, font=\scriptsize] at (Lv) {$v$};
+  \node[below=3pt, font=\scriptsize] at (3.65, 0) {$6$};
+  \node[below=3pt, font=\scriptsize] at (5.52, 0) {$\gamma{+}1$};
+
+  % Inverted edge 4 -> 2 (anchor x = 2)
+  \draw[main, ->, shorten >=2pt, shorten <=2pt] (L4) to[bend right=48] node[above=1pt, font=\scriptsize] {$x{=}2$} (L2);
+
+  % ===== High fixed band: eh, j, bh, ah, u, i, n-2, n-1, n =====
+  \draw[main] (7.50, 0) -- (8.05, 0);
+  \node[dot] (Hj) at (8.25, 0) {};
+  \draw[main] (8.45, 0) -- (9.00, 0);
+  \draw[main] (9.10, 0) -- (9.65, 0);
+  \foreach \x in {7.50,8.05,8.45,9.00,9.10,9.65} {
+    \draw[axis] (\x, -0.07) -- (\x, 0.07);
+  }
+  \node[above=3pt, font=\scriptsize] at (7.775, 0.03) {$eh$};
+  \node[above=3pt, font=\scriptsize] at (Hj) {$j$};
+  \node[above=3pt, font=\scriptsize] at (8.725, 0.03) {$bh$};
+  \node[above=3pt, font=\scriptsize] at (9.375, 0.03) {$ah$};
+  \node[below=3pt, font=\scriptsize] at (7.50, 0) {$n{-}\gamma$};
+
+  \node[dot]  (H4) at (10.15, 0) {};
+  \node[dot]  (H3) at (10.80, 0) {};
+  \node[sdot] (H2) at (11.50, 0) {};
+  \node[sdot] (H1) at (12.25, 0) {};
+  \node[sdot] (H0) at (13.00, 0) {};
+
+  \node[below=3pt, font=\scriptsize] at (H4) {$n{-}4$};
+  \node[below=3pt, font=\scriptsize] at (H3) {$n{-}3$};
+  \node[below=3pt, font=\scriptsize] at (H2) {$n{-}2$};
+  \node[below=3pt, font=\scriptsize] at (H1) {$n{-}1$};
+  \node[below=3pt, font=\scriptsize] at (H0) {$n$};
+
+  \node[below=13pt, font=\scriptsize] at (H4) {$u$};
+  \node[below=13pt, font=\scriptsize] at (H3) {$i$};
+  \node[below=13pt, font=\scriptsize] at (H2) {$[]$};
+  \node[below=13pt, font=\scriptsize] at (H1) {$es$};
+  \node[below=13pt, font=\scriptsize] at (H0) {$ys$};
+
+  % High-side transfer radius bracket around n - y = n - 1
+  \draw[axis, decorate, decoration={brace, amplitude=4pt, raise=6pt}]
+    (11.42, 0.15) -- (13.08, 0.15)
+    node[midway, above=11pt, font=\scriptsize] {$|q - (n{-}y)| \leq 1$};
+
+  % Guide tick at n - y = n - 1
+  \draw[guide] (H1) -- ++(0, 0.28);
+
+  % Terse legend below (unboxed)
+  \node[sdot] at (2.8, -1.05) {};
+  \node[right=3pt, font=\scriptsize] at (2.85, -1.05) {$L_0 \cup L_1$};
+  \node[dot] at (4.9, -1.05) {};
+  \node[right=3pt, font=\scriptsize] at (4.95, -1.05) {$L_2$ star};
+  \node[hdot] at (6.9, -1.05) {};
+  \node[right=3pt, font=\scriptsize] at (6.95, -1.05) {anchor $w$ at $x{=}2$};
+  \draw[main] (9.5, -1.05) -- (10.0, -1.05);
+  \node[right=3pt, font=\scriptsize] at (10.05, -1.05) {fixed strip};
+\end{tikzpicture}
+\end{document}

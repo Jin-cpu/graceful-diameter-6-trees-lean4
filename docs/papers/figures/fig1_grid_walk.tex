@@ -1,0 +1,100 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,calc}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  axis/.style={line width=0.45pt, black},
+  guide/.style={line width=0.38pt, black!55, densely dotted},
+  main/.style={line width=0.85pt, black},
+  dashline/.style={line width=0.55pt, black, dashed},
+  dot/.style={circle, fill=black, inner sep=1.15pt},
+  hdot/.style={circle, draw=black, fill=white, line width=0.55pt, inner sep=1.2pt}
+]
+  % ===== Left panel: Open intervals [a, a+m] and [gamma, gamma+m] =====
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[font=\footnotesize] at (2.1, 2.72) {(a) Open window $(a,\gamma,m{+}1)$};
+
+    % Label interval
+    \draw[axis] (0.0, 1.60) -- (4.2, 1.60);
+    \draw[main] (0.7, 1.60) -- (3.5, 1.60);
+    \node[dot] (La) at (0.7, 1.60) {};
+    \node[dot] (Lb) at (3.5, 1.60) {};
+    \node[above=3pt, font=\scriptsize] at (0.7, 1.60) {$a$};
+    \node[above=3pt, font=\scriptsize] at (3.5, 1.60) {$a{+}m$};
+    \node[left=2pt, font=\scriptsize] at (0.0, 1.60) {$f$};
+
+    % Weight interval
+    \draw[axis] (0.0, 0.35) -- (4.2, 0.35);
+    \draw[main] (0.7, 0.35) -- (3.5, 0.35);
+    \node[dot] (Wa) at (0.7, 0.35) {};
+    \node[dot] (Wb) at (3.5, 0.35) {};
+    \node[below=3pt, font=\scriptsize] at (0.7, 0.35) {$\gamma$};
+    \node[below=3pt, font=\scriptsize] at (3.5, 0.35) {$\gamma{+}m$};
+    \node[left=2pt, font=\scriptsize] at (0.0, 0.35) {$w_f$};
+
+    % Four step pairings (solid = host n-y: R,L; dashed = host x: U,D)
+    \draw[main, ->, shorten >=2.5pt, shorten <=2.5pt] (La) -- node[pos=0.25, above=1pt, font=\scriptsize] {\texttt{R}} (Wb);
+    \draw[main, ->, shorten >=2.5pt, shorten <=2.5pt] (Lb) -- node[pos=0.25, above=1pt, font=\scriptsize] {\texttt{L}} (Wa);
+    \draw[dashline, ->, shorten >=2.5pt, shorten <=2.5pt] (Lb) to[bend left=22] node[right=1pt, font=\scriptsize] {\texttt{U}} (Wb);
+    \draw[dashline, ->, shorten >=2.5pt, shorten <=2.5pt] (La) to[bend right=22] node[left=1pt, font=\scriptsize] {\texttt{D}} (Wa);
+
+    % Unboxed terse legend
+    \draw[main] (0.15, -0.58) -- (0.65, -0.58);
+    \node[right, font=\scriptsize] at (0.7, -0.58) {$u_{\mathrm{hi}} = n{-}y$};
+    \draw[dashline] (2.35, -0.58) -- (2.85, -0.58);
+    \node[right, font=\scriptsize] at (2.9, -0.58) {$u_{\mathrm{lo}} = x$};
+  \end{scope}
+
+  % ===== Right panel: (x,y) lattice trace of W = RUDRURLU =====
+  \begin{scope}[xshift=6.0cm, yshift=-0.15cm, scale=1.12]
+    \node[font=\footnotesize] at (1.65, 2.56) {(b) Cycle $W = \texttt{RUDRURLU}$};
+
+    % Axes
+    \draw[axis, ->] (-0.25, 0) -- (3.35, 0) node[right, font=\scriptsize] {$x$};
+    \draw[axis, ->] (0, -0.25) -- (0, 2.25) node[left=2pt, font=\scriptsize] {$y$};
+
+    % Minimal dotted guides only on visited lattice lines
+    \foreach \i in {1,2,3} {
+      \draw[guide] (\i, 0) -- (\i, 2.0);
+    }
+    \foreach \j in {1,2} {
+      \draw[guide] (0, \j) -- (3.0, \j);
+    }
+
+    % Sparse symbolic ticks
+    \node[below=2pt, font=\scriptsize] at (0, -0.04) {$x_0$};
+    \node[below=2pt, font=\scriptsize] at (1, -0.04) {$x_0{+}1$};
+    \node[below=2pt, font=\scriptsize] at (2, -0.04) {$x_0{+}2$};
+    \node[below=2pt, font=\scriptsize] at (3, -0.04) {$x_0{+}3$};
+    \node[left=3pt, font=\scriptsize] at (-0.04, 0) {$y_0$};
+    \node[left=3pt, font=\scriptsize] at (-0.04, 1) {$y_0{+}1$};
+    \node[left=3pt, font=\scriptsize] at (-0.04, 2) {$y_0{+}2$};
+
+    % Vertices along W
+    \node[dot] (P00) at (0,0) {};
+    \node[dot] (P10) at (1,0) {};
+    \node[hdot] (P11) at (1,1) {};
+    \node[dot] (P20) at (2,0) {};
+    \node[dot] (P21) at (2,1) {};
+    \node[hdot] (P31) at (3,1) {};
+    \node[dot] (P22) at (2,2) {};
+
+    % 1: R (0,0)->(1,0)
+    \draw[main, ->, shorten >=2pt, shorten <=2pt] (P00) -- node[above, font=\scriptsize] {\texttt{R}} (P10);
+    % 2,3: U (1,0)->(1,1) and D (1,1)->(1,0)
+    \draw[dashline, ->, shorten >=2pt, shorten <=2pt] ($(P10)+(-0.08,0)$) -- node[left, font=\scriptsize] {\texttt{U}} ($(P11)+(-0.08,0)$);
+    \draw[dashline, ->, shorten >=2pt, shorten <=2pt] ($(P11)+(0.08,0)$) -- node[right, font=\scriptsize] {\texttt{D}} ($(P10)+(0.08,0)$);
+    % 4: R (1,0)->(2,0)
+    \draw[main, ->, shorten >=2pt, shorten <=2pt] (P10) -- node[above, font=\scriptsize] {\texttt{R}} (P20);
+    % 5: U (2,0)->(2,1)
+    \draw[dashline, ->, shorten >=2pt, shorten <=2pt] (P20) -- node[left, font=\scriptsize] {\texttt{U}} (P21);
+    % 6,7: R (2,1)->(3,1) and L (3,1)->(2,1)
+    \draw[main, ->, shorten >=2pt, shorten <=2pt] ($(P21)+(0,0.08)$) -- node[above, font=\scriptsize] {\texttt{R}} ($(P31)+(0,0.08)$);
+    \draw[main, ->, shorten >=2pt, shorten <=2pt] ($(P31)+(0,-0.08)$) -- node[below, font=\scriptsize] {\texttt{L}} ($(P21)+(0,-0.08)$);
+    % 8: U (2,1)->(2,2)
+    \draw[dashline, ->, shorten >=2pt, shorten <=2pt] (P21) -- node[left, font=\scriptsize] {\texttt{U}} (P22);
+  \end{scope}
+\end{tikzpicture}
+\end{document}

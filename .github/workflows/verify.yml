@@ -59,6 +59,7 @@ jobs:
         run: |
           python -B audit/check_sd62_center.py
           python -B audit/check_sd62_columns.py
+          python -B audit/check_sd62_columns_z3.py
           python -B audit/check_sd62_boundaries.py
           python -B audit/check_sd62_one.py
           python -B audit/check_sd62_two.py
@@ -93,6 +94,12 @@ jobs:
 
       - name: Build all modules, check every exported theorem and compile all witnesses
         run: python3 -B audit/audit_lean.py --timeout 600
+
+      - name: Compile standalone auxiliary Lean checks
+        working-directory: lean
+        run: |
+          lake env lean ../audit/superdock62_residual_30edge.lean
+          lake env lean ../audit/superdock62_review_checks.lean
 
       - name: Check audit leaves no generated sources or tracked changes
         run: |

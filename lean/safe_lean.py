@@ -6,8 +6,8 @@ Zero external dependencies (pure Python stdlib `ctypes` + `kernel32.dll`).
 
 Enforces OS-kernel-level limits on the target command and its entire descendant
 process tree via Win32 Job Objects:
-  - JOB_OBJECT_LIMIT_JOB_MEMORY        (default 2560 MB = 2.5 GB across tree)
-  - JOB_OBJECT_LIMIT_PROCESS_MEMORY    (default 2560 MB per process)
+  - JOB_OBJECT_LIMIT_JOB_MEMORY        (default 4096 MB = 4 GB across tree)
+  - JOB_OBJECT_LIMIT_PROCESS_MEMORY    (default 4096 MB per process)
   - JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE (instant tree teardown on exit/timeout)
 
 Uses CREATE_SUSPENDED -> AssignProcessToJobObject -> ResumeThread so there is
@@ -15,12 +15,14 @@ zero race window before the process enters the Job Object. If Job Object setup
 fails for any reason, the suspended process is immediately terminated and the
 wrapper exits non-zero (never silently runs uncapped).
 
-Automatically injects `ELAN_HOME=E:\\.elan` and prepends `E:\\.elan\\bin` to
-`PATH` in the child environment, and prints `PeakJobMemoryUsed` (MB),
-`PeakProcessMemoryUsed` (MB), elapsed time, and exit code to stderr.
+Resolves `lake`/`lean` portably on Windows by respecting existing `PATH` and
+`ELAN_HOME`, then checking standard `%USERPROFILE%\\.elan\\bin`, and only
+falling back to legacy elan locations if none of those contain `lake`/`lean`.
+Prints `PeakJobMemoryUsed` (MB), `PeakProcessMemoryUsed` (MB), elapsed time,
+and exit code to stderr.
 
 Usage:
-    python safe_lean.py [--max-mb 2560] [--timeout 180] [--cwd DIR] -- <cmd> [args...]
+    python safe_lean.py [--max-mb 4096] [--timeout 180] [--cwd DIR] -- <cmd> [args...]
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 from typing import Sequence
 
 if sys.platform != "win32":
@@ -53,9 +56,8 @@ WAIT_OBJECT_0 = 0x00000000
 WAIT_TIMEOUT = 0x00000102
 WAIT_FAILED = 0xFFFFFFFF
 
-DEFAULT_ELAN_HOME = r"E:\.elan"
-DEFAULT_ELAN_BIN = r"E:\.elan\bin"
-DEFAULT_MAX_MB = 2560
+LEGACY_ELAN_HOMES = (Path(r"E:\.elan"),)
+DEFAULT_MAX_MB = 4096
 DEFAULT_TIMEOUT_SEC = 180.0
 
 # ---------------------------------------------------------------------------
@@ -203,25 +205,89 @@ kernel32.CloseHandle.restype = wt.BOOL
 # ---------------------------------------------------------------------------
 # Environment & Command Helpers
 # ---------------------------------------------------------------------------
+def _has_lean_tool(search_path: str) -> bool:
+    """Return True if `lake` or `lean` can be resolved on `search_path`."""
+    return bool(shutil.which("lake", path=search_path) or shutil.which("lean", path=search_path))
+
+
+def _append_unique_path(parts: list[str], directory: str) -> None:
+    """Append `directory` to `parts` if not already present (case-insensitive)."""
+    target = os.path.normcase(os.path.normpath(directory))
+    if not any(os.path.normcase(os.path.normpath(p)) == target for p in parts):
+        parts.append(directory)
+
+
+def _infer_elan_home_from_path(search_path: str) -> str | None:
+    """If `lake`/`lean` on `search_path` lives under `<home>/bin` with a `toolchains` dir, return `<home>`."""
+    for tool in ("lake", "lean"):
+        resolved = shutil.which(tool, path=search_path)
+        if not resolved:
+            continue
+        bin_dir = Path(resolved).resolve().parent
+        if bin_dir.name.lower() == "bin":
+            home_dir = bin_dir.parent
+            if (home_dir / "toolchains").is_dir():
+                return str(home_dir)
+    return None
+
+
 def _build_child_env() -> tuple[dict[str, str], str]:
-    """Build child environment with ELAN_HOME and E:\\.elan\\bin injected into PATH."""
+    """Build child environment resolving elan portably: PATH/ELAN_HOME -> ~/.elan/bin -> legacy fallbacks."""
     env = dict(os.environ)
 
-    # Deduplicate ELAN_HOME case-insensitively and inject DEFAULT_ELAN_HOME
+    # Deduplicate ELAN_HOME case-insensitively while preserving any user-configured value.
+    elan_home: str | None = None
     for k in list(env.keys()):
         if k.upper() == "ELAN_HOME":
-            del env[k]
-    env["ELAN_HOME"] = DEFAULT_ELAN_HOME
+            val = env.pop(k).strip()
+            if val:
+                elan_home = val
 
-    # Deduplicate PATH case-insensitively and prepend DEFAULT_ELAN_BIN
+    # Deduplicate PATH case-insensitively.
     existing_path = ""
     for k in list(env.keys()):
         if k.upper() == "PATH":
             existing_path = env.pop(k)
     parts = [p for p in existing_path.split(";") if p]
-    if not any(os.path.normcase(os.path.normpath(p)) == os.path.normcase(DEFAULT_ELAN_BIN) for p in parts):
-        parts.insert(0, DEFAULT_ELAN_BIN)
+
+    # 1. Respect existing PATH and ELAN_HOME if set.
+    if elan_home is not None:
+        env["ELAN_HOME"] = elan_home
+        if not _has_lean_tool(";".join(parts)):
+            elan_bin = Path(elan_home) / "bin"
+            if elan_bin.is_dir() and _has_lean_tool(str(elan_bin)):
+                _append_unique_path(parts, str(elan_bin))
+
+    # 2. If still not found on PATH, check standard %USERPROFILE%\.elan\bin.
+    if not _has_lean_tool(";".join(parts)):
+        std_home = Path.home() / ".elan"
+        std_bin = std_home / "bin"
+        if std_bin.is_dir() and _has_lean_tool(str(std_bin)):
+            _append_unique_path(parts, str(std_bin))
+            if elan_home is None:
+                elan_home = str(std_home)
+                env["ELAN_HOME"] = elan_home
+
+    # 3. Only if none of the above exist, check legacy fallback paths.
+    if not _has_lean_tool(";".join(parts)):
+        for legacy_home in LEGACY_ELAN_HOMES:
+            legacy_bin = legacy_home / "bin"
+            if legacy_bin.is_dir() and _has_lean_tool(str(legacy_bin)):
+                _append_unique_path(parts, str(legacy_bin))
+                if elan_home is None:
+                    elan_home = str(legacy_home)
+                    env["ELAN_HOME"] = elan_home
+                break
+
+    # If ELAN_HOME was unset and PATH resolved to a non-default elan tree, export its ELAN_HOME.
     new_path = ";".join(parts)
+    if elan_home is None:
+        inferred = _infer_elan_home_from_path(new_path)
+        if inferred is not None and os.path.normcase(os.path.normpath(inferred)) != os.path.normcase(
+            os.path.normpath(str(Path.home() / ".elan"))
+        ):
+            env["ELAN_HOME"] = inferred
+
     env["PATH"] = new_path
     return env, new_path
 
@@ -446,7 +512,7 @@ def _parse_args(argv: Sequence[str]) -> tuple[int, float, str | None, list[str]]
             break
         if arg in ("-h", "--help"):
             print(
-                "Usage: python safe_lean.py [--max-mb 2560] [--timeout 180] [--cwd DIR] [--] <cmd> [args...]"
+                "Usage: python safe_lean.py [--max-mb 4096] [--timeout 180] [--cwd DIR] [--] <cmd> [args...]"
             )
             raise SystemExit(0)
         if arg == "--max-mb":
@@ -485,7 +551,7 @@ def _parse_args(argv: Sequence[str]) -> tuple[int, float, str | None, list[str]]
     cmd = list(argv[i:])
     if not cmd:
         raise SystemExit(
-            "[safe_lean] ERROR: missing command. Usage: python safe_lean.py [--max-mb 2560] [--timeout 180] -- <cmd> [args...]"
+            "[safe_lean] ERROR: missing command. Usage: python safe_lean.py [--max-mb 4096] [--timeout 180] -- <cmd> [args...]"
         )
     return max_mb, timeout, cwd, cmd
 

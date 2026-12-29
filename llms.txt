@@ -3,11 +3,11 @@
 > Repository: https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4
 > Zenodo Concept DOI (all versions): https://doi.org/10.5281/zenodo.24780101 (10.5281/zenodo.24780101)
 > Author: Jing Wang / Jin-cpu, North China Electric Power University, 220261020419@ncepu.edu.cn
-> Release: v8.1.0 (2026-12-27), MIT
+> Release: v8.2.0 (2026-12-29), MIT
 
 ## Superdock 6.2: scope and formal entry points
 
-- Paper: [Zero-Centered Graceful Labelings of Diameter-Six Trees without Level-Two Leaves and Shared-Leaf Interval Transfers](docs/papers/superdock62_positive_and_gap.pdf) (29 pages; [source](docs/papers/superdock62_positive_and_gap.tex)). See Table 4 for Lean declarations. The manuscript has not undergone external peer review.
+- Paper: [Zero-Centered Graceful Labelings of Diameter-Six Trees without Level-Two Leaves and Shared-Leaf Interval Transfers](docs/papers/superdock62_positive_and_gap.pdf) (35 pages; [source](docs/papers/superdock62_positive_and_gap.tex), TikZ figures in `docs/papers/figures/`). See Table 4 for Lean declarations. The manuscript has not undergone external peer review.
 - Each center neighbor contributes one row of level-three child counts. Empty rows are direct center leaves and count as even. A zero entry denotes a level-two leaf. D counts deep branches, k shallow branches, r direct leaves; deg(c) = D + k + r.
 - Hyp: odd center degree and exactly four even-length rows. Result: diameter six and a graceful labeling with the center at zero. Under Hyp, `GracefulDiam6.SD62.positive` covers every tree without level-two leaves, including r = 0, 1, 2, 3, 4. `SD62.positive_extra_leaves` restores any further center leaves. `SD62.target_iff_zero` reduces Superdock 6.2 to HasZero (at least one level-two leaf). See `lean/GracefulDiam6/Superdock62Unified.lean`.
 - `GracefulDiam6.SD62.TwoLane.OddDegree.even_rows` (`OddDegreeEven.lean`): no level-two leaves, odd D >= 5, even count of even-length deep rows (including 4t+2), arbitrary positive star sizes and arbitrary r.
@@ -19,8 +19,8 @@
 - Lean 4.36.0, no external dependencies. `lean/GracefulDiam6.lean` and 190 submodules: 191 modules, 126,273 lines, 6,301 exported theorems. Sources unchanged from v8.0.1 (eeef4b9).
 - Formal statements use the canonical `Diam6Tree` representation. `Basic.lean` establishes forward soundness. Proposition 2.1 proves the converse representation on paper.
 - Run `python -B audit/audit_lean.py` from the repository root for the full build, lexical checks, witnesses and `#print axioms` via stdin. No sorry or native_decide. Observed axioms: Classical.choice, Quot.sound, propext.
-- Witnesses: `audit/_lean_nonvacuity_test.lean`, `audit/extension_witnesses.lean`, `audit/superdock62_mixed_witnesses.lean` (including `gapLiftArchR0Verified`, `gapLiftRelayR3Verified`).
-- Constructors: `proofs/superdock62_center.py`, `proofs/odd_degree.py`. Checks: `audit/check_sd62_{center,columns,boundaries,one,two,four,duo,recall}.py`, `audit/check_odd_degree_tails.py`, `audit/check_superdock62.py`. All commands are in README.md.
+- Witnesses & standalone checks: `audit/_lean_nonvacuity_test.lean`, `audit/extension_witnesses.lean`, `audit/superdock62_mixed_witnesses.lean` (including `gapLiftArchR0Verified`, `gapLiftRelayR3Verified`), `audit/superdock62_residual_30edge.lean`, and `audit/superdock62_review_checks.lean`.
+- Constructors: `proofs/superdock62_center.py`, `proofs/odd_degree.py`. Checks: `audit/check_sd62_{center,columns,columns_z3,boundaries,one,two,four,duo,recall}.py`, `audit/check_odd_degree_tails.py`, `audit/check_superdock62.py`. All commands are in README.md.
 - `certificates/`: 17 suites, 21 top-level data files. Six additional tables beyond the earlier eleven suites: odd_degree.txt and sd62_{one,two,four,duo,recall}.txt, with sd62_recall.plan for recall.
 
 ## Earlier results and evidence

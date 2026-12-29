@@ -100,7 +100,7 @@ def strip_lean_comments_and_strings(src: str) -> str:
 def run_safe_lean(
     cmd: list[str],
     *,
-    max_mb: int = 2560,
+    max_mb: int = 4096,
     timeout: int = 180,
     source: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
@@ -186,7 +186,7 @@ def extract_peak_mem(stderr: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--modules", nargs="*", default=None, help="Specific module names to audit")
-    parser.add_argument("--max-mb", type=int, default=2560, help="Windows JobObject RAM limit in MB")
+    parser.add_argument("--max-mb", type=int, default=4096, help="Windows JobObject RAM limit in MB")
     parser.add_argument("--timeout", type=int, default=180, help="Hard timeout in seconds per call")
     args = parser.parse_args()
 
@@ -264,8 +264,9 @@ def main() -> int:
             for w in warns[:5]:
                 print(f"    [WARN] {w}")
 
+    lean_mem = str(max(2048, args.max_mb - 512))
     for path in witnesses:
-        proc = run_safe_lean(['lake', 'env', 'lean', '-M', '2048', '-j', '1', str(path)],
+        proc = run_safe_lean(['lake', 'env', 'lean', '-M', lean_mem, '-j', '1', str(path)],
                              max_mb=args.max_mb, timeout=args.timeout)
         print(f"  {path.name}: exit={proc.returncode}")
         print(proc.stdout)
@@ -281,7 +282,7 @@ def main() -> int:
     imports = list(by_name) if args.modules else ['GracefulDiam6']
     source = ''.join(f'import {name}\n' for name in imports)
     source += ''.join(f'#print axioms {name}\n' for name in names)
-    aproc = run_safe_lean(['lake', 'env', 'lean', '-M', '2048', '-j', '1', '--stdin'],
+    aproc = run_safe_lean(['lake', 'env', 'lean', '-M', lean_mem, '-j', '1', '--stdin'],
                           source=source, max_mb=args.max_mb, timeout=args.timeout)
     if aproc.returncode:
         axiom_errors.append(f'Lean failed ({aproc.returncode}): {aproc.stderr[:500]}')

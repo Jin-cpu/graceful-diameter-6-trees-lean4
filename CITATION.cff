@@ -2,13 +2,13 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "8.1.0"
+version: "8.2.0"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24780101"
     description: "Zenodo Concept DOI (all versions)"
-date-released: "2026-12-27"
+date-released: "2026-12-29"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
@@ -21,7 +21,7 @@ authors:
 abstract: >-
   Lean 4.36.0 proofs and constructive algorithms for graceful labelings of
   diameter-six trees. The 191 modules contain 126,273 lines and 6,301 exported
-  theorems, with no external dependencies. The accompanying 29-page manuscript
+  theorems, with no external dependencies. The accompanying 35-page manuscript
   proves Superdock's Conjecture 6.2 for all trees without level-two leaves,
   including all five possible counts r of direct center leaves (SD62.positive).
   SD62.target_iff_zero reduces the conjecture to the remaining HasZero case.

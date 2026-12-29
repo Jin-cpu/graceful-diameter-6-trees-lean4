@@ -7,17 +7,17 @@
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-## Release v8.1.0 · 2026-12-27
+## Release v8.2.0 · 2026-12-29
 
 **Jing Wang**, North China Electric Power University · [220261020419@ncepu.edu.cn](mailto:220261020419@ncepu.edu.cn)
 
-[29-page manuscript](docs/papers/superdock62_positive_and_gap.pdf) · [LaTeX source](docs/papers/superdock62_positive_and_gap.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24780101)
+[35-page manuscript](docs/papers/superdock62_positive_and_gap.pdf) · [LaTeX source](docs/papers/superdock62_positive_and_gap.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24780101)
 
 Superdock’s Conjecture 6.2 asks for a graceful labeling with the center labeled zero when the center has odd degree and exactly four neighbors have an even number of children. **The result holds for every such diameter-six tree without level-two leaves.** Direct center leaves count as neighbors with zero children, so they contribute to the four. The general case with level-two leaves (`HasZero`) and the unrestricted diameter-six Graceful Tree Conjecture remain open. The manuscript has not undergone external peer review.
 
 A row lists the child counts of the level-two vertices below one neighbor of the center. An empty row `[]` represents a direct center leaf. A zero **in** a row represents a level-two leaf. A deep branch has at least one positive entry; a shallow branch has a nonempty row of zeros. With `D` deep branches, `k` shallow branches and `r` direct leaves, `deg(c) = D + k + r`. In the all-positive case `k = 0` and `deg(c) = D + r`.
 
-This release updates the paper, metadata and verification tools. The Lean library is unchanged from `v8.0.1` (`eeef4b9`). The kernel checks the results for the canonical `Diam6Tree` representation. Proposition 2.1 supplies the converse construction from arbitrary finite diameter-six trees on paper. Table 4 maps the results to the formal declarations.
+This release updates the manuscript (adding three TikZ figures, Stage-1 odd-branch normalization proofs, and review corrections), release metadata, standalone audit artifacts, and verification tools. The Lean library under `lean/GracefulDiam6/` is unchanged from `v8.0.1` (`eeef4b9`). The kernel checks the results for the canonical `Diam6Tree` representation. Proposition 2.1 supplies the converse construction from arbitrary finite diameter-six trees on paper. Table 4 maps the results to the formal declarations.
 
 ## Odd numbers of deep branches
 
@@ -97,7 +97,7 @@ The following catalog separates the earlier formal results, paper proofs, and co
    - `ShiftReflectExt` (**Theorem S3, S5.1, Lemma S2.1**, +1 module, +7 theorems + `sr_all_odd_delta1_part`, [`proofs/shift_reflect_ext.md`](proofs/shift_reflect_ext.md)): all-odd $E = 0, D = 4t + 2, r \ge 2$ (`sr_S3_all_odd_D4t2_graceful`, `sr_S3_all_odd_D4t2_p0_graceful`, plus star-$B$ / caterpillar wraps), the mod-2 parity wall (`sr_S5_parity_wall`), and the simultaneous adjacent-cut lemma (`sr_S2_adjacent_cut_graceful`).
    - `AlphaGlue` (+1 module, +29 theorems, [`proofs/alpha_glue.md`](proofs/alpha_glue.md)): Rosa $\alpha$-inversion involution (`rosaInvert_isThresholdAlpha`, `rosaInvert_isZeroAlpha`), center-gluing (`alphaGlue_center_graceful`, `alphaGlue_shiftReflect_cap_graceful`), max-hub $+q$ $L_2$-leaf inflation (`inflateHead_isThresholdAlpha`), 4 kernel-checked constant-size threshold $\alpha$-caps (`u2Cap`, `u2_3Cap`, `vCap`, `vCapEq4`), and unconditional closure of **all** $V_m$ ($m \ge 4$, $r \ge 0$, `alphaGlue_Vm_graceful`) and **all even and odd** $U_{2,m}$ ($m \ge 4$, $q, r \ge 0$, `alphaGlue_U2m_graceful`). *(Note: the 4 parametric caps `Cap22`, `NearTwin`, `CapLK`, and `Split1v2` in `proofs/alpha_glue.py` are paper-proved and deterministic in Python, not yet formalized in Lean 4.)*
    - `TwoCursorStretchCerts` & `TwoCursorStretch` & `TwoCursorStretchWm` (**Theorems T6, T6b, T7, T8**, +3 modules, +50 theorems = 22 + 25 + 3, [`proofs/two_cursor_stretch.md`](proofs/two_cursor_stretch.md)): 4-symbol 2,438-rule (`2,235` `T` + `203` `E`) kernel-checked soundness and $L_2$-bridge (`T7`, `stretchTransAll_valid`, `stretchEndsAll_valid`, `twocursor_stretch_L2_bridge`), alternating-sequence closure (`T6`, `t6_eq_sound`, `t6_diff1_cleanR_sound`), unconditional closure of **all even** $W_m$ ($m \ge 4$, `T6b`, `twocursor_stretch_Wm_graceful`), and `G8`/`G9`/`G10` (`T8`, `g8_all_odd_r1_graceful`, `g9_D4_2223_graceful`, `g10_D4_2222_graceful`).
-   - Witnesses & Windows-safe auditor: [`audit/extension_witnesses.lean`](audit/extension_witnesses.lean) and [`audit/check_extension_lean.py`](audit/check_extension_lean.py) (auto-uses `lean/safe_lean.py` 2.5 GB cap on Windows).
+   - Witnesses & Windows-safe auditor: [`audit/extension_witnesses.lean`](audit/extension_witnesses.lean) and [`audit/check_extension_lean.py`](audit/check_extension_lean.py) (auto-uses `lean/safe_lean.py` 4 GB cap on Windows).
 
 2. **New Direct-Formula Infinite Families (Paper Proofs + Zero-Search Python; not yet formalized end-to-end in Lean 4):**
    - **Theorem A–C, F** ([`proofs/extensions.md`](proofs/extensions.md)): all all-even-$s(w)$ complete trees (zero exceptions), odd-$D$ & $D=2$ all-odd-$s(w)$ complete trees, all odd-$D$ two-star complete trees with arbitrary independent star sizes, bilateral mixed-parity constructions, and exact root-zero divisor iff criterion.
@@ -183,11 +183,12 @@ Across all 7 theorem families, explicit arbitrarily large ($|V| \to \infty$, $|V
 Use Python 3.10+ and [elan](https://github.com/leanprover/elan) with the toolchain in `lean/lean-toolchain`. Run from the repository root:
 
 ```sh
-python -B audit/audit_lean.py --max-mb 2560 --timeout 180
+python -B audit/audit_lean.py --max-mb 4096 --timeout 180
 python -B audit/check_superdock62.py
 python -B audit/check_odd_degree_tails.py
 python -B audit/check_sd62_center.py
 python -B audit/check_sd62_columns.py
+python -B audit/check_sd62_columns_z3.py
 python -B audit/check_sd62_boundaries.py
 python -B audit/check_sd62_one.py
 python -B audit/check_sd62_two.py
@@ -196,7 +197,14 @@ python -B audit/check_sd62_duo.py
 python -B audit/check_sd62_recall.py
 ```
 
-The audit discovers and builds **191 modules** in dependency order, checks all **6,301 exported theorems** with `#print axioms` via stdin and compiles all three witness suites. The only observed axioms are `Classical.choice`, `Quot.sound` and `propext`. The baseline module `Theorems1B.lean:1115` has an unused-variable linter warning. On Windows, `lean/safe_lean.py` applies a 2,560 MiB JobObject limit and uses `E:\.elan`. On Linux and macOS the audit uses Lean and Lake on `PATH`; `--timeout` applies per invocation. CI allows 600 seconds per invocation for cold builds.
+The standalone auxiliary family proof and pointwise interface checks compile from `lean/`:
+
+```sh
+lake env lean ../audit/superdock62_residual_30edge.lean
+lake env lean ../audit/superdock62_review_checks.lean
+```
+
+The audit discovers and builds **191 modules** in dependency order, checks all **6,301 exported theorems** with `#print axioms` via stdin and compiles all three witness suites. The only observed axioms are `Classical.choice`, `Quot.sound` and `propext`. The baseline module `Theorems1B.lean:1115` has an unused-variable linter warning. On Windows, `lean/safe_lean.py` applies a 4,096 MiB JobObject limit and locates `lake`/`lean` portably via `PATH`, `ELAN_HOME`, or `%USERPROFILE%\.elan\bin` (checking legacy fallback paths only if none of those exist). On Linux and macOS the audit uses Lean and Lake on `PATH`; `--timeout` applies per invocation. CI allows 600 seconds per invocation for cold builds.
 
 ### Earlier constructor, certificate and coverage checks
 ```bash
@@ -241,17 +249,17 @@ python audit/stress_two_cursor_stretch.py
 | `lean/GracefulDiam6.lean`, `lean/GracefulDiam6/` | Root and 190 transitively imported submodules; 126,273 lines. Start with `Basic`, `Superdock62Unified`, `OddDegreeEven` and `SD62GapLift`. |
 | `proofs/` | Paper proofs and deterministic constructors, including `construct_labeling.py`, `extended_labeling.py`, `superdock62_center.py` and `odd_degree.py`. |
 | `certificates/` | 17 certificate suites (11 earlier suites plus `odd_degree.txt` and `sd62_{one,two,four,duo,recall}.txt`); 21 top-level data files including `sd62_recall.plan`. Offline generation code is in `discovery/`. |
-| `docs/papers/superdock62_positive_and_gap.tex`, `docs/papers/superdock62_positive_and_gap.pdf` | Source and 29-page paper, including ten principal skeletons and the auxiliary `Duo.o1` case. |
+| `docs/papers/superdock62_positive_and_gap.tex`, `docs/papers/superdock62_positive_and_gap.pdf`, `docs/papers/figures/` | Source, 35-page paper, and three monochrome TikZ figures (`fig1_grid_walk`, `fig2_arch_skeleton`, `fig3_gap_transfer`). |
 | `docs/literature.md`, `docs/papers/*.md` | Literature notes and three Chinese monographs. |
-| `audit/audit_lean.py`, `audit/check_*.py`, `audit/stress_*.py` | Library audit, independent checks and stress tests. |
-| `audit/_lean_nonvacuity_test.lean`, `audit/extension_witnesses.lean`, `audit/superdock62_mixed_witnesses.lean` | Standalone witness suites, including the 50- and 79-edge examples. |
+| `audit/audit_lean.py`, `audit/check_*.py`, `audit/stress_*.py` | Library audit, Python checkers (including `check_sd62_columns_z3.py`), and stress tests. |
+| `audit/_lean_nonvacuity_test.lean`, `audit/extension_witnesses.lean`, `audit/superdock62_mixed_witnesses.lean`, `audit/superdock62_residual_30edge.lean`, `audit/superdock62_review_checks.lean` | Standalone witness suites (50- and 79-edge examples), auxiliary 30-edge mixed-parity family proof, and pointwise interface checks. |
 | `src/explorer/` | Exploratory solvers and transfer experiments. |
 | `.github/workflows/verify.yml` | Linux CI for Lean and Python. |
 | `CITATION.cff`, `llms.txt`, `LICENSE` | Citation metadata, research index and MIT license. |
 
 ## 中文概要
 
-**v8.1.0（2026-12-27）** 收录[29 页论文](docs/papers/superdock62_positive_and_gap.pdf)及其 [LaTeX 源文件](docs/papers/superdock62_positive_and_gap.tex)。作者：Jing Wang，华北电力大学。论文尚未经外部同行评审。
+**v8.2.0（2026-12-29）** 收录[35 页论文](docs/papers/superdock62_positive_and_gap.pdf)及其 [LaTeX 源文件](docs/papers/superdock62_positive_and_gap.tex)与 3 幅 TikZ 图源。作者：Jing Wang，华北电力大学。论文尚未经外部同行评审。
 
 - **Superdock 猜想 6.2**：在中心度数为奇数且恰有四个邻点的子女数为偶数的前提下，`SD62.positive` 证明了所有没有第二层叶子的直径 6 树均存在中心标号为 0 的优雅标号。直接连接中心的叶子有 0 个子女，计入上述四个邻点；其数量 `r = 0, 1, 2, 3, 4` 的情形均已覆盖。
 - **奇数个深分支**：没有第二层叶子、深分支数 `D ≥ 5` 为奇数且偶长度深分支行数为偶数时，`SD62.TwoLane.OddDegree.even_rows` 覆盖包括 `4t+2` 在内的全部情形，星大小可为任意正整数，中心可另接任意多个叶子。
