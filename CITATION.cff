@@ -2,13 +2,13 @@ cff-version: 1.2.0
 title: "New Infinite Graceful Families of Diameter-6 Trees: Formal Proofs in Lean 4 and Deterministic Constructive Algorithms"
 message: "If you reference these Lean 4 proofs, constructive labeling algorithms, or structural obstruction theorems, please cite this repository."
 type: software
-version: "8.2.0"
+version: "8.3.0"
 doi: "10.5281/zenodo.24780101"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24780101"
     description: "Zenodo Concept DOI (all versions)"
-date-released: "2026-12-29"
+date-released: "2027-01-02"
 license: MIT
 repository-code: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
 url: "https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4"
@@ -20,19 +20,23 @@ authors:
     affiliation: "North China Electric Power University"
 abstract: >-
   Lean 4.36.0 proofs and constructive algorithms for graceful labelings of
-  diameter-six trees. The 191 modules contain 126,273 lines and 6,301 exported
-  theorems, with no external dependencies. The accompanying 35-page manuscript
-  proves Superdock's Conjecture 6.2 for all trees without level-two leaves,
-  including all five possible counts r of direct center leaves (SD62.positive).
-  SD62.target_iff_zero reduces the conjecture to the remaining HasZero case.
-  For odd D >= 5 deep branches without level-two leaves, SD62.TwoLane.OddDegree.even_rows
-  covers any even number of even-length deep rows, including 4t+2, with arbitrary
-  positive star sizes and arbitrary r. Shared-leaf interval transfers yield three
-  families allowing level-two leaves (SD62GapLift). In the Relay family there are
-  D = 2q+4 deep branches, r = 3 direct leaves and no shallow branches, so the center
-  degree is deg(c) = D+r = 2q+7. Lean verifies the results on canonical trees;
-  the converse representation argument is given in the manuscript. The general
-  HasZero case and the unrestricted diameter-six conjecture remain open.
+  diameter-six trees. The 194 modules contain 129,474 lines and 6,362 exported
+  theorems, with no external dependencies. The accompanying v8.2.0 35-page
+  manuscript (paired with docs/RELEASE_v8.3.0_ADDENDUM.md for v8.3.0 Lean
+  additions) proves Superdock's Conjecture 6.2 for all trees without level-two
+  leaves, including all five possible counts r of direct center leaves
+  (SD62.positive). SD62.target_iff_zero reduces the conjecture to the remaining
+  HasZero case. For odd D >= 5 deep branches without level-two leaves,
+  SD62.TwoLane.OddDegree.even_rows covers any even number of even-length deep
+  rows, including 4t+2, with arbitrary positive star sizes and arbitrary r.
+  Shared-leaf interval transfers yield three families allowing level-two leaves
+  (SD62GapLift), and v8.3.0 adds three r = 4 HasZero modules:
+  Superdock62TerminalCaps (all 13 terminal cap families bridged to SD62.Filled),
+  Superdock62DoubleGapExt (rem = 1 UDUR and rem = 3 UDUL unified in PlanAll),
+  and Superdock62Stage1D (unbounded odd D = 2h+1 >= 5 dual-phase E* families).
+  Lean verifies the results on canonical trees; the converse representation
+  argument is given in the manuscript. The general HasZero case and the
+  unrestricted diameter-six conjecture remain open.
 keywords:
   - graceful tree conjecture
   - Ringel-Kotzig conjecture

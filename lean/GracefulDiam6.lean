@@ -47,6 +47,9 @@ import GracefulDiam6.Superdock62MixedSquare
 import GracefulDiam6.Superdock62QuadCut
 import GracefulDiam6.Superdock62QuadR4
 import GracefulDiam6.Superdock62Partition
+import GracefulDiam6.Superdock62TerminalCaps
+import GracefulDiam6.Superdock62DoubleGapExt
+import GracefulDiam6.Superdock62Stage1D
 import GracefulDiam6.Superdock62Unified
 import GracefulDiam6.SD62Gap
 import GracefulDiam6.SD62GapLift

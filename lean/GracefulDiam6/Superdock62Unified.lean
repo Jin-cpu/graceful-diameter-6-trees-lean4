@@ -9,6 +9,9 @@ import GracefulDiam6.Superdock62PhaseRows
 import GracefulDiam6.Superdock62Terminal
 import GracefulDiam6.Superdock62Shell
 import GracefulDiam6.Superdock62DoubleGap
+import GracefulDiam6.Superdock62TerminalCaps
+import GracefulDiam6.Superdock62DoubleGapExt
+import GracefulDiam6.Superdock62Stage1D
 import GracefulDiam6.Superdock62LatePivot
 import GracefulDiam6.Superdock62SeamParity
 import GracefulDiam6.Superdock62SplitTail
@@ -130,6 +133,14 @@ inductive Covered : Diam6Tree → Prop where
       (plan : DoubleGap.Plan {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
   | wideGap {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
       (plan : DoubleGap.WidePlan {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
+  | doubleGapExt {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
+      (plan : DoubleGapExt.Plan {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
+  | doubleGapExtRem3 {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
+      (plan : DoubleGapExt.PlanRem3 {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
+  | doubleGapExtAll {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
+      (plan : DoubleGapExt.PlanAll {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
+  | stage1D {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
+      (plan : Stage1D.Plan {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
   | shell {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
       (plan : MixedFold.Shell.Plan {T.toRootedH3Tree with centerLeaves := 0}) : Covered T
   | evenZero {T : Diam6Tree} (h : Hyp T) (hc : T.centerLeaves = 4)
@@ -267,6 +278,10 @@ theorem superdock62 {T : Diam6Tree} (proof : Covered T) : Hyp T ∧ Result T := 
   | partner h hc test => exact ⟨h, four_partner _ h hc test⟩
   | doubleGap h hc plan => exact ⟨h, four_double_gap _ h hc plan⟩
   | wideGap h hc plan => exact ⟨h, four_wide_gap _ h hc plan⟩
+  | doubleGapExt h hc plan => exact ⟨h, four_double_gap_ext _ h hc plan⟩
+  | doubleGapExtRem3 h hc plan => exact ⟨h, four_double_gap_ext_rem3 _ h hc plan⟩
+  | doubleGapExtAll h hc plan => exact ⟨h, four_double_gap_ext_all _ h hc plan⟩
+  | stage1D h hc plan => exact ⟨h, four_stage1d _ h hc plan⟩
   | shell h hc plan => exact ⟨h, four_shell _ h hc plan⟩
   | evenZero h hc rows => exact ⟨h, four_even_zero _ h hc rows⟩
   | gapLift h w => exact ⟨h, T.hasDiameter6, w.zero⟩

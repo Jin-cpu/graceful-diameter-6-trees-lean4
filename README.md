@@ -7,17 +7,17 @@
 ![Axioms](https://img.shields.io/badge/axioms-propext%20%7C%20Classical.choice%20%7C%20Quot.sound-brightgreen)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-## Release v8.2.0 · 2026-12-29
+## Release v8.3.0 · 2027-01-02
 
 **Jing Wang**, North China Electric Power University · [220261020419@ncepu.edu.cn](mailto:220261020419@ncepu.edu.cn)
 
-[35-page manuscript](docs/papers/superdock62_positive_and_gap.pdf) · [LaTeX source](docs/papers/superdock62_positive_and_gap.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24780101)
+[35-page manuscript (v8.2.0)](docs/papers/superdock62_positive_and_gap.pdf) · [v8.3.0 Addendum](docs/RELEASE_v8.3.0_ADDENDUM.md) · [LaTeX source](docs/papers/superdock62_positive_and_gap.tex) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.24780101)
 
 Superdock’s Conjecture 6.2 asks for a graceful labeling with the center labeled zero when the center has odd degree and exactly four neighbors have an even number of children. **The result holds for every such diameter-six tree without level-two leaves.** Direct center leaves count as neighbors with zero children, so they contribute to the four. The general case with level-two leaves (`HasZero`) and the unrestricted diameter-six Graceful Tree Conjecture remain open. The manuscript has not undergone external peer review.
 
 A row lists the child counts of the level-two vertices below one neighbor of the center. An empty row `[]` represents a direct center leaf. A zero **in** a row represents a level-two leaf. A deep branch has at least one positive entry; a shallow branch has a nonempty row of zeros. With `D` deep branches, `k` shallow branches and `r` direct leaves, `deg(c) = D + k + r`. In the all-positive case `k = 0` and `deg(c) = D + r`.
 
-This release updates the manuscript (adding three TikZ figures, Stage-1 odd-branch normalization proofs, and review corrections), release metadata, standalone audit artifacts, and verification tools. The Lean library under `lean/GracefulDiam6/` is unchanged from `v8.0.1` (`eeef4b9`). The kernel checks the results for the canonical `Diam6Tree` representation. Proposition 2.1 supplies the converse construction from arbitrary finite diameter-six trees on paper. Table 4 maps the results to the formal declarations.
+This release adds three new `r = 4` `HasZero` Lean 4.36.0 modules (`Superdock62TerminalCaps`, `Superdock62DoubleGapExt`, `Superdock62Stage1D`), wires them into `Superdock62Unified` and `GracefulDiam6`, and provides a one-command release verifier (`audit/verify_release_v8_3_0.py`). The 191 pre-existing Lean modules from `v8.2.0` are unchanged. The 35-page PDF manuscript (`docs/papers/superdock62_positive_and_gap.pdf`) remains the `v8.2.0` manuscript and is accompanied by [`docs/RELEASE_v8.3.0_ADDENDUM.md`](docs/RELEASE_v8.3.0_ADDENDUM.md) for all `v8.3.0` Lean additions. The kernel checks the results for the canonical `Diam6Tree` representation. Proposition 2.1 supplies the converse construction from arbitrary finite diameter-six trees on paper. Table 4 maps the `v8.2.0` results to formal declarations.
 
 ## Odd numbers of deep branches
 
@@ -56,8 +56,13 @@ wired into `Covered.gapLift`: `arch_zeros` (`r = 0` with even shallow branch
 `q + 3` branches simultaneously). Finding such layouts for all `HasZero` trees remains
 open. Both Superdock 6.2 and the general diameter-six conjecture remain open.
 
-The full Lean 4.36.0 audit (`python -B audit/audit_lean.py`) passes
-across **191 modules, 126,273 lines, and 6,301 exported theorems** (0 `sorry`, 0
+In `v8.3.0`, three additional `r = 4` `HasZero` modules extend the formal frontier:
+- [`Superdock62TerminalCaps`](lean/GracefulDiam6/Superdock62TerminalCaps.lean) (48 exported theorems): all 13 terminal cap families plus `solveTK1Hole_complete_bijective` / `solveSymOdd_bijective` bridged to `SD62.Filled`.
+- [`Superdock62DoubleGapExt`](lean/GracefulDiam6/Superdock62DoubleGapExt.lean) (7 exported theorems): `rem = 1` (`UDUR`) and `rem = 3` (`UDUL`) branches unified in `DoubleGapExt.PlanAll` (`four_double_gap_ext_all`), wired into `Covered.doubleGapExt`, `Covered.doubleGapExtRem3`, and `Covered.doubleGapExtAll`.
+- [`Superdock62Stage1D`](lean/GracefulDiam6/Superdock62Stage1D.lean) (6 exported theorems): unbounded odd $D = 2h + 1 \ge 5$ dual-phase `E*` families (`Stage1D.Plan`, `four_stage1d`, wired into `Covered.stage1D`), requiring even terminal counts $\ge 2$ and, for $h \ge 4$, $\ge 4$ terminal leaves on the designated retreat row `pref[2*k+2]`.
+
+The full Lean 4.36.0 audit (`python -X utf8 -B audit/audit_lean.py`) passes
+across **194 modules, 129,474 lines, and 6,362 exported theorems** (0 `sorry`, 0
 `native_decide`, standard axioms `[Classical.choice, Quot.sound, propext]` only).
 
 See the [scope, proofs and verification commands](proofs/superdock62_lean.md)
@@ -183,7 +188,8 @@ Across all 7 theorem families, explicit arbitrarily large ($|V| \to \infty$, $|V
 Use Python 3.10+ and [elan](https://github.com/leanprover/elan) with the toolchain in `lean/lean-toolchain`. Run from the repository root:
 
 ```sh
-python -B audit/audit_lean.py --max-mb 4096 --timeout 180
+python -X utf8 -B audit/verify_release_v8_3_0.py
+python -X utf8 -B audit/audit_lean.py --max-mb 4096 --timeout 180
 python -B audit/check_superdock62.py
 python -B audit/check_odd_degree_tails.py
 python -B audit/check_sd62_center.py
@@ -202,9 +208,13 @@ The standalone auxiliary family proof and pointwise interface checks compile fro
 ```sh
 lake env lean ../audit/superdock62_residual_30edge.lean
 lake env lean ../audit/superdock62_review_checks.lean
+lake env leanchecker GracefulDiam6.Superdock62TerminalCaps
+lake env leanchecker GracefulDiam6.Superdock62DoubleGapExt
+lake env leanchecker GracefulDiam6.Superdock62Stage1D
+lake env leanchecker GracefulDiam6.Superdock62Unified
 ```
 
-The audit discovers and builds **191 modules** in dependency order, checks all **6,301 exported theorems** with `#print axioms` via stdin and compiles all three witness suites. The only observed axioms are `Classical.choice`, `Quot.sound` and `propext`. The baseline module `Theorems1B.lean:1115` has an unused-variable linter warning. On Windows, `lean/safe_lean.py` applies a 4,096 MiB JobObject limit and locates `lake`/`lean` portably via `PATH`, `ELAN_HOME`, or `%USERPROFILE%\.elan\bin` (checking legacy fallback paths only if none of those exist). On Linux and macOS the audit uses Lean and Lake on `PATH`; `--timeout` applies per invocation. CI allows 600 seconds per invocation for cold builds.
+The audit discovers and builds **194 modules** in dependency order, checks all **6,362 exported theorems** with `#print axioms` via stdin and compiles all three witness suites. The only observed axioms are `Classical.choice`, `Quot.sound` and `propext`. The baseline module `Theorems1B.lean:1115` has an unused-variable linter warning. On Windows, `lean/safe_lean.py` applies a 4,096 MiB JobObject limit and locates `lake`/`lean` portably via `PATH`, `ELAN_HOME`, or `%USERPROFILE%\.elan\bin` (checking legacy fallback paths only if none of those exist). On Linux and macOS the audit uses Lean and Lake on `PATH`; `--timeout` applies per invocation. CI allows 600 seconds per invocation for cold builds.
 
 ### Earlier constructor, certificate and coverage checks
 ```bash
@@ -246,7 +256,7 @@ python audit/stress_two_cursor_stretch.py
 
 | Path | Contents |
 | --- | --- |
-| `lean/GracefulDiam6.lean`, `lean/GracefulDiam6/` | Root and 190 transitively imported submodules; 126,273 lines. Start with `Basic`, `Superdock62Unified`, `OddDegreeEven` and `SD62GapLift`. |
+| `lean/GracefulDiam6.lean`, `lean/GracefulDiam6/` | Root and 193 transitively imported submodules; 129,474 lines. Start with `Basic`, `Superdock62Unified`, `OddDegreeEven`, `SD62GapLift`, `Superdock62TerminalCaps`, `Superdock62DoubleGapExt` and `Superdock62Stage1D`. |
 | `proofs/` | Paper proofs and deterministic constructors, including `construct_labeling.py`, `extended_labeling.py`, `superdock62_center.py` and `odd_degree.py`. |
 | `certificates/` | 17 certificate suites (11 earlier suites plus `odd_degree.txt` and `sd62_{one,two,four,duo,recall}.txt`); 21 top-level data files including `sd62_recall.plan`. Offline generation code is in `discovery/`. |
 | `docs/papers/superdock62_positive_and_gap.tex`, `docs/papers/superdock62_positive_and_gap.pdf`, `docs/papers/figures/` | Source, 35-page paper, and three monochrome TikZ figures (`fig1_grid_walk`, `fig2_arch_skeleton`, `fig3_gap_transfer`). |
@@ -259,9 +269,9 @@ python audit/stress_two_cursor_stretch.py
 
 ## 中文概要
 
-**v8.2.0（2026-12-29）** 收录[35 页论文](docs/papers/superdock62_positive_and_gap.pdf)及其 [LaTeX 源文件](docs/papers/superdock62_positive_and_gap.tex)与 3 幅 TikZ 图源。作者：Jing Wang，华北电力大学。论文尚未经外部同行评审。
+**v8.3.0（2027-01-02）** 在 `v8.2.0` 的 [35 页论文](docs/papers/superdock62_positive_and_gap.pdf)（含 [LaTeX 源文件](docs/papers/superdock62_positive_and_gap.tex)与 3 幅 TikZ 图源）基础上新增 3 个 `r = 4` `HasZero` Lean 4.36.0 模块（`Superdock62TerminalCaps`、`Superdock62DoubleGapExt`、`Superdock62Stage1D`），并附 [`docs/RELEASE_v8.3.0_ADDENDUM.md`](docs/RELEASE_v8.3.0_ADDENDUM.md) 增量说明与一键复核脚本 `audit/verify_release_v8_3_0.py`。作者：Jing Wang，华北电力大学。论文尚未经外部同行评审。
 
 - **Superdock 猜想 6.2**：在中心度数为奇数且恰有四个邻点的子女数为偶数的前提下，`SD62.positive` 证明了所有没有第二层叶子的直径 6 树均存在中心标号为 0 的优雅标号。直接连接中心的叶子有 0 个子女，计入上述四个邻点；其数量 `r = 0, 1, 2, 3, 4` 的情形均已覆盖。
 - **奇数个深分支**：没有第二层叶子、深分支数 `D ≥ 5` 为奇数且偶长度深分支行数为偶数时，`SD62.TwoLane.OddDegree.even_rows` 覆盖包括 `4t+2` 在内的全部情形，星大小可为任意正整数，中心可另接任意多个叶子。
 - **尚未解决的范围**：`SD62.target_iff_zero` 将原猜想归约到含第二层叶子的 `HasZero` 情形。共享叶区间转移证明了其中三个无穷族，包括 `D = 2q + 4`、`r = 3`、无浅分支、中心度数 `deg(c) = D + r = 2q + 7` 的 Relay 族。一般 `HasZero` 情形和直径 6 树的优雅树猜想仍未解决。
-- **验证范围**：Lean 4.36.0 库含 191 个模块、126,273 行、6,301 条导出定理，无 Mathlib 依赖、无 `sorry`，仅使用标准公理。Lean 证明基于 `Diam6Tree`；任意有限直径 6 树到该表示的同构构造见论文命题 2.1。仓库还包含早期定理 A–U 的证明、构造算法与独立证书检查程序。
+- **验证范围**：Lean 4.36.0 库含 194 个模块、129,474 行、6,362 条导出定理，无 Mathlib 依赖、无 `sorry`，仅使用标准公理；新增模块均通过 `leanchecker` 独立内核复核。Lean 证明基于 `Diam6Tree`；任意有限直径 6 树到该表示的同构构造见论文命题 2.1。仓库还包含早期定理 A–U 的证明、构造算法与独立证书检查程序。

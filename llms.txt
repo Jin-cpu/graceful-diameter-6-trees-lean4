@@ -3,11 +3,11 @@
 > Repository: https://github.com/Jin-cpu/graceful-diameter-6-trees-lean4
 > Zenodo Concept DOI (all versions): https://doi.org/10.5281/zenodo.24780101 (10.5281/zenodo.24780101)
 > Author: Jing Wang / Jin-cpu, North China Electric Power University, 220261020419@ncepu.edu.cn
-> Release: v8.2.0 (2026-12-29), MIT
+> Release: v8.3.0 (2027-01-02), MIT
 
 ## Superdock 6.2: scope and formal entry points
 
-- Paper: [Zero-Centered Graceful Labelings of Diameter-Six Trees without Level-Two Leaves and Shared-Leaf Interval Transfers](docs/papers/superdock62_positive_and_gap.pdf) (35 pages; [source](docs/papers/superdock62_positive_and_gap.tex), TikZ figures in `docs/papers/figures/`). See Table 4 for Lean declarations. The manuscript has not undergone external peer review.
+- Paper: [Zero-Centered Graceful Labelings of Diameter-Six Trees without Level-Two Leaves and Shared-Leaf Interval Transfers](docs/papers/superdock62_positive_and_gap.pdf) (v8.2.0 35-page manuscript; [source](docs/papers/superdock62_positive_and_gap.tex), TikZ figures in `docs/papers/figures/`), accompanied by [v8.3.0 Addendum](docs/RELEASE_v8.3.0_ADDENDUM.md) for v8.3.0 Lean additions. See Table 4 for v8.2.0 Lean declarations. The manuscript has not undergone external peer review.
 - Each center neighbor contributes one row of level-three child counts. Empty rows are direct center leaves and count as even. A zero entry denotes a level-two leaf. D counts deep branches, k shallow branches, r direct leaves; deg(c) = D + k + r.
 - Hyp: odd center degree and exactly four even-length rows. Result: diameter six and a graceful labeling with the center at zero. Under Hyp, `GracefulDiam6.SD62.positive` covers every tree without level-two leaves, including r = 0, 1, 2, 3, 4. `SD62.positive_extra_leaves` restores any further center leaves. `SD62.target_iff_zero` reduces Superdock 6.2 to HasZero (at least one level-two leaf). See `lean/GracefulDiam6/Superdock62Unified.lean`.
 - `GracefulDiam6.SD62.TwoLane.OddDegree.even_rows` (`OddDegreeEven.lean`): no level-two leaves, odd D >= 5, even count of even-length deep rows (including 4t+2), arbitrary positive star sizes and arbitrary r.
@@ -16,9 +16,9 @@
 
 ## Verification
 
-- Lean 4.36.0, no external dependencies. `lean/GracefulDiam6.lean` and 190 submodules: 191 modules, 126,273 lines, 6,301 exported theorems. Sources unchanged from v8.0.1 (eeef4b9).
+- Lean 4.36.0, no external dependencies. `lean/GracefulDiam6.lean` and 193 submodules: 194 modules, 129,474 lines, 6,362 exported theorems (191 v8.2.0 modules unchanged + 3 new r = 4 HasZero modules).
 - Formal statements use the canonical `Diam6Tree` representation. `Basic.lean` establishes forward soundness. Proposition 2.1 proves the converse representation on paper.
-- Run `python -B audit/audit_lean.py` from the repository root for the full build, lexical checks, witnesses and `#print axioms` via stdin. No sorry or native_decide. Observed axioms: Classical.choice, Quot.sound, propext.
+- Run `python -X utf8 -B audit/verify_release_v8_3_0.py` (or `python -X utf8 -B audit/audit_lean.py`) from the repository root for the full build, lexical checks, witnesses, `leanchecker` on the 4 new/updated Superdock62 modules, and `#print axioms` via stdin. No sorry or native_decide. Observed axioms: Classical.choice, Quot.sound, propext.
 - Witnesses & standalone checks: `audit/_lean_nonvacuity_test.lean`, `audit/extension_witnesses.lean`, `audit/superdock62_mixed_witnesses.lean` (including `gapLiftArchR0Verified`, `gapLiftRelayR3Verified`), `audit/superdock62_residual_30edge.lean`, and `audit/superdock62_review_checks.lean`.
 - Constructors: `proofs/superdock62_center.py`, `proofs/odd_degree.py`. Checks: `audit/check_sd62_{center,columns,columns_z3,boundaries,one,two,four,duo,recall}.py`, `audit/check_odd_degree_tails.py`, `audit/check_superdock62.py`. All commands are in README.md.
 - `certificates/`: 17 suites, 21 top-level data files. Six additional tables beyond the earlier eleven suites: odd_degree.txt and sd62_{one,two,four,duo,recall}.txt, with sd62_recall.plan for recall.
@@ -55,6 +55,9 @@
 - `GracefulDiam6.ShiftReflect.sr_S3_all_odd_D4t2_graceful`, `sr_S3_all_odd_D4t2_p0_graceful`, `sr_S3_all_odd_D4t2_wrap_starB`, `sr_S3_all_odd_D4t2_wrap_cat`, `sr_S5_parity_wall`, `sr_S2_adjacent_cut_graceful` (`lean/GracefulDiam6/ShiftReflectExt.lean`, 7 theorems + `sr_all_odd_delta1_part`): Theorem S3 all-odd $E = 0, D = 4t + 2, r \ge 2$, S5.1 mod-2 parity wall, and Lemma S2.1 simultaneous adjacent-cut.
 - `GracefulDiam6.AlphaGlue.rosaInvert_isThresholdAlpha`, `alphaGlue_center_graceful`, `inflateHead_isThresholdAlpha`, `alphaGlue_shiftReflect_cap_graceful`, `alphaGlue_Vm_graceful`, `alphaGlue_U2m_graceful` (`lean/GracefulDiam6/AlphaGlue.lean`, 29 theorems): Rosa $\alpha$-inversion, $+q$ inflation, 4 kernel-checked threshold $\alpha$-caps, unconditional closure of all $V_m$ ($m \ge 4$) and all even+odd $U_{2,m}$ ($m \ge 4, q, r \ge 0$).
 - `GracefulDiam6.TwoCursor.stretchTransAll_valid`, `stretchEndsAll_valid`, `twocursor_stretch_L2_bridge`, `g8_all_odd_r1_graceful`, `g9_D4_2223_graceful`, `g10_D4_2222_graceful`, `t6_eq_sound`, `t6_diff1_cleanR_sound`, `twocursor_stretch_Wm_graceful` (`lean/GracefulDiam6/TwoCursorStretchCerts.lean`, `TwoCursorStretch.lean`, `TwoCursorStretchWm.lean`, 50 theorems): T6 alternating-sequence closure, T6b unconditional all-even $W_m$ ($m \ge 4$), T7 4-symbol 2,438-rule kernel-checked soundness, and T8 `G8`/`G9`/`G10`.
+- `GracefulDiam6.SD62.solveSymOdd_bijective`, `solveTK1Hole_complete_bijective`, `cap_box_sd62_filled`, `cap_*_sd62_filled` (13 terminal cap families) (`lean/GracefulDiam6/Superdock62TerminalCaps.lean`, 48 theorems): all 13 terminal cap families and shifted-$Z_2$ solvers bridged to `SD62.Filled`.
+- `GracefulDiam6.SD62.DoubleGapExt.Plan`, `PlanRem3`, `PlanAll`, `zero_rem3`, `zero_all`, `four_double_gap_ext`, `four_double_gap_ext_rem3`, `four_double_gap_ext_all` (`lean/GracefulDiam6/Superdock62DoubleGapExt.lean`, 7 theorems): $r = 4$ `HasZero` double-gap extension covering both `rem = 1` (`UDUR`) and `rem = 3` (`UDUL`), wired into `Covered.doubleGapExt`, `Covered.doubleGapExtRem3`, and `Covered.doubleGapExtAll`.
+- `GracefulDiam6.SD62.Stage1D.Plan`, `Stage1D.zero`, `four_stage1d` (`lean/GracefulDiam6/Superdock62Stage1D.lean`, 6 theorems): $r = 4$ `HasZero` unbounded odd $D = 2h + 1 \ge 5$ dual-phase `E*` families (even terminal counts $\ge 2$, and $\ge 4$ terminal leaves on `pref[2*k+2]` when $h \ge 4$), wired into `Covered.stage1D`.
 
 ## Literature Frontier & Overlap Transparency
 - Known literature cataloged in `docs/literature.md` as K1–K10 (Rosa 1967, Zhao 1989, Broersma–Hoede 1999, Hrnčiar–Haviar 2001, Morgan 2008, Fang 2011, Superdock 2014/2015 arXiv:1402.6570 & 1403.1564, Mishra–Panda–Dash 2014–2017, Gallian DS6, Ziyang Li Dec 2026 Ars Combinatoria 169 pp. 183–194 doi:10.61091/ars169-09, Uyar 2026, Younso 2026).

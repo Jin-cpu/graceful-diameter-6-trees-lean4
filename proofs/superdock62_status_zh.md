@@ -16,7 +16,7 @@
 | 1 | $E=3$，$O=1,3,\ldots$ | `onePositive` 覆盖全部全正行，另有 `mixedSquare`、`gapLift`（`arch_zeros`）等构造 | 只剩含零项且现有条件未覆盖的情形 | 15 边，$K=7$，`[],[0],[0,1]×3` |
 | 2 | $E=2$，$O=1,3,\ldots$ | `twoPositive` 覆盖全部全正行，`quadCutR2` 另处理特定含零族 | 只剩含零项且现有条件未覆盖的情形 | 13 边，$K=6$，`[]×2,[0,0],[1],[1,1]` |
 | 3 | $E=1$，$O=1,3,\ldots$ | `threePositive` 覆盖全部全正行，另有 `shifted` 及 `gapLift`（`duoEO_zeros`、`relayEO_zeros_r3` 无界度 $D=2q+7$ 跨 $q+3$ 枝吸零）等 | 只剩含零项且现有条件未覆盖的情形 | 12 边，$K=4$，`[]×3,[0,0,1],[0,1]` |
-| 4 | $E=0$，$O=3,5,\ldots$ | `fourComplete`、`four_uniform`、`four_even_pivots`、`quadCutR4` 等 | 含零项，正项奇偶混合，$q$ 奇且不满足现有充分条件 | 30 边，$K=12$，`[]×4,[2]×2,[1,0,0]×2,[1,1,2]` |
+| 4 | $E=0$，$O=3,5,\ldots$ | `fourComplete`、`four_uniform`、`four_even_pivots`、`quadCutR4`、`doubleGapExtAll`、`stage1D`（及端帽库 `Superdock62TerminalCaps`）等 | 含零项，正项奇偶混合，$q$ 奇且不满足现有充分条件 | 30 边，$K=12$，`[]×4,[2]×2,[1,0,0]×2,[1,1,2]` |
 
 这里 $q$ 数正奇星个数为偶数且有正偶星的行。详见[各项定理与假设](superdock62_lean.md)。$r=4$ 时 $O=1$ 被两条深枝的要求排除。
 
@@ -119,7 +119,7 @@
 ∀ T : Diam6Tree, SD62.Hyp T → SD62.HasZero T → SD62.Result T
 ~~~
 
-在含零前沿上，[SD62Gap](../lean/GracefulDiam6/SD62Gap.lean) 形式化了无表的共享叶区间转移 `Gap.share` 与 `Gap.mirror`，而 [SD62GapLift](../lean/GracefulDiam6/SD62GapLift.lean) 将其实例化为三族无界且无查表的 `HasZero` 定理（并接入 `Covered.gapLift`，具体实例见 [superdock62_mixed_witnesses.lean](../audit/superdock62_mixed_witnesses.lean)）：`arch_zeros`（同时涵盖 $r=0$ 含偶浅枝 `starsB=[2s]` 与 $r=1$ 含两枝二层叶）、`duoEO_zeros`（$r=3$ 双深枝吸零）以及 `relayEO_zeros_r3`（无界中心度 $D=2q+7$，同时在 $q+3$ 条枝上吸收任意偶数个二层叶）。全库（含 191 模块、126,273 行、6,301 条导出定理）经 `python -B audit/audit_lean.py` 复核 `PASS`（0 `sorry`，仅标准公理）。论文稿见 [superdock62_positive_and_gap.tex](../docs/papers/superdock62_positive_and_gap.tex)。
+在含零前沿上，[SD62Gap](../lean/GracefulDiam6/SD62Gap.lean) 形式化了无表的共享叶区间转移 `Gap.share` 与 `Gap.mirror`，而 [SD62GapLift](../lean/GracefulDiam6/SD62GapLift.lean) 将其实例化为三族无界且无查表的 `HasZero` 定理（并接入 `Covered.gapLift`，具体实例见 [superdock62_mixed_witnesses.lean](../audit/superdock62_mixed_witnesses.lean)）：`arch_zeros`（同时涵盖 $r=0$ 含偶浅枝 `starsB=[2s]` 与 $r=1$ 含两枝二层叶）、`duoEO_zeros`（$r=3$ 双深枝吸零）以及 `relayEO_zeros_r3`（无界中心度 $D=2q+7$，同时在 $q+3$ 条枝上吸收任意偶数个二层叶）。在 `v8.3.0` 中，针对 $r=4$ 的 `HasZero` 情形新增三个 Lean 4.36.0 模块：[Superdock62TerminalCaps](../lean/GracefulDiam6/Superdock62TerminalCaps.lean)（48 条导出定理，覆盖全部 13 类端帽族及 `solveSymOdd_bijective` / `solveTK1Hole_complete_bijective` 到 `SD62.Filled` 的桥接）、[Superdock62DoubleGapExt](../lean/GracefulDiam6/Superdock62DoubleGapExt.lean)（统一 `rem = 1` `UDUR` 与 `rem = 3` `UDUL` 的 `PlanAll` / `four_double_gap_ext_all`，接入 `Covered.doubleGapExt`、`Covered.doubleGapExtRem3`、`Covered.doubleGapExtAll`）以及 [Superdock62Stage1D](../lean/GracefulDiam6/Superdock62Stage1D.lean)（无界奇数 $D = 2h + 1 \ge 5$ 双相 `E*` 族 `Stage1D.Plan` / `four_stage1d`，要求偶终端叶数 $\ge 2$ 且 $h \ge 4$ 时指定退回行 `pref[2*k+2]` 至少含 4 片终端叶，接入 `Covered.stage1D`）。全库（含 194 模块、129,474 行、6,362 条导出定理）经 `python -X utf8 -B audit/audit_lean.py` 复核 `PASS`（0 `sorry`，仅标准公理），新增模块均通过 `leanchecker`。v8.2.0 论文稿见 [superdock62_positive_and_gap.tex](../docs/papers/superdock62_positive_and_gap.tex)，v8.3.0 增量说明见 [RELEASE_v8.3.0_ADDENDUM.md](../docs/RELEASE_v8.3.0_ADDENDUM.md)。
 
 [统一构造](superdock62_center.py) 的 `positive(rows)` 对原假设下任意全正树给出中心零边表。`build(rows)` 还会尝试已有含零构造。`outside` 表示输入不在原命题范围，`miss` 表示已有构造未返回标号。运行 `python -B audit/check_sd62_center.py` 复核五个分区共 10,076 个全正组合、5 个不平衡大例、中心度五且至多 18 边的全部 1,559 棵树以及改名前后的分派。有限回归只检验实现。一般结论由 Lean 内核检查，同一模型的自审仍需外部复核。
 
